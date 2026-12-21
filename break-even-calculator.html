@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Break-Even Point Calculator | GlobalBizKit</title>
+  <meta name="description" content="Calculate how many units or sales you need to cover fixed costs and reach your target profit." />
+  <style>
+    :root { --navy:#0f172a; --accent:#2563eb; --bg:#f1f5f9; --card:#fff; --text:#1e293b; --muted:#64748b; --border:#cbd5e1; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif; background:var(--bg); color:var(--text); line-height:1.5; }
+    header { background:var(--navy); color:#fff; padding:14px 20px; }
+    .nav-wrap { max-width:960px; margin:0 auto; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; }
+    .brand { font-size:1.1rem; font-weight:800; color:#fff; text-decoration:none; }
+    .brand span { color:#60a5fa; }
+    nav a { color:#cbd5e1; text-decoration:none; margin-left:14px; font-size:0.92rem; }
+    nav a:hover { color:#fff; }
+    main { max-width:960px; margin:28px auto 60px; padding:0 16px; }
+    .grid { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+    @media (max-width:760px) { .grid { grid-template-columns:1fr; } }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:24px; }
+    h1 { margin:0 0 8px; font-size:1.5rem; color:var(--navy); }
+    .sub { margin:0 0 20px; color:var(--muted); font-size:0.95rem; }
+    .field { margin-bottom:14px; }
+    label { display:block; font-size:0.84rem; font-weight:700; color:var(--navy); margin-bottom:4px; }
+    input, select { width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:8px; font-size:0.95rem; }
+    .result-box { background:#0f172a; color:#fff; border-radius:12px; padding:24px; }
+    .stat { display:flex; justify-content:space-between; padding:12px 0; border-bottom:1px solid rgba(255,255,255,0.12); font-size:1rem; }
+    .stat:last-child { border-bottom:none; }
+    .stat strong { color:#60a5fa; font-size:1.2rem; }
+    footer { background:var(--navy); color:#94a3b8; text-align:center; padding:24px 20px; font-size:0.88rem; }
+    footer a { color:#e2e8f0; margin:0 10px; text-decoration:none; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav-wrap">
+      <a class="brand" href="index.html">Global<span>BizKit</span></a>
+      <nav>
+        <a href="index.html">Home</a>
+        <a href="invoice-generator.html">Invoice Generator</a>
+        <a href="freelance-rate-calculator.html">Rate Calculator</a>
+        <a href="profit-margin-calculator.html">Margin Calculator</a>
+        <a href="break-even-calculator.html">Break-Even</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="grid">
+      <div class="card">
+        <h1>Break-Even Point Calculator</h1>
+        <p class="sub">See how many sales you need to cover fixed costs—and optional target profit.</p>
+        <div class="field">
+          <label for="currency">Currency</label>
+          <select id="currency">
+            <option value="$">USD ($)</option>
+            <option value="£">GBP (£)</option>
+            <option value="€">EUR (€)</option>
+            <option value="C$">CAD (C$)</option>
+            <option value="A$">AUD (A$)</option>
+            <option value="R">ZAR (R)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="fixed-costs">Fixed Costs (monthly rent, software, insurance)</label>
+          <input id="fixed-costs" type="number" value="2500" min="0" step="50" />
+        </div>
+        <div class="field">
+          <label for="price">Price per Unit / Service</label>
+          <input id="price" type="number" value="100" min="0" step="1" />
+        </div>
+        <div class="field">
+          <label for="variable-cost">Variable Cost per Unit</label>
+          <input id="variable-cost" type="number" value="40" min="0" step="1" />
+        </div>
+        <div class="field">
+          <label for="target-profit">Optional Target Profit</label>
+          <input id="target-profit" type="number" value="1500" min="0" step="50" />
+        </div>
+      </div>
+
+      <div class="result-box">
+        <div class="stat"><span>Contribution Margin / Unit</span><strong id="contrib">$60.00</strong></div>
+        <div class="stat"><span>Break-Even Units</span><strong id="be-units">42</strong></div>
+        <div class="stat"><span>Break-Even Revenue</span><strong id="be-rev">$4,200.00</strong></div>
+        <div class="stat"><span>Units for Target Profit</span><strong id="goal-units">67</strong></div>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <p>&copy; 2026 GlobalBizKit.</p>
+    <p><a href="about.html">About</a> | <a href="contact.html">Contact</a> | <a href="privacy.html">Privacy Policy</a></p>
+  </footer>
+
+  <script>
+    const ids = ["currency","fixed-costs","price","variable-cost","target-profit"];
+    const els = ids.map(id => document.getElementById(id));
+    function fmt(v) { return `${els[0].value}${v.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}`; }
+    function calc() {
+      const fixed = Math.max(0, parseFloat(els[1].value) || 0);
+      const price = Math.max(0, parseFloat(els[2].value) || 0);
+      const varCost = Math.max(0, parseFloat(els[3].value) || 0);
+      const goal = Math.max(0, parseFloat(els[4].value) || 0);
+      const contrib = price - varCost;
+
+      if (contrib <= 0) {
+        document.getElementById("contrib").textContent = "N/A";
+        document.getElementById("be-units").textContent = "∞";
+        document.getElementById("be-rev").textContent = "N/A";
+        document.getElementById("goal-units").textContent = "∞";
+        return;
+      }
+
+      const beUnits = Math.ceil(fixed / contrib);
+      const goalUnits = Math.ceil((fixed + goal) / contrib);
+      document.getElementById("contrib").textContent = fmt(contrib);
+      document.getElementById("be-units").textContent = beUnits.toLocaleString();
+      document.getElementById("be-rev").textContent = fmt(beUnits * price);
+      document.getElementById("goal-units").textContent = goalUnits.toLocaleString();
+    }
+    els.forEach(el => el.addEventListener("input", calc));
+    els[0].addEventListener("change", calc);
+    calc();
+  </script>
+</body>
+</html>
+
