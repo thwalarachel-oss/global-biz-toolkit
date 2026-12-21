@@ -911,12 +911,35 @@
 
     renderSaved();
 
-    // Newsletter confirmation
-    document.getElementById("newsletterForm").addEventListener("submit", e => {
-      e.preventDefault();
-      document.getElementById("newsletterMsg").textContent = "Thanks! You're on the list (demo confirmation).";
-      e.target.reset();
+   // Live Newsletter Signup via /api/subscribe
+document.getElementById("newsletterForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const emailInput = e.target.querySelector('input[type="email"]');
+  const msgEl = document.getElementById("newsletterMsg");
+  msgEl.textContent = "Subscribing...";
+
+  try {
+    const res = await fetch("/api/subscribe", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        email: emailInput.value.trim(),
+        first_name: "",
+        consent: true
+      })
     });
+    const data = await res.json().catch(() => ({}));
+    if (res.ok) {
+      msgEl.textContent = data.message || "Subscribed! Welcome to GlobalBizKit.";
+      e.target.reset();
+    } else {
+      msgEl.textContent = data.error || "Could not subscribe. Please try again.";
+    }
+  } catch {
+    msgEl.textContent = "Network error. Please try again.";
+  }
+});
+
   </script>
 </body>
 </html>
