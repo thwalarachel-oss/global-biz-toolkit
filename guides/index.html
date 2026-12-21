@@ -3,139 +3,154 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Business Guides &amp; Financial Playbooks | GlobalBizKit</title>
-  <meta name="description" content="Practical, original business guides on freelance pricing, invoicing, profit margins, break-even analysis, cash flow, VAT, budgeting, and ROI for small businesses worldwide." />
-  <link rel="canonical" href="https://global-biz-toolkit-zmn6.vercel.app/guides/" />
-  <meta property="og:title" content="Business Guides | GlobalBizKit Knowledge Centre" />
-  <meta property="og:description" content="Step-by-step financial and operational guides paired with free browser-based calculators." />
-  <meta property="og:type" content="website" />
+  <title>Business Guides & Playbooks — GlobalBizKit</title>
+  <meta name="description" content="Practical, no-fluff guides on pricing, cash flow, invoicing, and break-even analysis for freelancers and small businesses." />
   <style>
-    :root { --navy:#0f172a; --slate:#334155; --muted:#64748b; --blue:#2563eb; --blue-dark:#1d4ed8; --blue-soft:#eff6ff; --bg:#f8fafc; --surface:#fff; --border:#e2e8f0; --radius:14px; }
-    * { box-sizing:border-box; }
-    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,Arial,sans-serif; background:var(--bg); color:var(--navy); line-height:1.6; }
-    header { position:sticky; top:0; z-index:50; background:rgba(255,255,255,0.96); backdrop-filter:blur(8px); border-bottom:1px solid var(--border); }
-    .nav-wrap { max-width:1180px; margin:0 auto; padding:12px 20px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; }
-    .brand { display:inline-flex; align-items:center; gap:10px; text-decoration:none; color:var(--navy); font-size:1.2rem; font-weight:800; }
-    .brand img { width:34px; height:34px; object-fit:contain; border-radius:6px; }
-    .brand span b { color:var(--blue); }
-    nav { display:flex; flex-wrap:wrap; gap:8px; }
-    nav a { text-decoration:none; color:var(--slate); font-size:0.92rem; font-weight:600; padding:8px 12px; border-radius:8px; }
-    nav a:hover { background:var(--blue-soft); color:var(--blue); }
-    .hero { background:var(--surface); border-bottom:1px solid var(--border); padding:48px 20px; text-align:center; }
-    .hero h1 { margin:0 0 10px; font-size:clamp(1.9rem,4vw,2.7rem); letter-spacing:-0.02em; }
-    .hero p { margin:0 auto 24px; max-width:660px; color:var(--slate); font-size:1.05rem; }
-    .search-input { width:100%; max-width:520px; padding:14px 16px; border:1.5px solid #cbd5e1; border-radius:10px; font-size:1rem; }
-    main { max-width:1180px; margin:36px auto 64px; padding:0 20px; }
-    .filters { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:24px; }
-    .chip { padding:8px 16px; border-radius:999px; border:1px solid var(--border); background:var(--surface); color:var(--slate); font-weight:600; font-size:0.88rem; cursor:pointer; }
-    .chip.active, .chip:hover { background:var(--navy); color:#fff; border-color:var(--navy); }
-    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:20px; }
-    .card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:24px; display:flex; flex-direction:column; justify-content:space-between; }
-    .badge { display:inline-block; font-size:0.72rem; font-weight:700; text-transform:uppercase; color:var(--blue); letter-spacing:0.04em; margin-bottom:6px; }
-    .card h2 { margin:0 0 8px; font-size:1.18rem; line-height:1.35; }
-    .card p { margin:0 0 18px; color:var(--slate); font-size:0.93rem; }
-    .btn { display:inline-flex; align-items:center; justify-content:center; padding:10px 16px; border-radius:8px; background:var(--blue); color:#fff; text-decoration:none; font-weight:600; font-size:0.9rem; border:none; cursor:pointer; }
-    .btn:hover { background:var(--blue-dark); }
-    .newsletter-band { margin-top:52px; background:var(--navy); color:#fff; border-radius:16px; padding:36px 28px; display:grid; grid-template-columns:1.2fr 1fr; gap:24px; align-items:center; }
-    @media (max-width:780px) { .newsletter-band { grid-template-columns:1fr; } }
-    .newsletter-band h2 { margin:0 0 8px; font-size:1.5rem; }
-    .newsletter-band p { margin:0; color:#cbd5e1; font-size:0.95rem; }
-    .nl-form { display:flex; flex-direction:column; gap:10px; }
-    .nl-form input[type="text"], .nl-form input[type="email"] { padding:11px 12px; border-radius:8px; border:1px solid #334155; background:#1e293b; color:#fff; font-size:0.95rem; }
-    .nl-consent { display:flex; gap:8px; align-items:flex-start; font-size:0.82rem; color:#cbd5e1; }
-    footer { background:var(--navy); color:#94a3b8; text-align:center; padding:24px 20px; font-size:0.88rem; margin-top:40px; }
-    footer a { color:#e2e8f0; margin:0 10px; text-decoration:none; }
+    :root {
+      --navy: #0f2942;
+      --blue: #1a73e8;
+      --blue-hover: #1557b0;
+      --bg: #f6f8fb;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+    a { color: var(--blue); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* Nav */
+    header { background: #fff; border-bottom: 1px solid var(--border); padding: 14px 24px; }
+    .nav-wrap { max-width: 1100px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; }
+    .brand { font-weight: 800; font-size: 1.2rem; color: var(--navy); text-decoration: none; }
+    .brand span { color: var(--blue); }
+    nav a { margin-left: 20px; color: var(--text); font-weight: 500; font-size: 0.95rem; }
+    nav a:hover { color: var(--blue); text-decoration: none; }
+
+    /* Hero */
+    .hero { max-width: 1100px; margin: 48px auto 32px; padding: 0 24px; }
+    .hero h1 { font-size: 2.1rem; color: var(--navy); margin-bottom: 10px; }
+    .hero p { color: var(--muted); max-width: 640px; font-size: 1.05rem; }
+
+    /* Guide Cards */
+    .grid { max-width: 1100px; margin: 0 auto 64px; padding: 0 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 28px; display: flex; flex-direction: column; justify-content: space-between; transition: box-shadow 0.2s; }
+    .card:hover { box-shadow: 0 8px 24px rgba(15, 41, 66, 0.08); }
+    .tag { display: inline-block; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--blue); background: #e8f1fc; padding: 4px 10px; border-radius: 99px; margin-bottom: 12px; }
+    .card h2 { font-size: 1.3rem; color: var(--navy); margin-bottom: 10px; }
+    .card p { color: var(--muted); font-size: 0.95rem; margin-bottom: 20px; }
+    .read-link { font-weight: 600; font-size: 0.95rem; }
+
+    /* Footer */
+    footer { background: var(--navy); color: #cbd5e1; padding: 48px 24px 24px; }
+    .footer-grid { max-width: 1100px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 32px; }
+    footer h3, footer h4 { color: #fff; margin-bottom: 12px; font-size: 0.95rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    footer ul { list-style: none; }
+    footer li { margin-bottom: 8px; font-size: 0.9rem; }
+    footer a { color: #cbd5e1; }
+    .newsletter-form { display: flex; gap: 8px; margin-top: 10px; }
+    .newsletter-form input { flex: 1; padding: 10px 12px; border-radius: 6px; border: 1px solid #334155; background: #1e3a5f; color: #fff; font-size: 0.9rem; }
+    .newsletter-form input::placeholder { color: #94a3b8; }
+    .newsletter-form button { background: var(--blue); color: #fff; border: none; padding: 10px 16px; border-radius: 6px; font-weight: 600; cursor: pointer; }
+    .newsletter-form button:hover { background: var(--blue-hover); }
+    #newsletterMsg { margin-top: 8px; font-size: 0.85rem; color: #93c5fd; }
+    .footer-bottom { max-width: 1100px; margin: 32px auto 0; padding-top: 20px; border-top: 1px solid #1e3a5f; display: flex; flex-wrap: wrap; justify-content: space-between; font-size: 0.82rem; color: #94a3b8; }
   </style>
 </head>
 <body>
   <header>
     <div class="nav-wrap">
-      <a class="brand" href="../index.html">
-        <img src="../logo.png" alt="GlobalBizKit logo" width="34" height="34" />
-        <span>Global<b>BizKit</b></span>
-      </a>
+      <a href="/" class="brand">Global<span>BizKit</span></a>
       <nav>
-        <a href="../index.html">Tools</a>
-        <a href="index.html">Business Guides</a>
-        <a href="../briefings/index.html">Briefings</a>
-        <a href="../about.html">About</a>
-        <a href="../contact.html">Contact</a>
+        <a href="/">Tools</a>
+        <a href="/guides/">Guides</a>
       </nav>
     </div>
   </header>
 
-  <section class="hero">
-    <h1>Business Guides &amp; Financial Playbooks</h1>
-    <p>Original, plain-English guides with worked formulas, practical examples, and direct links to free GlobalBizKit calculators.</p>
-    <input id="guideSearch" class="search-input" type="search" placeholder="Search guides (e.g. invoice, margin, VAT, cash flow)..." aria-label="Search business guides" />
-  </section>
-
   <main>
-    <div class="filters" role="group" aria-label="Filter guides">
-      <button class="chip active" data-cat="all">All Guides (10)</button>
-      <button class="chip" data-cat="freelancing">Freelancing</button>
-      <button class="chip" data-cat="invoicing">Invoicing &amp; Pricing</button>
-      <button class="chip" data-cat="finance">Business Finance</button>
-      <button class="chip" data-cat="entrepreneurship">Entrepreneurship</button>
-    </div>
+    <section class="hero">
+      <h1>Business Guides & Playbooks</h1>
+      <p>Practical, step-by-step frameworks on pricing, invoicing, and cash flow built for freelancers and small business owners.</p>
+    </section>
 
-    <div class="grid" id="guideGrid">
-      <article class="card" data-cat="freelancing"><div><span class="badge">Freelancing</span><h2>How to Calculate Your Freelance Hourly Rate</h2><p>Step-by-step formula covering target income, overhead, taxes, non-billable hours, and annual leave.</p></div><a class="btn" href="how-to-calculate-freelance-hourly-rate.html">Read Guide</a></article>
-      <article class="card" data-cat="invoicing"><div><span class="badge">Invoicing &amp; Pricing</span><h2>How to Create a Professional Business Invoice</h2><p>Essential fields, numbering systems, payment terms, and international tax requirements that speed up payment.</p></div><a class="btn" href="how-to-create-professional-business-invoice.html">Read Guide</a></article>
-      <article class="card" data-cat="invoicing"><div><span class="badge">Invoicing &amp; Pricing</span><h2>Profit Margin vs Markup: What's the Difference?</h2><p>Clear formulas, worked pricing tables, and why confusing margin with markup silently drains revenue.</p></div><a class="btn" href="profit-margin-vs-markup.html">Read Guide</a></article>
-      <article class="card" data-cat="finance"><div><span class="badge">Business Finance</span><h2>How to Calculate Your Business Break-Even Point</h2><p>Use fixed costs, variable costs, and contribution margin to find exactly when your business turns profitable.</p></div><a class="btn" href="how-to-calculate-break-even-point.html">Read Guide</a></article>
-      <article class="card" data-cat="invoicing"><div><span class="badge">Invoicing &amp; Pricing</span><h2>How to Price Your Products for Profit</h2><p>Cost-plus, value-based, and competitive pricing frameworks for physical products and digital services.</p></div><a class="btn" href="how-to-price-products-for-profit.html">Read Guide</a></article>
-      <article class="card" data-cat="finance"><div><span class="badge">Business Finance</span><h2>How to Manage Small Business Cash Flow</h2><p>Forecasting inflows and outflows, invoicing cadence, and building cash reserves for slow months.</p></div><a class="btn" href="how-to-manage-small-business-cash-flow.html">Read Guide</a></article>
-      <article class="card" data-cat="finance"><div><span class="badge">Business Finance</span><h2>VAT vs Sales Tax: What Business Owners Need to Know</h2><p>How value-added tax differs from point-of-sale tax across the US, UK, EU, Canada, Australia, and South Africa.</p></div><a class="btn" href="vat-vs-sales-tax.html">Read Guide</a></article>
-      <article class="card" data-cat="finance"><div><span class="badge">Business Finance</span><h2>How to Create a Business Budget That Works</h2><p>Build a realistic operating budget separating fixed, variable, and seasonal expenses with monthly variance checks.</p></div><a class="btn" href="how-to-create-business-budget.html">Read Guide</a></article>
-      <article class="card" data-cat="entrepreneurship"><div><span class="badge">Entrepreneurship</span><h2>How to Calculate Return on Investment (ROI)</h2><p>Formula, worked marketing and equipment examples, and key limitations when comparing investments.</p></div><a class="btn" href="how-to-calculate-roi.html">Read Guide</a></article>
-      <article class="card" data-cat="entrepreneurship"><div><span class="badge">Entrepreneurship</span><h2>15 Common Financial Mistakes Small Businesses Should Avoid</h2><p>Practical prevention checklist covering pricing errors, mixed bank accounts, tax reserves, and overdue invoices.</p></div><a class="btn" href="15-common-financial-mistakes-small-businesses.html">Read Guide</a></article>
-    </div>
+    <section class="grid">
+      <article class="card">
+        <div>
+          <span class="tag">Pricing & Profit</span>
+          <h2>How to Price Your Services for Profit (Without Losing Clients)</h2>
+          <p>Learn the simple cost-plus and value-based pricing formulas so you cover overheads, pay yourself properly, and quote with confidence.</p>
+        </div>
+        <a href="/guides/pricing-services-for-profit.html" class="read-link">Read Guide →</a>
+      </article>
 
-    <section class="newsletter-band" id="newsletter">
-      <div>
-        <span style="font-size:0.75rem;font-weight:700;text-transform:uppercase;color:#60a5fa;letter-spacing:0.05em;">Weekly Edition</span>
-        <h2>The GlobalBizKit Global Business Briefing</h2>
-        <p>Your Weekly Guide to Smarter Business Decisions. Receive verified international business developments, one practical lesson, and featured tools every week.</p>
-      </div>
-      <!-- Replace action URL with your Brevo / MailerLite / Kit form endpoint or /api/subscribe -->
-      <form class="nl-form" action="/api/subscribe" method="POST">
-        <input type="text" name="first_name" placeholder="First name (optional)" aria-label="First name" />
-        <input type="email" name="email" required placeholder="Work or personal email *" aria-label="Email address" />
-        <label class="nl-consent">
-          <input type="checkbox" name="consent" required style="margin-top:3px;" />
-          <span>I agree to receive The GlobalBizKit Global Business Briefing. Unsubscribe anytime. See our <a href="../privacy.html" style="color:#93c5fd;">Privacy Policy</a>.</span>
-        </label>
-        <button class="btn" type="submit">Subscribe Free</button>
-      </form>
+      <article class="card">
+        <div>
+          <span class="tag">Cash Flow</span>
+          <h2>The Small Business Invoicing & Payment Terms Playbook</h2>
+          <p>Set up deposit structures, clear due dates, and polite follow-up reminders so you get paid on time and keep cash flow predictable.</p>
+        </div>
+        <a href="/guides/invoicing-payment-terms-playbook.html" class="read-link">Read Guide →</a>
+      </article>
     </section>
   </main>
 
   <footer>
-    <p>&copy; 2026 GlobalBizKit. Educational business guides — not certified financial, tax, or legal advice.</p>
-    <p><a href="../about.html">About Us</a> | <a href="../contact.html">Contact</a> | <a href="../privacy.html">Privacy Policy</a></p>
+    <div class="footer-grid">
+      <div>
+        <h3>GlobalBizKit</h3>
+        <p style="font-size:0.9rem;">Free, privacy-first business calculators and document generators for freelancers and small businesses worldwide.</p>
+      </div>
+      <div>
+        <h4>Tools</h4>
+        <ul>
+          <li><a href="/">Invoice Generator</a></li>
+          <li><a href="/">Quotation Generator</a></li>
+          <li><a href="/">Receipt Generator</a></li>
+          <li><a href="/">Rate Calculator</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Monthly Business Tips</h4>
+        <p style="font-size:0.9rem;">Get practical pricing and cash-flow tips. No spam, unsubscribe anytime.</p>
+        <form id="newsletterForm" class="newsletter-form">
+          <input type="email" placeholder="you@business.com" required />
+          <button type="submit">Join</button>
+        </form>
+        <p id="newsletterMsg"></p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 GlobalBizKit. All rights reserved.</span>
+      <span>Educational tools only — not certified tax, legal, or accounting advice.</span>
+    </div>
   </footer>
 
   <script>
-    const search = document.getElementById("guideSearch");
-    const chips = document.querySelectorAll(".chip");
-    const cards = document.querySelectorAll("#guideGrid .card");
-    let cat = "all";
-    function runFilter() {
-      const q = search.value.trim().toLowerCase();
-      cards.forEach(c => {
-        const matchCat = cat === "all" || c.dataset.cat === cat;
-        const matchQ = !q || c.textContent.toLowerCase().includes(q);
-        c.style.display = (matchCat && matchQ) ? "flex" : "none";
-      });
-    }
-    search.addEventListener("input", runFilter);
-    chips.forEach(ch => ch.addEventListener("click", () => {
-      chips.forEach(x => x.classList.remove("active"));
-      ch.classList.add("active");
-      cat = ch.dataset.cat;
-      runFilter();
-    }));
+    document.getElementById("newsletterForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const emailInput = e.target.querySelector('input[type="email"]');
+      const msgEl = document.getElementById("newsletterMsg");
+      msgEl.textContent = "Subscribing...";
+      try {
+        const res = await fetch("/api/subscribe", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email: emailInput.value.trim(), first_name: "", consent: true })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok) {
+          msgEl.textContent = data.message || "Subscribed! Welcome to GlobalBizKit.";
+          e.target.reset();
+        } else {
+          msgEl.textContent = data.error || "Could not subscribe. Please try again.";
+        }
+      } catch {
+        msgEl.textContent = "Network error. Please try again.";
+      }
+    });
   </script>
 </body>
 </html>
