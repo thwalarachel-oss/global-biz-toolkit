@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>GlobalBizKit — Free Business Calculators &amp; Invoice Tools</title>
-  <meta name="description" content="Free, no-signup online tools for freelancers and small businesses: invoice generator, freelance hourly rate calculator, and profit margin calculator." />
+  <meta name="description" content="Free, no-signup online tools for freelancers and small businesses: invoice generator, quotation generator, freelance rate calculator, profit margin calculator, and break-even calculator." />
   <style>
     :root {
       --navy: #0f172a;
@@ -29,7 +29,7 @@
       padding: 16px 20px;
     }
     .wrap {
-      max-width: 1100px;
+      max-width: 1120px;
       margin: 0 auto;
       display: flex;
       flex-wrap: wrap;
@@ -44,11 +44,15 @@
       text-decoration: none;
     }
     .brand span { color: #60a5fa; }
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
     nav a {
       color: #cbd5e1;
       text-decoration: none;
-      margin-left: 16px;
-      font-size: 0.94rem;
+      font-size: 0.92rem;
     }
     nav a:hover { color: #fff; }
     .hero {
@@ -68,7 +72,7 @@
       font-size: 1.05rem;
     }
     main {
-      max-width: 1100px;
+      max-width: 1120px;
       margin: 36px auto 60px;
       padding: 0 20px;
     }
@@ -141,15 +145,17 @@
       <nav>
         <a href="index.html">Home</a>
         <a href="invoice-generator.html">Invoice Generator</a>
+        <a href="quotation-generator.html">Quotation Generator</a>
         <a href="freelance-rate-calculator.html">Rate Calculator</a>
         <a href="profit-margin-calculator.html">Margin Calculator</a>
+        <a href="break-even-calculator.html">Break-Even</a>
       </nav>
     </div>
   </header>
 
   <section class="hero">
     <h1>Free Tools for Freelancers &amp; Small Businesses</h1>
-    <p>Generate clean invoices, calculate profitable rates, and check your margins in seconds. No signups, no hidden fees, and everything stays private in your browser.</p>
+    <p>Generate invoices and quotes, calculate profitable rates, check margins, and find your break-even point. No signups, and everything stays private in your browser.</p>
   </section>
 
   <main>
@@ -158,7 +164,7 @@
         <div>
           <span class="badge">Live Tool</span>
           <h2>Invoice Generator</h2>
-          <p>Create professional, tax-ready invoices with auto-calculating totals and multi-currency support. Print or save directly as a PDF.</p>
+          <p>Create tax-ready invoices with auto-calculating totals and multi-currency support. Print or save directly as a PDF.</p>
         </div>
         <a class="btn" href="invoice-generator.html">Open Invoice Generator</a>
       </article>
@@ -166,8 +172,17 @@
       <article class="card">
         <div>
           <span class="badge">Live Tool</span>
+          <h2>Quotation Generator</h2>
+          <p>Build itemized quotes with validity dates, discounts, tax/VAT, and print-to-PDF formatting for client approvals.</p>
+        </div>
+        <a class="btn" href="quotation-generator.html">Open Quotation Generator</a>
+      </article>
+
+      <article class="card">
+        <div>
+          <span class="badge">Live Tool</span>
           <h2>Freelance Hourly Rate Calculator</h2>
-          <p>Enter your income goal, business expenses, taxes, and billable hours to discover your exact hourly and daily rate.</p>
+          <p>Factor in your target income, business expenses, taxes, and billable hours to get your hourly and day rates.</p>
         </div>
         <a class="btn" href="freelance-rate-calculator.html">Open Rate Calculator</a>
       </article>
@@ -176,20 +191,25 @@
         <div>
           <span class="badge">Live Tool</span>
           <h2>Profit Margin &amp; Markup Calculator</h2>
-          <p>Instantly calculate gross profit, profit margin %, and markup % for any product or service pricing decision.</p>
+          <p>Instantly calculate gross profit, profit margin %, and markup % for products or services.</p>
         </div>
         <a class="btn" href="profit-margin-calculator.html">Open Margin Calculator</a>
+      </article>
+
+      <article class="card">
+        <div>
+          <span class="badge">Live Tool</span>
+          <h2>Break-Even Point Calculator</h2>
+          <p>Find out how many units or sales you need to cover fixed costs and reach a target profit.</p>
+        </div>
+        <a class="btn" href="break-even-calculator.html">Open Break-Even Calculator</a>
       </article>
     </div>
   </main>
 
   <footer>
-    <p>&copy; 2026 GlobalBizKit. Free online business utilities.</p>
-    <p>
-      <a href="about.html">About</a> |
-      <a href="contact.html">Contact</a> |
-      <a href="privacy.html">Privacy Policy</a>
-    </p>
+    <p>&copy; 2026 GlobalBizKit. Free browser-based business utilities.</p>
+    <p><a href="privacy.html">Privacy Policy</a></p>
   </footer>
 </body>
 </html>
