@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Freelance Hourly Rate Calculator | GlobalBizKit</title>
+  <meta name="description" content="Calculate your freelance hourly, daily, and project rates based on income goals, expenses, taxes, and billable hours." />
+  <style>
+    :root { --navy:#0f172a; --accent:#2563eb; --bg:#f1f5f9; --card:#fff; --text:#1e293b; --muted:#64748b; --border:#cbd5e1; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif; background:var(--bg); color:var(--text); line-height:1.5; }
+    header { background:var(--navy); color:#fff; padding:14px 20px; }
+    .nav-wrap { max-width:960px; margin:0 auto; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; }
+    .brand { font-size:1.1rem; font-weight:800; color:#fff; text-decoration:none; }
+    .brand span { color:#60a5fa; }
+    nav a { color:#cbd5e1; text-decoration:none; margin-left:14px; font-size:0.92rem; }
+    nav a:hover { color:#fff; }
+    main { max-width:960px; margin:28px auto 60px; padding:0 16px; }
+    .grid { display:grid; grid-template-columns:1.1fr 0.9fr; gap:20px; }
+    @media (max-width:760px) { .grid { grid-template-columns:1fr; } }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:24px; }
+    h1 { margin:0 0 8px; font-size:1.5rem; color:var(--navy); }
+    .sub { margin:0 0 20px; color:var(--muted); font-size:0.95rem; }
+    .field { margin-bottom:14px; }
+    label { display:block; font-size:0.84rem; font-weight:700; color:var(--navy); margin-bottom:4px; }
+    input, select { width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:8px; font-size:0.95rem; }
+    .result-box { background:#0f172a; color:#fff; border-radius:12px; padding:24px; }
+    .result-big { font-size:2.2rem; font-weight:800; color:#60a5fa; margin:4px 0 16px; }
+    .stat { display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid rgba(255,255,255,0.12); font-size:0.95rem; }
+    .stat:last-child { border-bottom:none; }
+    footer { background:var(--navy); color:#94a3b8; text-align:center; padding:24px 20px; font-size:0.88rem; }
+    footer a { color:#e2e8f0; margin:0 10px; text-decoration:none; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav-wrap">
+      <a class="brand" href="index.html">Global<span>BizKit</span></a>
+      <nav>
+        <a href="index.html">Home</a>
+        <a href="invoice-generator.html">Invoice Generator</a>
+        <a href="freelance-rate-calculator.html">Rate Calculator</a>
+        <a href="profit-margin-calculator.html">Margin Calculator</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="grid">
+      <div class="card">
+        <h1>Freelance Hourly Rate Calculator</h1>
+        <p class="sub">Factor in your target take-home pay, expenses, taxes, and unpaid admin time.</p>
+
+        <div class="field">
+          <label for="currency">Currency</label>
+          <select id="currency">
+            <option value="$">USD ($)</option>
+            <option value="£">GBP (£)</option>
+            <option value="€">EUR (€)</option>
+            <option value="C$">CAD (C$)</option>
+            <option value="A$">AUD (A$)</option>
+            <option value="R">ZAR (R)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="target-income">Desired Annual Net Income</label>
+          <input id="target-income" type="number" value="60000" min="0" step="500" />
+        </div>
+        <div class="field">
+          <label for="expenses">Annual Business Expenses (software, gear, insurance)</label>
+          <input id="expenses" type="number" value="6000" min="0" step="100" />
+        </div>
+        <div class="field">
+          <label for="tax-rate">Estimated Tax Rate (%)</label>
+          <input id="tax-rate" type="number" value="25" min="0" max="80" step="1" />
+        </div>
+        <div class="field">
+          <label for="weeks">Billable Weeks per Year</label>
+          <input id="weeks" type="number" value="46" min="1" max="52" step="1" />
+        </div>
+        <div class="field">
+          <label for="hours">Billable Hours per Week</label>
+          <input id="hours" type="number" value="25" min="1" max="60" step="1" />
+        </div>
+      </div>
+
+      <div class="result-box">
+        <div style="font-size:0.85rem;text-transform:uppercase;letter-spacing:0.05em;color:#cbd5e1;">Recommended Hourly Rate</div>
+        <div class="result-big" id="hourly-rate">$0.00</div>
+        <div class="stat"><span>Day Rate (8 hrs)</span><strong id="day-rate">$0.00</strong></div>
+        <div class="stat"><span>Required Gross Revenue</span><strong id="gross-rev">$0.00</strong></div>
+        <div class="stat"><span>Total Billable Hours / Yr</span><strong id="total-hours">0</strong></div>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <p>&copy; 2026 GlobalBizKit.</p>
+    <p><a href="about.html">About</a> | <a href="contact.html">Contact</a> | <a href="privacy.html">Privacy Policy</a></p>
+  </footer>
+
+  <script>
+    const els = ["currency","target-income","expenses","tax-rate","weeks","hours"].map(id => document.getElementById(id));
+    function fmt(v) { return `${els[0].value}${v.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}`; }
+    function calc() {
+      const net = Math.max(0, parseFloat(els[1].value) || 0);
+      const exp = Math.max(0, parseFloat(els[2].value) || 0);
+      const tax = Math.min(0.9, Math.max(0, (parseFloat(els[3].value) || 0) / 100));
+      const weeks = Math.max(1, parseFloat(els[4].value) || 1);
+      const hours = Math.max(1, parseFloat(els[5].value) || 1);
+
+      const gross = (net / (1 - tax)) + exp;
+      const totalHours = weeks * hours;
+      const hourly = gross / totalHours;
+
+      document.getElementById("hourly-rate").textContent = fmt(hourly);
+      document.getElementById("day-rate").textContent = fmt(hourly * 8);
+      document.getElementById("gross-rev").textContent = fmt(gross);
+      document.getElementById("total-hours").textContent = totalHours.toLocaleString();
+    }
+    els.forEach(el => el.addEventListener("input", calc));
+    els[0].addEventListener("change", calc);
+    calc();
+  </script>
+</body>
+</html>
+
