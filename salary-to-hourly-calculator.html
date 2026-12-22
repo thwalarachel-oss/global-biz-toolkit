@@ -5,6 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Salary to Hourly Rate Converter | GlobalBizKit</title>
   <meta name="description" content="Convert your annual salary into equivalent hourly, daily, weekly, and monthly pay instantly." />
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="assets/gbk-export.js" defer></script>
   <style>
     :root { --navy:#0f172a; --accent:#2563eb; --bg:#f1f5f9; --card:#fff; --text:#1e293b; --muted:#64748b; --border:#cbd5e1; }
     * { box-sizing:border-box; }
@@ -29,8 +33,17 @@
     .result-big { font-size:2.2rem; font-weight:800; color:#60a5fa; margin:4px 0 16px; }
     .stat { display:flex; justify-content:space-between; padding:10px 0; border-bottom:1px solid rgba(255,255,255,0.12); font-size:0.96rem; }
     .stat:last-child { border-bottom:none; }
+    .btn { background:var(--accent); color:#fff; border:none; padding:10px 14px; border-radius:7px; font-weight:600; cursor:pointer; font-size:0.88rem; min-height:38px; }
+    .btn:hover { background:#1d4ed8; }
+    .btn-sm { padding:8px 12px; font-size:0.84rem; }
+    .btn-secondary { background:#fff; color:var(--navy); border:1px solid var(--border); }
+    .btn-secondary:hover { background:#f8fafc; }
     footer { background:var(--navy); color:#94a3b8; text-align:center; padding:24px 20px; font-size:0.88rem; }
     footer a { color:#e2e8f0; margin:0 10px; text-decoration:none; }
+    @media print {
+      header, footer, #gbkSalaryExport { display:none !important; }
+      body { background:#fff; }
+    }
   </style>
 </head>
 <body>
@@ -56,12 +69,12 @@
         <div class="field">
           <label for="currency">Currency</label>
           <select id="currency">
-            <option value="$">USD ($)</option>
-            <option value="£">GBP (£)</option>
-            <option value="€">EUR (€)</option>
-            <option value="C$">CAD (C$)</option>
-            <option value="A$">AUD (A$)</option>
-            <option value="R">ZAR (R)</option>
+            <option value="$" data-code="USD">USD ($)</option>
+            <option value="£" data-code="GBP">GBP (£)</option>
+            <option value="€" data-code="EUR">EUR (€)</option>
+            <option value="C$" data-code="CAD">CAD (C$)</option>
+            <option value="A$" data-code="AUD">AUD (A$)</option>
+            <option value="R" data-code="ZAR" selected>ZAR (R)</option>
           </select>
         </div>
         <div class="field">
@@ -78,12 +91,15 @@
         </div>
       </div>
 
-      <div class="result-box">
-        <div style="font-size:0.85rem;text-transform:uppercase;letter-spacing:0.05em;color:#cbd5e1;">Hourly Equivalent</div>
-        <div class="result-big" id="hourly">$31.25</div>
-        <div class="stat"><span>Daily (8 hrs)</span><strong id="daily">$250.00</strong></div>
-        <div class="stat"><span>Weekly</span><strong id="weekly">$1,250.00</strong></div>
-        <div class="stat"><span>Monthly</span><strong id="monthly">$5,416.67</strong></div>
+      <div>
+        <div class="result-box">
+          <div style="font-size:0.85rem;text-transform:uppercase;letter-spacing:0.05em;color:#cbd5e1;">Hourly Equivalent</div>
+          <div class="result-big" id="hourly">R31.25</div>
+          <div class="stat"><span>Daily (8 hrs)</span><strong id="daily">R250.00</strong></div>
+          <div class="stat"><span>Weekly</span><strong id="weekly">R1,250.00</strong></div>
+          <div class="stat"><span>Monthly</span><strong id="monthly">R5,416.67</strong></div>
+        </div>
+        <div id="gbkSalaryExport"></div>
       </div>
     </div>
   </main>
@@ -95,20 +111,69 @@
 
   <script>
     const els = ["currency","salary","hours","weeks"].map(id => document.getElementById(id));
-    function fmt(v) { return `${els[0].value}${v.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}`; }
+    let latestSalaryStats = { sal: 65000, hrs: 40, wks: 52, hourly: 0, daily: 0, weekly: 0, monthly: 0 };
+
+    function getCurrencyCode() {
+      return els[0].selectedOptions[0]?.dataset.code || "ZAR";
+    }
+    function fmt(v) {
+      return `${els[0].value}${v.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}`;
+    }
     function calc() {
       const sal = Math.max(0, parseFloat(els[1].value) || 0);
       const hrs = Math.max(1, parseFloat(els[2].value) || 1);
       const wks = Math.max(1, parseFloat(els[3].value) || 1);
       const hourly = sal / (hrs * wks);
+      const daily = hourly * 8;
+      const weekly = sal / wks;
+      const monthly = sal / 12;
+
+      latestSalaryStats = { sal, hrs, wks, hourly, daily, weekly, monthly };
+
       document.getElementById("hourly").textContent = fmt(hourly);
-      document.getElementById("daily").textContent = fmt(hourly * 8);
-      document.getElementById("weekly").textContent = fmt(sal / wks);
-      document.getElementById("monthly").textContent = fmt(sal / 12);
+      document.getElementById("daily").textContent = fmt(daily);
+      document.getElementById("weekly").textContent = fmt(weekly);
+      document.getElementById("monthly").textContent = fmt(monthly);
     }
     els.forEach(el => el.addEventListener("input", calc));
     els[0].addEventListener("change", calc);
     calc();
+
+    window.addEventListener("DOMContentLoaded", () => {
+      if (!window.GBKExport) return;
+      window.GBKExport.mountBar("gbkSalaryExport", {
+        transferAmount: () => latestSalaryStats.hourly,
+        transferCurrency: () => getCurrencyCode(),
+        getData: () => {
+          const code = getCurrencyCode();
+          const s = latestSalaryStats;
+          return {
+            type: "calculation",
+            slug: "salary-to-hourly-calculator",
+            toolName: "Salary to Hourly Converter",
+            currency: code,
+            summaryRows: [
+              ["Annual Gross Salary", fmt(s.sal)],
+              ["Hours per Week", String(s.hrs)],
+              ["Weeks per Year", String(s.wks)],
+              ["Hourly Equivalent", fmt(s.hourly)],
+              ["Daily (8 hrs)", fmt(s.daily)],
+              ["Weekly", fmt(s.weekly)],
+              ["Monthly", fmt(s.monthly)]
+            ],
+            csvRows: [
+              ["Currency", "Annual Salary", "Hours/Week", "Weeks/Year", "Hourly", "Daily (8h)", "Weekly", "Monthly"],
+              [code, s.sal.toFixed(2), s.hrs, s.wks, s.hourly.toFixed(2), s.daily.toFixed(2), s.weekly.toFixed(2), s.monthly.toFixed(2)]
+            ],
+            summaryLines: [
+              `Salary: ${fmt(s.sal)} / yr (${code})`,
+              `Hourly: ${fmt(s.hourly)} | Daily (8h): ${fmt(s.daily)}`,
+              `Weekly: ${fmt(s.weekly)} | Monthly: ${fmt(s.monthly)}`
+            ]
+          };
+        }
+      });
+    });
   </script>
 </body>
 </html>
