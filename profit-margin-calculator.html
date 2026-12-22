@@ -5,6 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Profit Margin &amp; Markup Calculator | GlobalBizKit</title>
   <meta name="description" content="Calculate gross profit, profit margin percentage, and markup percentage instantly." />
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="assets/gbk-export.js" defer></script>
   <style>
     :root { --navy:#0f172a; --accent:#2563eb; --bg:#f1f5f9; --card:#fff; --text:#1e293b; --muted:#64748b; --border:#cbd5e1; }
     * { box-sizing:border-box; }
@@ -28,8 +32,17 @@
     .stat { display:flex; justify-content:space-between; padding:12px 0; border-bottom:1px solid rgba(255,255,255,0.12); font-size:1rem; }
     .stat:last-child { border-bottom:none; }
     .stat strong { color:#60a5fa; font-size:1.25rem; }
+    .btn { background:var(--accent); color:#fff; border:none; padding:10px 14px; border-radius:7px; font-weight:600; cursor:pointer; font-size:0.88rem; min-height:38px; }
+    .btn:hover { background:#1d4ed8; }
+    .btn-sm { padding:8px 12px; font-size:0.84rem; }
+    .btn-secondary { background:#fff; color:var(--navy); border:1px solid var(--border); }
+    .btn-secondary:hover { background:#f8fafc; }
     footer { background:var(--navy); color:#94a3b8; text-align:center; padding:24px 20px; font-size:0.88rem; }
     footer a { color:#e2e8f0; margin:0 10px; text-decoration:none; }
+    @media print {
+      header, footer, #gbkMarginExport { display:none !important; }
+      body { background:#fff; }
+    }
   </style>
 </head>
 <body>
@@ -53,12 +66,12 @@
         <div class="field">
           <label for="currency">Currency</label>
           <select id="currency">
-            <option value="$">USD ($)</option>
-            <option value="£">GBP (£)</option>
-            <option value="€">EUR (€)</option>
-            <option value="C$">CAD (C$)</option>
-            <option value="A$">AUD (A$)</option>
-            <option value="R">ZAR (R)</option>
+            <option value="$" data-code="USD">USD ($)</option>
+            <option value="£" data-code="GBP">GBP (£)</option>
+            <option value="€" data-code="EUR">EUR (€)</option>
+            <option value="C$" data-code="CAD">CAD (C$)</option>
+            <option value="A$" data-code="AUD">AUD (A$)</option>
+            <option value="R" data-code="ZAR" selected>ZAR (R)</option>
           </select>
         </div>
         <div class="field">
@@ -71,10 +84,13 @@
         </div>
       </div>
 
-      <div class="result-box">
-        <div class="stat"><span>Gross Profit</span><strong id="profit">$40.00</strong></div>
-        <div class="stat"><span>Profit Margin</span><strong id="margin">40.00%</strong></div>
-        <div class="stat"><span>Markup</span><strong id="markup">66.67%</strong></div>
+      <div>
+        <div class="result-box">
+          <div class="stat"><span>Gross Profit</span><strong id="profit">R40.00</strong></div>
+          <div class="stat"><span>Profit Margin</span><strong id="margin">40.00%</strong></div>
+          <div class="stat"><span>Markup</span><strong id="markup">66.67%</strong></div>
+        </div>
+        <div id="gbkMarginExport"></div>
       </div>
     </div>
   </main>
@@ -88,12 +104,20 @@
     const cur = document.getElementById("currency");
     const costEl = document.getElementById("cost");
     const priceEl = document.getElementById("price");
+    let latestMarginStats = { cost: 60, price: 100, profit: 40, margin: 40, markup: 66.67 };
+
+    function getCurrencyCode() {
+      return cur.selectedOptions[0]?.dataset.code || "ZAR";
+    }
+
     function calc() {
       const c = parseFloat(costEl.value) || 0;
       const p = parseFloat(priceEl.value) || 0;
       const profit = p - c;
       const margin = p > 0 ? (profit / p) * 100 : 0;
       const markup = c > 0 ? (profit / c) * 100 : 0;
+      latestMarginStats = { cost: c, price: p, profit, margin, markup };
+
       document.getElementById("profit").textContent = `${cur.value}${profit.toFixed(2)}`;
       document.getElementById("margin").textContent = `${margin.toFixed(2)}%`;
       document.getElementById("markup").textContent = `${markup.toFixed(2)}%`;
@@ -101,6 +125,40 @@
     [cur, costEl, priceEl].forEach(el => el.addEventListener("input", calc));
     cur.addEventListener("change", calc);
     calc();
+
+    window.addEventListener("DOMContentLoaded", () => {
+      if (!window.GBKExport) return;
+      window.GBKExport.mountBar("gbkMarginExport", {
+        transferAmount: () => latestMarginStats.profit,
+        transferCurrency: () => getCurrencyCode(),
+        getData: () => {
+          const code = getCurrencyCode();
+          const sym = cur.value;
+          return {
+            type: "calculation",
+            slug: "profit-margin-calculator",
+            toolName: "Profit Margin & Markup Calculator",
+            currency: code,
+            summaryRows: [
+              ["Cost Price", `${sym}${latestMarginStats.cost.toFixed(2)}`],
+              ["Selling Price / Revenue", `${sym}${latestMarginStats.price.toFixed(2)}`],
+              ["Gross Profit", `${sym}${latestMarginStats.profit.toFixed(2)}`],
+              ["Profit Margin", `${latestMarginStats.margin.toFixed(2)}%`],
+              ["Markup", `${latestMarginStats.markup.toFixed(2)}%`]
+            ],
+            csvRows: [
+              ["Currency", "Cost Price", "Selling Price", "Gross Profit", "Profit Margin %", "Markup %"],
+              [code, latestMarginStats.cost.toFixed(2), latestMarginStats.price.toFixed(2), latestMarginStats.profit.toFixed(2), latestMarginStats.margin.toFixed(2), latestMarginStats.markup.toFixed(2)]
+            ],
+            summaryLines: [
+              `Cost: ${sym}${latestMarginStats.cost.toFixed(2)} | Price: ${sym}${latestMarginStats.price.toFixed(2)} (${code})`,
+              `Gross Profit: ${sym}${latestMarginStats.profit.toFixed(2)}`,
+              `Margin: ${latestMarginStats.margin.toFixed(2)}% | Markup: ${latestMarginStats.markup.toFixed(2)}%`
+            ]
+          };
+        }
+      });
+    });
   </script>
 </body>
 </html>
