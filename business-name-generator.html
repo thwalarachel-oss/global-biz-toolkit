@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Business Name Brainstorming Tool — GlobalBizKit</title>
+  <meta name="description" content="Generate practical business name ideas by keyword and style, save favorites locally, and export to CSV." />
+  <link rel="canonical" href="https://global-biz-toolkit-zmn6.vercel.app/business-name-generator.html" />
+  <meta name="theme-color" content="#0f172a" />
+  <style>
+    :root { --navy:#0f172a; --slate:#334155; --muted:#64748b; --blue:#2563eb; --blue-dark:#1d4ed8; --blue-soft:#eff6ff; --bg:#f8fafc; --surface:#ffffff; --border:#e2e8f0; --radius:14px; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,Arial,sans-serif; background:var(--bg); color:var(--navy); line-height:1.6; }
+    header { position:sticky; top:0; z-index:40; background:rgba(255,255,255,0.96); backdrop-filter:blur(8px); border-bottom:1px solid var(--border); }
+    .nav { max-width:1020px; margin:0 auto; padding:12px 20px; display:flex; align-items:center; justify-content:space-between; gap:12px; }
+    .brand { display:inline-flex; align-items:center; gap:10px; text-decoration:none; color:var(--navy); font-weight:800; font-size:1.15rem; }
+    .brand img { width:32px; height:32px; object-fit:contain; border-radius:6px; }
+    .brand b { color:var(--blue); }
+    main { max-width:1020px; margin:0 auto; padding:32px 20px 64px; }
+    h1 { margin:0 0 6px; font-size:clamp(1.65rem,3.5vw,2.25rem); letter-spacing:-0.02em; }
+    .lead { margin:0 0 24px; color:var(--slate); }
+    .panel { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:24px; box-shadow:0 4px 14px rgba(15,23,42,0.05); margin-bottom:20px; }
+    .row-form { display:grid; grid-template-columns:1.4fr 1fr auto; gap:12px; align-items:end; }
+    @media (max-width:720px) { .row-form { grid-template-columns:1fr; } }
+    label { display:block; font-size:0.84rem; font-weight:700; color:var(--slate); margin-bottom:5px; }
+    input, select { width:100%; min-height:44px; padding:10px 12px; border:1px solid #cbd5e1; border-radius:9px; font-size:0.95rem; font-family:inherit; background:var(--bg); color:var(--navy); }
+    .btn { display:inline-flex; align-items:center; justify-content:center; min-height:42px; padding:8px 14px; border-radius:8px; font-size:0.88rem; font-weight:600; border:1px solid #cbd5e1; background:#fff; color:var(--navy); cursor:pointer; text-decoration:none; }
+    .btn-primary { background:var(--blue); color:#fff; border-color:var(--blue); }
+    .names { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:12px; }
+    .name-card { border:1px solid var(--border); border-radius:10px; padding:14px; background:var(--bg); display:flex; justify-content:space-between; align-items:center; gap:8px; }
+    .name-card strong { font-size:0.98rem; }
+    .fav.active { color:#d97706; border-color:#fde68a; background:#fffbeb; }
+    .note { font-size:0.82rem; color:var(--muted); margin-top:12px; }
+    .feedback { font-size:0.85rem; color:var(--blue-dark); min-height:20px; margin-top:8px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="brand" href="index.html"><img src="logo.png" alt="GlobalBizKit logo" width="32" height="32" /><span>Global<b>BizKit</b></span></a>
+      <a class="btn" href="index.html">← All Tools</a>
+    </div>
+  </header>
+
+  <main>
+    <h1>Business Name Brainstorming Tool</h1>
+    <p class="lead">Combine your core keywords with practical modifiers, save shortlists locally, and export candidates to CSV.</p>
+
+    <section class="panel">
+      <div class="row-form">
+        <div><label for="kw">Keywords (comma-separated)</label><input id="kw" type="text" value="apex, grid, kit" /></div>
+        <div>
+          <label for="style">Style</label>
+          <select id="style">
+            <option value="trust">Credible &amp; Enterprise</option>
+            <option value="modern">Modern &amp; Short</option>
+            <option value="local">Regional &amp; Practical</option>
+          </select>
+        </div>
+        <button class="btn btn-primary" type="button" id="genBtn">Generate</button>
+      </div>
+      <div class="feedback" id="feedback"></div>
+    </section>
+
+    <section class="panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+        <h2 style="margin:0;font-size:1.15rem;">Suggestions</h2>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn" type="button" id="copyFavsBtn">Copy Favorites</button>
+          <button class="btn" type="button" id="csvBtn">Export CSV</button>
+        </div>
+      </div>
+      <div class="names" id="namesGrid"></div>
+      <p class="note">Note: Always verify trademark registries, company registers, and domain/handle availability before committing to a name.</p>
+    </section>
+  </main>
+
+  <script>
+    const SUFFIXES = {
+      trust: ["Group","Advisory","Partners","Holdings","Solutions","Supply","Works","Hub"],
+      modern: ["Labs","HQ","Stack","Flow","Forge","Pulse","Studio","Craft"],
+      local: ["Direct","Express","Desk","Co-op","Services","Pro","Connect","Point"]
+    };
+    const FAV_KEY = "gbk_name_favs";
+    let current = [];
+    const fb = document.getElementById("feedback");
+    const say = (m) => { fb.textContent = m; setTimeout(() => { if (fb.textContent === m) fb.textContent = ""; }, 3000); };
+
+    function getFavs() { try { return JSON.parse(localStorage.getItem(FAV_KEY) || "[]"); } catch { return []; } }
+    function setFavs(arr) { try { localStorage.setItem(FAV_KEY, JSON.stringify(arr)); } catch {} }
+
+    function generate() {
+      const words = (document.getElementById("kw").value || "biz").split(",").map(s => s.trim()).filter(Boolean).map(w => w[0].toUpperCase() + w.slice(1).toLowerCase());
+      const style = document.getElementById("style").value;
+      const sufs = SUFFIXES[style] || SUFFIXES.trust;
+      const set = new Set();
+      words.forEach(w => {
+        sufs.forEach(s => set.add(`${w} ${s}`));
+        set.add(`${w}Biz`);
+        set.add(`My${w}`);
+      });
+      if (words.length >= 2) {
+        set.add(`${words[0]}${words[1]}`);
+        set.add(`${words[0]} & ${words[1]}`);
+      }
+      current = Array.from(set).slice(0, 18);
+      render();
+    }
+
+    function render() {
+      const favs = getFavs();
+      const grid = document.getElementById("namesGrid");
+      grid.innerHTML = current.map(name => {
+        const active = favs.includes(name);
+        return `<div class="name-card"><strong>${name}</strong><div style="display:flex;gap:6px;"><button class="btn fav ${active ? "active" : ""}" type="button" data-fav="${name}" aria-label="Save ${name}">${active ? "★" : "☆"}</button><button class="btn" type="button" data-copy="${name}">Copy</button></div></div>`;
+      }).join("");
+
+      grid.querySelectorAll("[data-fav]").forEach(btn => btn.addEventListener("click", () => {
+        const n = btn.dataset.fav;
+        let f = getFavs();
+        f = f.includes(n) ? f.filter(x => x !== n) : [n, ...f];
+        setFavs(f);
+        render();
+      }));
+      grid.querySelectorAll("[data-copy]").forEach(btn => btn.addEventListener("click", async () => {
+        try { await navigator.clipboard.writeText(btn.dataset.copy); say(`Copied "${btn.dataset.copy}".`); } catch { say("Clipboard blocked."); }
+      }));
+    }
+
+    document.getElementById("genBtn").addEventListener("click", generate);
+    document.getElementById("copyFavsBtn").addEventListener("click", async () => {
+      const f = getFavs();
+      if (!f.length) return say("Star a few names first.");
+      try { await navigator.clipboard.writeText(f.join("\n")); say("Favorites copied."); } catch { say("Clipboard blocked."); }
+    });
+    document.getElementById("csvBtn").addEventListener("click", () => {
+      const favs = getFavs();
+      const rows = [["Name","Favorite"], ...current.map(n => [n, favs.includes(n) ? "Yes" : "No"])];
+      const blob = new Blob([rows.map(r => r.map(v => `"${v}"`).join(",")).join("\n")], { type:"text/csv;charset=utf-8;" });
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "business-names.csv"; a.click(); say("CSV downloaded.");
+    });
+
+    generate();
+  </script>
+</body>
+</html>
+
