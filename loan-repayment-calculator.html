@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Business Loan Repayment Calculator — GlobalBizKit</title>
+  <meta name="description" content="Calculate monthly loan payments, total interest, total cost, and export an amortization schedule to CSV or Excel." />
+  <link rel="canonical" href="https://global-biz-toolkit-zmn6.vercel.app/loan-repayment-calculator.html" />
+  <meta name="theme-color" content="#0f172a" />
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <style>
+    :root { --navy:#0f172a; --slate:#334155; --muted:#64748b; --blue:#2563eb; --blue-dark:#1d4ed8; --blue-soft:#eff6ff; --bg:#f8fafc; --surface:#ffffff; --border:#e2e8f0; --radius:14px; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,Arial,sans-serif; background:var(--bg); color:var(--navy); line-height:1.6; }
+    header { position:sticky; top:0; z-index:40; background:rgba(255,255,255,0.96); backdrop-filter:blur(8px); border-bottom:1px solid var(--border); }
+    .nav { max-width:1100px; margin:0 auto; padding:12px 20px; display:flex; align-items:center; justify-content:space-between; gap:12px; }
+    .brand { display:inline-flex; align-items:center; gap:10px; text-decoration:none; color:var(--navy); font-weight:800; font-size:1.15rem; }
+    .brand img { width:32px; height:32px; object-fit:contain; border-radius:6px; }
+    .brand b { color:var(--blue); }
+    main { max-width:1100px; margin:0 auto; padding:32px 20px 64px; }
+    h1 { margin:0 0 6px; font-size:clamp(1.65rem,3.5vw,2.25rem); letter-spacing:-0.02em; }
+    .lead { margin:0 0 24px; color:var(--slate); }
+    .layout { display:grid; grid-template-columns:1fr 1fr; gap:24px; align-items:start; }
+    @media (max-width:860px) { .layout { grid-template-columns:1fr; } }
+    .panel { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:24px; box-shadow:0 4px 14px rgba(15,23,42,0.05); }
+    .field { margin-bottom:14px; }
+    label { display:block; font-size:0.84rem; font-weight:700; color:var(--slate); margin-bottom:5px; }
+    input, select { width:100%; min-height:44px; padding:10px 12px; border:1px solid #cbd5e1; border-radius:9px; font-size:0.95rem; font-family:inherit; background:var(--bg); color:var(--navy); }
+    .kpi { background:var(--blue-soft); border:1px solid #bfdbfe; border-radius:12px; padding:18px; margin-bottom:14px; }
+    .kpi-label { font-size:0.8rem; font-weight:700; text-transform:uppercase; color:var(--blue-dark); }
+    .kpi-val { font-size:1.9rem; font-weight:800; color:var(--navy); }
+    .row { display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid var(--border); font-size:0.93rem; }
+    .row:last-child { border-bottom:none; }
+    .actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; }
+    .btn { display:inline-flex; align-items:center; justify-content:center; min-height:40px; padding:8px 14px; border-radius:8px; font-size:0.88rem; font-weight:600; border:1px solid #cbd5e1; background:#fff; color:var(--navy); cursor:pointer; text-decoration:none; }
+    .btn-primary { background:var(--blue); color:#fff; border-color:var(--blue); }
+    .table-wrap { margin-top:24px; overflow-x:auto; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); }
+    table { width:100%; border-collapse:collapse; font-size:0.88rem; }
+    th, td { padding:10px 12px; border-bottom:1px solid var(--border); text-align:right; }
+    th:first-child, td:first-child { text-align:left; }
+    th { background:var(--bg); color:var(--slate); font-weight:700; }
+    .note { margin-top:14px; font-size:0.82rem; color:var(--muted); }
+    .feedback { margin-top:8px; font-size:0.85rem; color:var(--blue-dark); min-height:20px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="brand" href="index.html"><img src="logo.png" alt="GlobalBizKit logo" width="32" height="32" /><span>Global<b>BizKit</b></span></a>
+      <a class="btn" href="index.html">← All Tools</a>
+    </div>
+  </header>
+
+  <main>
+    <h1>Business Loan Repayment Calculator</h1>
+    <p class="lead">Model monthly repayments, total interest, and amortization schedules for equipment finance or working-capital loans.</p>
+
+    <div class="layout">
+      <section class="panel">
+        <div class="field"><label for="currency">Currency</label><select id="currency"><option value="ZAR">ZAR (R)</option><option value="USD">USD ($)</option><option value="GBP">GBP (£)</option><option value="EUR">EUR (€)</option><option value="CAD">CAD ($)</option><option value="AUD">AUD ($)</option></select></div>
+        <div class="field"><label for="principal">Loan Amount</label><input id="principal" type="number" min="1" step="1000" value="150000" /></div>
+        <div class="field"><label for="rate">Annual Interest Rate (%)</label><input id="rate" type="number" min="0" max="60" step="0.1" value="11.5" /></div>
+        <div class="field"><label for="months">Term (Months)</label><input id="months" type="number" min="1" max="360" step="1" value="36" /></div>
+      </section>
+
+      <section class="panel" aria-live="polite">
+        <div class="kpi"><div class="kpi-label">Estimated Monthly Payment</div><div class="kpi-val" id="monthlyOut">—</div></div>
+        <div class="row"><span>Total Interest</span><strong id="interestOut">—</strong></div>
+        <div class="row"><span>Total Repaid</span><strong id="totalOut">—</strong></div>
+        <div class="actions">
+          <button class="btn btn-primary" type="button" id="copyBtn">Copy Summary</button>
+          <button class="btn" type="button" id="waBtn">WhatsApp</button>
+          <button class="btn" type="button" id="csvBtn">Export Schedule CSV</button>
+          <button class="btn" type="button" id="xlsxBtn">Export Excel</button>
+        </div>
+        <div class="feedback" id="feedback"></div>
+        <p class="note">Disclaimer: Indicative amortization math only. Fees, origination charges, and variable rates may change actual lender terms.</p>
+      </section>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Month</th><th>Payment</th><th>Principal</th><th>Interest</th><th>Balance</th></tr></thead>
+        <tbody id="scheduleBody"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <script>
+    const cEl = document.getElementById("currency"), pEl = document.getElementById("principal"), rEl = document.getElementById("rate"), mEl = document.getElementById("months");
+    const fmt = (n, c) => `${c} ${n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    let schedule = [], lastSummary = {};
+
+    function compute() {
+      const c = cEl.value;
+      const P = Math.max(0, Number(pEl.value) || 0);
+      const annual = Math.max(0, Number(rEl.value) || 0);
+      const n = Math.max(1, Math.min(360, Math.round(Number(mEl.value) || 1)));
+      const r = annual / 100 / 12;
+
+      const payment = r === 0 ? P / n : (P * r) / (1 - Math.pow(1 + r, -n));
+      let bal = P, totalInt = 0;
+      schedule = [];
+
+      for (let i = 1; i <= n; i++) {
+        const interest = bal * r;
+        const principalPaid = Math.min(bal, payment - interest);
+        bal = Math.max(0, bal - principalPaid);
+        totalInt += interest;
+        schedule.push([i, Number(payment.toFixed(2)), Number(principalPaid.toFixed(2)), Number(interest.toFixed(2)), Number(bal.toFixed(2))]);
+      }
+
+      const totalPaid = P + totalInt;
+      lastSummary = { c, P, annual, n, payment, totalInt, totalPaid };
+
+      document.getElementById("monthlyOut").textContent = fmt(payment, c);
+      document.getElementById("interestOut").textContent = fmt(totalInt, c);
+      document.getElementById("totalOut").textContent = fmt(totalPaid, c);
+
+      document.getElementById("scheduleBody").innerHTML = schedule.slice(0, 24).map(row =>
+        `<tr><td>${row[0]}</td><td>${fmt(row[1], c)}</td><td>${fmt(row[2], c)}</td><td>${fmt(row[3], c)}</td><td>${fmt(row[4], c)}</td></tr>`
+      ).join("");
+    }
+
+    [cEl, pEl, rEl, mEl].forEach(i => i.addEventListener("input", compute));
+    const fb = document.getElementById("feedback");
+    const say = (m) => { fb.textContent = m; setTimeout(() => { if (fb.textContent === m) fb.textContent = ""; }, 3500); };
+
+    function textSummary() {
+      const d = lastSummary;
+      return `GlobalBizKit Loan Estimate: ${fmt(d.payment, d.c)}/mo for ${d.n} months at ${d.annual}% (Total interest ${fmt(d.totalInt, d.c)}) • https://global-biz-toolkit-zmn6.vercel.app/loan-repayment-calculator.html`;
+    }
+
+    document.getElementById("copyBtn").addEventListener("click", async () => { try { await navigator.clipboard.writeText(textSummary()); say("Summary copied."); } catch { say("Clipboard blocked."); } });
+    document.getElementById("waBtn").addEventListener("click", () => window.open("https://wa.me/?text=" + encodeURIComponent(textSummary()), "_blank", "noopener,noreferrer"));
+    document.getElementById("csvBtn").addEventListener("click", () => {
+      const rows = [["Month","Payment","Principal","Interest","Balance"], ...schedule];
+      const blob = new Blob([rows.map(r => r.join(",")).join("\n")], { type:"text/csv;charset=utf-8;" });
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "loan-amortization.csv"; a.click(); say("CSV downloaded.");
+    });
+    document.getElementById("xlsxBtn").addEventListener("click", () => {
+      if (!window.XLSX) return say("Excel library unavailable.");
+      const ws = XLSX.utils.aoa_to_sheet([["Month","Payment","Principal","Interest","Balance"], ...schedule]);
+      const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "Amortization"); XLSX.writeFile(wb, "loan-amortization.xlsx"); say("Excel downloaded.");
+    });
+
+    compute();
+  </script>
+</body>
+</html>
+
