@@ -5,6 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Free Quotation &amp; Estimate Generator (PDF) | GlobalBizKit</title>
   <meta name="description" content="Create and print free business quotations and project estimates online. Supports USD, GBP, EUR, CAD, AUD, and ZAR with discounts, tax, and validity dates." />
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="assets/gbk-export.js" defer></script>
   <style>
     :root {
       --navy: #0f172a;
@@ -69,8 +73,16 @@
       font-weight: 600;
       cursor: pointer;
       font-size: 0.92rem;
+      min-height: 40px;
     }
     .btn:hover { background: #1d4ed8; }
+    .btn-sm { padding: 8px 12px; font-size: 0.85rem; }
+    .btn-secondary {
+      background: #ffffff;
+      color: var(--navy);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover { background: #f8fafc; }
     .btn-light {
       background: #e2e8f0;
       color: var(--navy);
@@ -159,7 +171,7 @@
     }
     footer a { color: #e2e8f0; margin: 0 10px; text-decoration: none; }
     @media print {
-      header, footer, .toolbar, .no-print { display: none !important; }
+      header, footer, .toolbar, .no-print, #gbkQuoteExport { display: none !important; }
       body { background: #fff; }
       main { margin: 0; padding: 0; max-width: none; }
       .quote-box { border: none; box-shadow: none; padding: 0; }
@@ -186,14 +198,14 @@
       <h1>Free Quotation Generator</h1>
       <div class="actions">
         <select id="currency" style="width:auto;" aria-label="Currency">
-          <option value="$">USD ($)</option>
-          <option value="£">GBP (£)</option>
-          <option value="€">EUR (€)</option>
-          <option value="C$">CAD (C$)</option>
-          <option value="A$">AUD (A$)</option>
-          <option value="R">ZAR (R)</option>
+          <option value="$" data-code="USD">USD ($)</option>
+          <option value="£" data-code="GBP">GBP (£)</option>
+          <option value="€" data-code="EUR">EUR (€)</option>
+          <option value="C$" data-code="CAD">CAD (C$)</option>
+          <option value="A$" data-code="AUD">AUD (A$)</option>
+          <option value="R" data-code="ZAR" selected>ZAR (R)</option>
         </select>
-        <button class="btn" onclick="window.print()">Print / Save as PDF</button>
+        <button class="btn" type="button" onclick="window.print()">Print / Save as PDF</button>
       </div>
     </div>
 
@@ -241,7 +253,7 @@
       <div class="totals">
         <div class="total-row">
           <span>Subtotal</span>
-          <strong id="subtotal">$0.00</strong>
+          <strong id="subtotal">R0.00</strong>
         </div>
         <div class="total-row">
           <span>Discount (%)</span>
@@ -249,7 +261,7 @@
         </div>
         <div class="total-row">
           <span>Discount Amount</span>
-          <span id="discount-amount">-$0.00</span>
+          <span id="discount-amount">-R0.00</span>
         </div>
         <div class="total-row">
           <span>Tax / VAT (%)</span>
@@ -257,11 +269,11 @@
         </div>
         <div class="total-row">
           <span>Tax Amount</span>
-          <span id="tax-amount">$0.00</span>
+          <span id="tax-amount">R0.00</span>
         </div>
         <div class="total-row grand-total">
           <span>Estimated Total</span>
-          <span id="grand-total">$0.00</span>
+          <span id="grand-total">R0.00</span>
         </div>
       </div>
 
@@ -269,6 +281,8 @@
         <label for="terms">Terms, Deliverables &amp; Acceptance Notes</label>
         <textarea id="terms" rows="3" placeholder="Deposit requirements, turnaround timeline, revisions included, or payment terms..."></textarea>
       </div>
+
+      <div id="gbkQuoteExport" class="no-print"></div>
     </div>
   </main>
 
@@ -291,6 +305,12 @@
     validDate.setDate(validDate.getDate() + 30);
     validEl.valueAsDate = validDate;
 
+    let latestQuoteTotals = { subtotal: 0, discountRate: 0, discountAmount: 0, taxRate: 0, taxAmount: 0, total: 0 };
+
+    function getCurrencyCode() {
+      return currencyEl.selectedOptions[0]?.dataset.code || "ZAR";
+    }
+
     function formatMoney(val) {
       return `${currencyEl.value}${val.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
     }
@@ -312,6 +332,8 @@
       const taxRate = Math.max(0, parseFloat(taxRateEl.value) || 0);
       const taxAmount = afterDiscount * (taxRate / 100);
       const total = afterDiscount + taxAmount;
+
+      latestQuoteTotals = { subtotal, discountRate, discountAmount, taxRate, taxAmount, total };
 
       document.getElementById("subtotal").textContent = formatMoney(subtotal);
       document.getElementById("discount-amount").textContent = `-${formatMoney(discountAmount)}`;
@@ -344,6 +366,66 @@
     });
 
     addRow("Website Design & Setup", 1, 1200);
+
+    window.addEventListener("DOMContentLoaded", () => {
+      if (!window.GBKExport) return;
+      window.GBKExport.mountBar("gbkQuoteExport", {
+        transferAmount: () => latestQuoteTotals.total,
+        transferCurrency: () => getCurrencyCode(),
+        getData: () => {
+          const fromLines = document.getElementById("from-info").value.split("\n").map(s => s.trim()).filter(Boolean);
+          const toLines = document.getElementById("to-info").value.split("\n").map(s => s.trim()).filter(Boolean);
+          const code = getCurrencyCode();
+          const quoteNum = document.getElementById("quote-num").value.trim();
+          const items = Array.from(tbody.querySelectorAll("tr")).map(row => {
+            const desc = row.querySelector(".desc").value.trim() || "Line item";
+            const qty = Math.max(0, parseFloat(row.querySelector(".qty").value) || 0);
+            const rate = Math.max(0, parseFloat(row.querySelector(".rate").value) || 0);
+            return { desc, qty, price: formatMoney(rate), total: formatMoney(qty * rate) };
+          });
+
+          return {
+            type: "document",
+            slug: `quotation-${(quoteNum || "QUO-001").toLowerCase()}`,
+            toolName: "Quotation Generator",
+            currency: code,
+            docNumber: quoteNum,
+            issueDate: issueEl.value,
+            businessName: fromLines[0] || "",
+            businessContact: fromLines.slice(1).join(" | "),
+            customerName: toLines[0] || "",
+            customerContact: toLines.slice(1).join(" | "),
+            paymentInfo: `Valid until: ${validEl.value || "N/A"}${document.getElementById("terms").value.trim() ? " | " + document.getElementById("terms").value.trim() : ""}`,
+            items,
+            summaryRows: [
+              ["Subtotal", formatMoney(latestQuoteTotals.subtotal)],
+              [`Discount (${latestQuoteTotals.discountRate}%)`, `-${formatMoney(latestQuoteTotals.discountAmount)}`],
+              [`Tax / VAT (${latestQuoteTotals.taxRate}%)`, formatMoney(latestQuoteTotals.taxAmount)],
+              ["Estimated Total", formatMoney(latestQuoteTotals.total)]
+            ],
+            csvRows: [
+              ["Quote #", "Issue Date", "Valid Until", "Currency", "Description", "Qty", "Unit Price", "Line Total", "Estimated Total"],
+              ...items.map(it => [
+                quoteNum,
+                issueEl.value,
+                validEl.value,
+                code,
+                it.desc,
+                it.qty,
+                it.price,
+                it.total,
+                formatMoney(latestQuoteTotals.total)
+              ])
+            ],
+            summaryLines: [
+              `Quotation: ${quoteNum || "QUO-001"} (Valid until ${validEl.value || "N/A"})`,
+              `Client: ${toLines[0] || "Client"}`,
+              `Estimated Total: ${formatMoney(latestQuoteTotals.total)} (${code})`
+            ]
+          };
+        }
+      });
+    });
   </script>
 </body>
 </html>
