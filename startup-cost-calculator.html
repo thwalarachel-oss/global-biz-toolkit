@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Business Startup Cost Calculator — GlobalBizKit</title>
+  <meta name="description" content="Estimate one-time launch costs, recurring monthly expenses, contingency buffers, and cash runway for a new business." />
+  <link rel="canonical" href="https://global-biz-toolkit-zmn6.vercel.app/startup-cost-calculator.html" />
+  <meta name="theme-color" content="#0f172a" />
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <style>
+    :root { --navy:#0f172a; --slate:#334155; --muted:#64748b; --blue:#2563eb; --blue-dark:#1d4ed8; --blue-soft:#eff6ff; --bg:#f8fafc; --surface:#ffffff; --border:#e2e8f0; --radius:14px; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,Arial,sans-serif; background:var(--bg); color:var(--navy); line-height:1.6; }
+    header { position:sticky; top:0; z-index:40; background:rgba(255,255,255,0.96); backdrop-filter:blur(8px); border-bottom:1px solid var(--border); }
+    .nav { max-width:1100px; margin:0 auto; padding:12px 20px; display:flex; align-items:center; justify-content:space-between; gap:12px; }
+    .brand { display:inline-flex; align-items:center; gap:10px; text-decoration:none; color:var(--navy); font-weight:800; font-size:1.15rem; }
+    .brand img { width:32px; height:32px; object-fit:contain; border-radius:6px; }
+    .brand b { color:var(--blue); }
+    main { max-width:1100px; margin:0 auto; padding:32px 20px 64px; }
+    h1 { margin:0 0 6px; font-size:clamp(1.65rem,3.5vw,2.25rem); letter-spacing:-0.02em; }
+    .lead { margin:0 0 24px; color:var(--slate); }
+    .layout { display:grid; grid-template-columns:1.15fr 0.85fr; gap:24px; align-items:start; }
+    @media (max-width:860px) { .layout { grid-template-columns:1fr; } }
+    .panel { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:24px; box-shadow:0 4px 14px rgba(15,23,42,0.05); }
+    .panel h2 { margin:0 0 14px; font-size:1.15rem; }
+    .grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+    @media (max-width:560px) { .grid-2 { grid-template-columns:1fr; } }
+    .field { margin-bottom:14px; }
+    label { display:block; font-size:0.84rem; font-weight:700; color:var(--slate); margin-bottom:5px; }
+    input, select { width:100%; min-height:44px; padding:10px 12px; border:1px solid #cbd5e1; border-radius:9px; font-size:0.95rem; font-family:inherit; background:var(--bg); color:var(--navy); }
+    .kpi { background:var(--blue-soft); border:1px solid #bfdbfe; border-radius:12px; padding:18px; margin-bottom:14px; }
+    .kpi-label { font-size:0.8rem; font-weight:700; text-transform:uppercase; color:var(--blue-dark); }
+    .kpi-val { font-size:1.9rem; font-weight:800; color:var(--navy); line-height:1.2; }
+    .rows { display:grid; gap:8px; font-size:0.93rem; }
+    .row { display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid var(--border); }
+    .row:last-child { border-bottom:none; }
+    .actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; }
+    .btn { display:inline-flex; align-items:center; justify-content:center; min-height:40px; padding:8px 14px; border-radius:8px; font-size:0.88rem; font-weight:600; border:1px solid #cbd5e1; background:#fff; color:var(--navy); cursor:pointer; text-decoration:none; }
+    .btn-primary { background:var(--blue); color:#fff; border-color:var(--blue); }
+    .btn-primary:hover { background:var(--blue-dark); }
+    .note { margin-top:14px; font-size:0.82rem; color:var(--muted); }
+    .feedback { margin-top:8px; font-size:0.85rem; color:var(--blue-dark); min-height:20px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="brand" href="index.html"><img src="logo.png" alt="GlobalBizKit logo" width="32" height="32" /><span>Global<b>BizKit</b></span></a>
+      <a class="btn" href="index.html">← All Tools</a>
+    </div>
+  </header>
+
+  <main>
+    <h1>Business Startup Cost Calculator</h1>
+    <p class="lead">Combine one-time launch costs, recurring operating expenses, and a safety buffer to see how much capital you need before opening.</p>
+
+    <div class="layout">
+      <section class="panel">
+        <h2>Startup Inputs</h2>
+        <div class="grid-2">
+          <div class="field"><label for="currency">Currency</label><select id="currency"><option value="ZAR">ZAR (R)</option><option value="USD">USD ($)</option><option value="GBP">GBP (£)</option><option value="EUR">EUR (€)</option><option value="CAD">CAD ($)</option><option value="AUD">AUD ($)</option></select></div>
+          <div class="field"><label for="runwayMonths">Runway Buffer (Months)</label><input id="runwayMonths" type="number" min="1" max="36" value="3" /></div>
+        </div>
+        <div class="grid-2">
+          <div class="field"><label for="registration">Registration &amp; Legal</label><input id="registration" type="number" min="0" step="100" value="2500" /></div>
+          <div class="field"><label for="equipment">Equipment, Tools &amp; Fit-Out</label><input id="equipment" type="number" min="0" step="100" value="25000" /></div>
+          <div class="field"><label for="inventory">Initial Stock / Inventory</label><input id="inventory" type="number" min="0" step="100" value="15000" /></div>
+          <div class="field"><label for="launchMarketing">Brand, Web &amp; Launch Ads</label><input id="launchMarketing" type="number" min="0" step="100" value="6000" /></div>
+          <div class="field"><label for="monthlyRent">Monthly Rent &amp; Utilities</label><input id="monthlyRent" type="number" min="0" step="100" value="7500" /></div>
+          <div class="field"><label for="monthlyPayroll">Monthly Wages / Contractors</label><input id="monthlyPayroll" type="number" min="0" step="100" value="12000" /></div>
+          <div class="field"><label for="monthlyOther">Monthly Software, Insurance &amp; FX</label><input id="monthlyOther" type="number" min="0" step="100" value="3500" /></div>
+          <div class="field"><label for="contingencyPct">Contingency Buffer (%)</label><input id="contingencyPct" type="number" min="0" max="100" step="1" value="15" /></div>
+        </div>
+      </section>
+
+      <section class="panel" aria-live="polite">
+        <h2>Capital Summary</h2>
+        <div class="kpi">
+          <div class="kpi-label">Recommended Total Capital</div>
+          <div class="kpi-val" id="totalCapital">—</div>
+        </div>
+        <div class="rows">
+          <div class="row"><span>One-Time Launch Costs</span><strong id="oneTimeTotal">—</strong></div>
+          <div class="row"><span>Monthly Operating Burn</span><strong id="monthlyBurn">—</strong></div>
+          <div class="row"><span>Runway Reserve</span><strong id="runwayTotal">—</strong></div>
+          <div class="row"><span>Contingency Buffer</span><strong id="bufferTotal">—</strong></div>
+        </div>
+
+        <div class="actions">
+          <button class="btn btn-primary" type="button" id="copyBtn">Copy Summary</button>
+          <button class="btn" type="button" id="waBtn">WhatsApp</button>
+          <button class="btn" type="button" id="emailBtn">Email</button>
+          <button class="btn" type="button" id="pdfBtn">PDF</button>
+          <button class="btn" type="button" id="csvBtn">CSV</button>
+          <button class="btn" type="button" id="xlsxBtn">Excel</button>
+        </div>
+        <div class="feedback" id="feedback"></div>
+        <p class="note">Disclaimer: Estimates only for planning purposes. Actual launch costs vary by market, supplier terms, and tax obligations.</p>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const ids = ["currency","runwayMonths","registration","equipment","inventory","launchMarketing","monthlyRent","monthlyPayroll","monthlyOther","contingencyPct"];
+    const el = Object.fromEntries(ids.map(id => [id, document.getElementById(id)]));
+    const num = (v) => Math.max(0, Number(v) || 0);
+    const fmt = (n, c) => `${c} ${n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+    function calc() {
+      const c = el.currency.value;
+      const months = Math.max(1, Math.min(36, Math.round(num(el.runwayMonths.value) || 3)));
+      const oneTime = num(el.registration.value) + num(el.equipment.value) + num(el.inventory.value) + num(el.launchMarketing.value);
+      const burn = num(el.monthlyRent.value) + num(el.monthlyPayroll.value) + num(el.monthlyOther.value);
+      const runway = burn * months;
+      const subtotal = oneTime + runway;
+      const buffer = subtotal * (Math.min(100, num(el.contingencyPct.value)) / 100);
+      const total = subtotal + buffer;
+
+      document.getElementById("oneTimeTotal").textContent = fmt(oneTime, c);
+      document.getElementById("monthlyBurn").textContent = fmt(burn, c);
+      document.getElementById("runwayTotal").textContent = fmt(runway, c);
+      document.getElementById("bufferTotal").textContent = fmt(buffer, c);
+      document.getElementById("totalCapital").textContent = fmt(total, c);
+      return { c, months, oneTime, burn, runway, buffer, total };
+    }
+
+    ids.forEach(id => el[id].addEventListener("input", calc));
+    const fb = document.getElementById("feedback");
+    const say = (m) => { fb.textContent = m; setTimeout(() => { if (fb.textContent === m) fb.textContent = ""; }, 3500); };
+
+    function summaryText() {
+      const d = calc();
+      return `GlobalBizKit Startup Cost Estimate: Total Capital ${fmt(d.total, d.c)} (One-time ${fmt(d.oneTime, d.c)}, ${d.months}-mo burn ${fmt(d.runway, d.c)}, buffer ${fmt(d.buffer, d.c)}) • https://global-biz-toolkit-zmn6.vercel.app/startup-cost-calculator.html`;
+    }
+
+    document.getElementById("copyBtn").addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(summaryText()); say("Summary copied."); } catch { say("Clipboard blocked."); }
+    });
+    document.getElementById("waBtn").addEventListener("click", () => window.open("https://wa.me/?text=" + encodeURIComponent(summaryText()), "_blank", "noopener,noreferrer"));
+    document.getElementById("emailBtn").addEventListener("click", () => { window.location.href = "mailto:?subject=" + encodeURIComponent("Startup Cost Estimate") + "&body=" + encodeURIComponent(summaryText()); });
+    document.getElementById("csvBtn").addEventListener("click", () => {
+      const d = calc();
+      const rows = [["Metric","Amount","Currency"],["One-Time Launch",d.oneTime,d.c],["Monthly Burn",d.burn,d.c],["Runway ("+d.months+" mo)",d.runway,d.c],["Contingency",d.buffer,d.c],["Total Capital",d.total,d.c]];
+      const blob = new Blob([rows.map(r => r.join(",")).join("\n")], { type:"text/csv;charset=utf-8;" });
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "startup-costs.csv"; a.click(); say("CSV downloaded.");
+    });
+    document.getElementById("xlsxBtn").addEventListener("click", () => {
+      if (!window.XLSX) return say("Excel library unavailable.");
+      const d = calc();
+      const ws = XLSX.utils.aoa_to_sheet([["Metric","Amount","Currency"],["One-Time Launch",d.oneTime,d.c],["Monthly Burn",d.burn,d.c],["Runway",d.runway,d.c],["Contingency",d.buffer,d.c],["Total Capital",d.total,d.c]]);
+      const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "Startup Costs"); XLSX.writeFile(wb, "startup-costs.xlsx"); say("Excel downloaded.");
+    });
+    document.getElementById("pdfBtn").addEventListener("click", () => {
+      const Ctor = window.jspdf?.jsPDF; if (!Ctor) return say("PDF library unavailable.");
+      const d = calc(); const doc = new Ctor();
+      doc.setFontSize(15); doc.text("GlobalBizKit — Startup Cost Estimate", 14, 20);
+      if (typeof doc.autoTable === "function") {
+        doc.autoTable({ startY: 28, head:[["Item","Amount"]], body:[["One-Time Launch",fmt(d.oneTime,d.c)],["Monthly Burn",fmt(d.burn,d.c)],["Runway ("+d.months+" mo)",fmt(d.runway,d.c)],["Contingency",fmt(d.buffer,d.c)],["Total Capital",fmt(d.total,d.c)]] });
+      }
+      doc.save("startup-costs.pdf"); say("PDF downloaded.");
+    });
+
+    calc();
+  </script>
+</body>
+</html>
+
