@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VAT &amp; Sales Tax Calculator — GlobalBizKit</title>
+  <meta name="description" content="Calculate VAT, GST, or sales tax with presets for South Africa, US, UK, Canada, Australia, and India." />
+  <link rel="canonical" href="https://global-biz-toolkit-zmn6.vercel.app/vat-tax-calculator.html" />
+  <meta name="theme-color" content="#0f172a" />
+  <style>
+    :root { --navy:#0f172a; --slate:#334155; --muted:#64748b; --blue:#2563eb; --blue-dark:#1d4ed8; --blue-soft:#eff6ff; --bg:#f8fafc; --surface:#ffffff; --border:#e2e8f0; --radius:14px; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,Arial,sans-serif; background:var(--bg); color:var(--navy); line-height:1.6; }
+    header { position:sticky; top:0; z-index:40; background:rgba(255,255,255,0.96); backdrop-filter:blur(8px); border-bottom:1px solid var(--border); }
+    .nav { max-width:960px; margin:0 auto; padding:12px 20px; display:flex; align-items:center; justify-content:space-between; gap:12px; }
+    .brand { display:inline-flex; align-items:center; gap:10px; text-decoration:none; color:var(--navy); font-weight:800; font-size:1.15rem; }
+    .brand img { width:32px; height:32px; object-fit:contain; border-radius:6px; }
+    .brand b { color:var(--blue); }
+    main { max-width:960px; margin:0 auto; padding:32px 20px 64px; }
+    h1 { margin:0 0 6px; font-size:clamp(1.65rem,3.5vw,2.25rem); letter-spacing:-0.02em; }
+    .lead { margin:0 0 24px; color:var(--slate); }
+    .layout { display:grid; grid-template-columns:1fr 1fr; gap:24px; }
+    @media (max-width:820px) { .layout { grid-template-columns:1fr; } }
+    .panel { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:24px; box-shadow:0 4px 14px rgba(15,23,42,0.05); }
+    .field { margin-bottom:14px; }
+    label { display:block; font-size:0.84rem; font-weight:700; color:var(--slate); margin-bottom:5px; }
+    input, select { width:100%; min-height:44px; padding:10px 12px; border:1px solid #cbd5e1; border-radius:9px; font-size:0.95rem; font-family:inherit; background:var(--bg); color:var(--navy); }
+    .kpi { background:var(--blue-soft); border:1px solid #bfdbfe; border-radius:12px; padding:18px; margin-bottom:14px; }
+    .kpi-label { font-size:0.8rem; font-weight:700; text-transform:uppercase; color:var(--blue-dark); }
+    .kpi-val { font-size:1.9rem; font-weight:800; color:var(--navy); }
+    .row { display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid var(--border); font-size:0.93rem; }
+    .row:last-child { border-bottom:none; }
+    .actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; }
+    .btn { display:inline-flex; align-items:center; justify-content:center; min-height:40px; padding:8px 14px; border-radius:8px; font-size:0.88rem; font-weight:600; border:1px solid #cbd5e1; background:#fff; color:var(--navy); cursor:pointer; text-decoration:none; }
+    .btn-primary { background:var(--blue); color:#fff; border-color:var(--blue); }
+    .note { margin-top:14px; font-size:0.82rem; color:var(--muted); }
+    .feedback { margin-top:8px; font-size:0.85rem; color:var(--blue-dark); min-height:20px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="brand" href="index.html"><img src="logo.png" alt="GlobalBizKit logo" width="32" height="32" /><span>Global<b>BizKit</b></span></a>
+      <a class="btn" href="index.html">← All Tools</a>
+    </div>
+  </header>
+
+  <main>
+    <h1>VAT &amp; Sales Tax Calculator</h1>
+    <p class="lead">Add tax to a net amount (exclusive) or extract tax from a gross total (inclusive) using regional presets or custom rates.</p>
+
+    <div class="layout">
+      <section class="panel">
+        <div class="field">
+          <label for="preset">Country / Region Preset</label>
+          <select id="preset">
+            <option value="ZA:15:ZAR" selected>South Africa — VAT (15%)</option>
+            <option value="GB:20:GBP">United Kingdom — VAT (20%)</option>
+            <option value="AU:10:AUD">Australia — GST (10%)</option>
+            <option value="IN:18:INR">India — GST (18%)</option>
+            <option value="CA:5:CAD">Canada — Federal GST (5%)</option>
+            <option value="US:0:USD">United States — Custom State/Local (0% default)</option>
+          </select>
+        </div>
+        <div class="field"><label for="amount">Amount</label><input id="amount" type="number" min="0" step="0.01" value="1000" /></div>
+        <div class="field"><label for="rate">Tax Rate (%)</label><input id="rate" type="number" min="0" max="100" step="0.1" value="15" /></div>
+        <div class="field">
+          <label for="mode">Calculation Mode</label>
+          <select id="mode">
+            <option value="add">Add Tax (Amount is Net / Exclusive)</option>
+            <option value="extract">Extract Tax (Amount is Gross / Inclusive)</option>
+          </select>
+        </div>
+      </section>
+
+      <section class="panel" aria-live="polite">
+        <div class="kpi"><div class="kpi-label">Tax Amount</div><div class="kpi-val" id="taxOut">—</div></div>
+        <div class="row"><span>Net (Before Tax)</span><strong id="netOut">—</strong></div>
+        <div class="row"><span>Gross (Including Tax)</span><strong id="grossOut">—</strong></div>
+        <div class="actions">
+          <button class="btn btn-primary" type="button" id="copyBtn">Copy Summary</button>
+          <button class="btn" type="button" id="waBtn">WhatsApp</button>
+          <button class="btn" type="button" id="csvBtn">Download CSV</button>
+        </div>
+        <div class="feedback" id="feedback"></div>
+        <p class="note">Disclaimer: Indicative tax math only. Registration thresholds, exemptions, zero-rated supplies, and provincial/state levies vary—verify with your revenue authority or accountant.</p>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const presetEl = document.getElementById("preset"), amtEl = document.getElementById("amount"), rateEl = document.getElementById("rate"), modeEl = document.getElementById("mode");
+    let last = {};
+
+    function applyPreset() {
+      const [, rate] = presetEl.value.split(":");
+      rateEl.value = rate;
+      calc();
+    }
+
+    function calc() {
+      const [country, , curr] = presetEl.value.split(":");
+      const amt = Math.max(0, Number(amtEl.value) || 0);
+      const rate = Math.max(0, Math.min(100, Number(rateEl.value) || 0)) / 100;
+      const mode = modeEl.value;
+
+      let net, tax, gross;
+      if (mode === "extract") {
+        gross = amt;
+        net = rate === 0 ? amt : amt / (1 + rate);
+        tax = gross - net;
+      } else {
+        net = amt;
+        tax = net * rate;
+        gross = net + tax;
+      }
+
+      const fmt = (n) => `${curr} ${n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      document.getElementById("netOut").textContent = fmt(net);
+      document.getElementById("taxOut").textContent = fmt(tax);
+      document.getElementById("grossOut").textContent = fmt(gross);
+      last = { country, curr, rate: rate * 100, net, tax, gross, fmt };
+    }
+
+    presetEl.addEventListener("change", applyPreset);
+    [amtEl, rateEl, modeEl].forEach(i => i.addEventListener("input", calc));
+    const fb = document.getElementById("feedback");
+    const say = (m) => { fb.textContent = m; setTimeout(() => { if (fb.textContent === m) fb.textContent = ""; }, 3500); };
+
+    function summaryText() {
+      return `GlobalBizKit VAT/Tax (${last.country}, ${last.rate}%): Net ${last.fmt(last.net)}, Tax ${last.fmt(last.tax)}, Gross ${last.fmt(last.gross)} • https://global-biz-toolkit-zmn6.vercel.app/vat-tax-calculator.html`;
+    }
+
+    document.getElementById("copyBtn").addEventListener("click", async () => { try { await navigator.clipboard.writeText(summaryText()); say("Summary copied."); } catch { say("Clipboard blocked."); } });
+    document.getElementById("waBtn").addEventListener("click", () => window.open("https://wa.me/?text=" + encodeURIComponent(summaryText()), "_blank", "noopener,noreferrer"));
+    document.getElementById("csvBtn").addEventListener("click", () => {
+      const rows = [["Region","Rate %","Currency","Net","Tax","Gross"],[last.country,last.rate,last.curr,last.net.toFixed(2),last.tax.toFixed(2),last.gross.toFixed(2)]];
+      const blob = new Blob([rows.map(r => r.join(",")).join("\n")], { type:"text/csv;charset=utf-8;" });
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "vat-tax-calculation.csv"; a.click(); say("CSV downloaded.");
+    });
+
+    calc();
+  </script>
+</body>
+</html>
+
