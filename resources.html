@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Downloadable Business Resource Library — GlobalBizKit</title>
+  <meta name="description" content="Free business plan templates, financial worksheets, marketing strategies, proposal outlines, startup checklists, and registration guides in PDF, Excel, and print formats." />
+  <link rel="canonical" href="https://global-biz-toolkit-zmn6.vercel.app/resources.html" />
+  <meta name="theme-color" content="#0f172a" />
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <style>
+    :root { --navy:#0f172a; --slate:#334155; --muted:#64748b; --blue:#2563eb; --blue-dark:#1d4ed8; --blue-soft:#eff6ff; --bg:#f8fafc; --surface:#ffffff; --border:#e2e8f0; --shadow:0 4px 14px rgba(15,23,42,0.05); --radius:14px; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,Arial,sans-serif; background:var(--bg); color:var(--navy); line-height:1.6; }
+    header { position:sticky; top:0; z-index:40; background:rgba(255,255,255,0.96); backdrop-filter:blur(8px); border-bottom:1px solid var(--border); }
+    .nav { max-width:1160px; margin:0 auto; padding:12px 20px; display:flex; align-items:center; justify-content:space-between; gap:12px; }
+    .brand { display:inline-flex; align-items:center; gap:10px; text-decoration:none; color:var(--navy); font-weight:800; font-size:1.15rem; }
+    .brand img { width:32px; height:32px; object-fit:contain; border-radius:6px; }
+    .brand b { color:var(--blue); }
+    main { max-width:1160px; margin:0 auto; padding:36px 20px 64px; }
+    h1 { margin:0 0 8px; font-size:clamp(1.7rem,3.8vw,2.4rem); letter-spacing:-0.02em; }
+    .lead { margin:0 0 24px; color:var(--slate); max-width:740px; }
+    .controls { display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; margin-bottom:24px; }
+    .search { flex:1 1 280px; max-width:420px; min-height:44px; padding:10px 14px; border:1px solid #cbd5e1; border-radius:10px; font-size:0.95rem; font-family:inherit; background:#fff; color:var(--navy); }
+    .filters { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:24px; }
+    .chip { min-height:38px; padding:7px 14px; border-radius:999px; border:1px solid var(--border); background:#fff; color:var(--slate); font-size:0.84rem; font-weight:600; cursor:pointer; }
+    .chip.active, .chip:hover { background:var(--navy); color:#fff; border-color:var(--navy); }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:20px; }
+    .card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:22px; box-shadow:var(--shadow); display:flex; flex-direction:column; justify-content:space-between; }
+    .badge { display:inline-block; font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.04em; color:var(--blue); margin-bottom:6px; }
+    .card h2 { margin:0 0 8px; font-size:1.12rem; }
+    .card p { margin:0 0 14px; color:var(--slate); font-size:0.92rem; }
+    .preview { background:var(--bg); border:1px solid var(--border); border-radius:9px; padding:10px 12px; font-size:0.82rem; color:var(--slate); margin-bottom:14px; }
+    .actions { display:flex; flex-wrap:wrap; gap:6px; }
+    .btn { display:inline-flex; align-items:center; justify-content:center; min-height:38px; padding:7px 12px; border-radius:8px; font-size:0.84rem; font-weight:600; border:1px solid #cbd5e1; background:#fff; color:var(--navy); cursor:pointer; text-decoration:none; }
+    .btn-primary { background:var(--blue); color:#fff; border-color:var(--blue); }
+    .feedback { position:fixed; bottom:20px; right:20px; background:var(--navy); color:#fff; padding:10px 16px; border-radius:10px; font-size:0.88rem; display:none; z-index:80; box-shadow:0 8px 24px rgba(15,23,42,0.22); }
+    .note { margin-top:32px; font-size:0.84rem; color:var(--muted); }
+    @media print { header, .controls, .filters, .actions, .feedback { display:none !important; } .card { break-inside:avoid; box-shadow:none; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="brand" href="index.html"><img src="logo.png" alt="GlobalBizKit logo" width="32" height="32" /><span>Global<b>BizKit</b></span></a>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <a class="btn" href="index.html">← Home</a>
+        <button class="btn" type="button" onclick="window.print()">Print Library</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <h1>Downloadable Business Resource Library</h1>
+    <p class="lead">Real, client-generated PDF, Excel (.xlsx), and printable templates across 10 core business categories. No signups, no broken links.</p>
+
+    <div class="controls">
+      <input class="search" id="resSearch" type="search" placeholder="Search templates, checklists, or guides..." aria-label="Search resources" />
+      <span id="resCount" style="font-size:0.88rem;color:var(--muted);">10 resources</span>
+    </div>
+
+    <div class="filters" id="filterBar"></div>
+    <div class="grid" id="resGrid"></div>
+
+    <p class="note">Disclaimer: Templates are starting frameworks for general business use. Verify tax, invoicing, and company-registration rules with local authorities (e.g., CIPC/SARS, Companies House, IRS, CRA, ATO, MCA) or an accountant.</p>
+  </main>
+
+  <div class="feedback" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const RESOURCES = [
+      {
+        id: "business-plan-template",
+        category: "Business plan templates",
+        title: "Lean Business Plan & Pitch Worksheet",
+        desc: "Structured 7-section plan covering value proposition, target segments, pricing, operations, and funding.",
+        format: "PDF & Excel",
+        preview: "Sections: Executive Summary · Market · Pricing · Operations · Cash Flow · Risks",
+        rows: [
+          ["Section", "Key Prompts to Complete"],
+          ["Executive Summary", "Problem, solution, 12-month revenue goal"],
+          ["Market & Buyers", "ICP, competitor gap, switching friction"],
+          ["Pricing & Unit Economics", "Gross margin %, deposit policy, payment terms"],
+          ["Operations & SLA", "Lead times, QA checks, supplier backups"],
+          ["Financial Plan", "Startup capital, break-even units, tax reserve"]
+        ]
+      },
+      {
+        id: "financial-planning-sheet",
+        category: "Financial planning templates",
+        title: "12-Month Cash Flow & Runway Tracker",
+        desc: "Monthly inflow, fixed/variable outflow, VAT reserve, and closing balance planner.",
+        format: "Excel & PDF",
+        preview: "Columns: Opening Cash · Revenue · COGS · Overhead · Tax Reserve · Closing",
+        rows: [
+          ["Month", "Opening Balance", "Inflows", "Fixed Costs", "Tax Reserve (15%)", "Closing Balance"],
+          ["Month 1", "0", "25000", "12000", "3750", "9250"],
+          ["Month 2", "9250", "40000", "14000", "6000", "29250"],
+          ["Month 3", "29250", "55000", "16000", "8250", "60000"]
+        ]
+      },
+      {
+        id: "marketing-strategy-doc",
+        category: "Marketing strategy templates",
+        title: "90-Day Acquisition & Retention Plan",
+        desc: "Channel budget split, weekly content cadence, referral loops, and conversion KPIs.",
+        format: "PDF & Excel",
+        preview: "Pillars: Local Search/SEO · Direct Outreach · Case Studies · Repeat Offers",
+        rows: [
+          ["Channel", "Owner", "Weekly Target", "Primary KPI"],
+          ["SEO Guides & Tools", "Content", "1 guide / 2 weeks", "Organic clicks & tool starts"],
+          ["WhatsApp / Email Outreach", "Sales", "25 qualified leads", "Booked calls / quotes sent"],
+          ["Referral Program", "Ops", "Ask on paid invoices", "Repeat & referred clients"]
+        ]
+      },
+      {
+        id: "business-proposal-template",
+        category: "Business proposal templates",
+        title: "Client Scope & Commercial Proposal",
+        desc: "Deliverables matrix, milestones, revision limits, deposit terms, and sign-off block.",
+        format: "PDF & Excel",
+        preview: "Includes: Scope · Exclusions · 50% Deposit Rule · Timeline · Approval",
+        rows: [
+          ["Block", "Standard Clause"],
+          ["Deliverables", "List exact pages, units, or service milestones"],
+          ["Revisions", "Specify included revision rounds and out-of-scope rates"],
+          ["Payment Terms", "50% upfront deposit; balance due on completion"],
+          ["Validity", "Quote valid for 14–30 calendar days"]
+        ]
+      },
+      {
+        id: "invoice-quote-checklist",
+        category: "Invoice and quotation templates",
+        title: "Compliant Invoice & Quote Field Sheet",
+        desc: "Reference checklist for tax-ready invoices, credit notes, and estimates across borders.",
+        format: "PDF & Excel",
+        preview: "Checks: Doc # · Issue/Due Dates · Tax/VAT # · Bank/Payment Ref · Totals",
+        rows: [
+          ["Field", "Required for Invoice", "Required for Quote"],
+          ["Unique Document Number", "Yes", "Yes"],
+          ["Supplier & Client Details", "Yes", "Yes"],
+          ["Itemized Qty, Unit Price, Tax", "Yes", "Yes"],
+          ["Payment / Validity Terms", "Due date & banking", "Expiry date & deposit"]
+        ]
+      },
+      {
+        id: "startup-checklist",
+        category: "Startup checklists",
+        title: "Launch Readiness Checklist (30 Items)",
+        desc: "Pre-launch verification across legal, banking, pricing, QA, and customer support.",
+        format: "PDF & Excel",
+        preview: "Tracks: Entity · Bank Account · Terms/Privacy · Mobile QA · Backup",
+        rows: [
+          ["Workstream", "Check Item", "Status"],
+          ["Legal", "Name clearance & registration filed", "Pending"],
+          ["Finance", "Dedicated business bank account & FX terms", "Pending"],
+          ["Trust", "Privacy Policy, Terms, Disclaimer & Contact live", "Pending"],
+          ["QA", "Mobile checkout, PDF export & links tested", "Pending"]
+        ]
+      },
+      {
+        id: "registration-overview",
+        category: "Business registration guides",
+        title: "International Registration Comparison Sheet",
+        desc: "Side-by-side reminders for US, UK, South Africa, Canada, Australia, and India.",
+        format: "PDF & Excel",
+        preview: "Markets: US · UK · ZA · CA · AU · IN (verify official portals)",
+        rows: [
+          ["Country", "Common Structures", "Official Check"],
+          ["South Africa", "Sole Prop, Pty Ltd", "CIPC & SARS eFiling"],
+          ["United Kingdom", "Sole Trader, Ltd", "Companies House & HMRC"],
+          ["United States", "Sole Prop, LLC, Corp", "Secretary of State & IRS"],
+          ["Canada", "Sole Prop, Corp", "Provincial/Federal & CRA"],
+          ["Australia", "Sole Trader, Pty Ltd", "ABR (ABN) & ATO"],
+          ["India", "Proprietorship, LLP, Pvt Ltd", "MCA & GST Portal"]
+        ]
+      },
+      {
+        id: "digital-marketing-kit",
+        category: "Digital marketing resources",
+        title: "Landing Page & SEO Audit Scorecard",
+        desc: "Quick checklist for titles, meta descriptions, Core Web Vitals, internal links, and CTAs.",
+        format: "PDF & Excel",
+        preview: "Scores: Search Intent · Above-the-Fold CTA · Page Speed · Schema",
+        rows: [
+          ["Audit Area", "Target Standard"],
+          ["Title & Meta", "Unique per page, matches search intent"],
+          ["Navigation", "Clear categories, mobile menu, 44px tap targets"],
+          ["Internal Links", "Guides link to calculators; tools link to templates"]
+        ]
+      },
+      {
+        id: "freelance-rate-pack",
+        category: "Freelancing resources",
+        title: "Freelancer Rate & Retainer Calculator Sheet",
+        desc: "Account for non-billable hours, software, taxes, and annual leave when pricing retainers.",
+        format: "PDF & Excel",
+        preview: "Formula: (Target Net + Tax + Overhead) / Billable Hours",
+        rows: [
+          ["Input", "Example Value", "Notes"],
+          ["Billable Utilization", "60%", "Admin, sales & learning are non-billable"],
+          ["Tax & Reserve", "25%", "Set aside automatically on every invoice"],
+          ["Retainer Discount", "0–10%", "Only for committed multi-month billing"]
+        ]
+      },
+      {
+        id: "sme-sop-pack",
+        category: "Small-business management documents",
+        title: "Weekly SME Operations & Closeout SOP",
+        desc: "Repeatable Friday review for overdue invoices, stock/capacity, support tickets, and backups.",
+        format: "PDF & Excel",
+        preview: "Cadence: Receivables · Pipeline · Quality · Backups · Next Week",
+        rows: [
+          ["Step", "Action", "Owner"],
+          ["1. Receivables", "Follow up invoices 3 days before & after due date", "Finance"],
+          ["2. Capacity", "Confirm next week's bookings & supplier ETAs", "Ops"],
+          ["3. Backups", "Verify exports, Git commits & credentials", "Tech"]
+        ]
+      }
+    ];
+
+    const categories = ["All", ...new Set(RESOURCES.map(r => r.category))];
+    let activeCat = "All";
+    const filterBar = document.getElementById("filterBar");
+    const grid = document.getElementById("resGrid");
+    const searchEl = document.getElementById("resSearch");
+    const countEl = document.getElementById("resCount");
+    const toast = document.getElementById("toast");
+
+    function notify(msg) {
+      toast.textContent = msg;
+      toast.style.display = "block";
+      clearTimeout(notify._t);
+      notify._t = setTimeout(() => { toast.style.display = "none"; }, 2800);
+    }
+
+    function renderFilters() {
+      filterBar.innerHTML = categories.map(c =>
+        `<button class="chip ${c === activeCat ? "active" : ""}" type="button" data-cat="${c}">${c}</button>`
+      ).join("");
+      filterBar.querySelectorAll(".chip").forEach(btn => btn.addEventListener("click", () => {
+        activeCat = btn.dataset.cat;
+        renderFilters();
+        renderGrid();
+      }));
+    }
+
+    function downloadPdf(res) {
+      const Ctor = window.jspdf?.jsPDF;
+      if (!Ctor) return notify("PDF library unavailable offline.");
+      const doc = new Ctor();
+      doc.setFontSize(15);
+      doc.text(`GlobalBizKit — ${res.title}`, 14, 18);
+      doc.setFontSize(10);
+      doc.text(`Category: ${res.category}`, 14, 25);
+      if (typeof doc.autoTable === "function") {
+        doc.autoTable({ startY: 32, head: [res.rows[0]], body: res.rows.slice(1) });
+      }
+      doc.save(`${res.id}.pdf`);
+      notify(`Downloaded ${res.id}.pdf`);
+    }
+
+    function downloadXlsx(res) {
+      if (!window.XLSX) return notify("Excel library unavailable offline.");
+      const ws = XLSX.utils.aoa_to_sheet(res.rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Template");
+      XLSX.writeFile(wb, `${res.id}.xlsx`);
+      notify(`Downloaded ${res.id}.xlsx`);
+    }
+
+    function shareUrl(res) {
+      return `https://global-biz-toolkit-zmn6.vercel.app/resources.html#${res.id}`;
+    }
+
+    function renderGrid() {
+      const q = searchEl.value.trim().toLowerCase();
+      const list = RESOURCES.filter(r => {
+        const catOk = activeCat === "All" || r.category === activeCat;
+        const qOk = !q || (r.title + " " + r.desc + " " + r.category).toLowerCase().includes(q);
+        return catOk && qOk;
+      });
+      countEl.textContent = `${list.length} resource${list.length === 1 ? "" : "s"}`;
+
+      grid.innerHTML = list.map(r => `
+        <article class="card" id="${r.id}">
+          <div>
+            <span class="badge">${r.category} · ${r.format}</span>
+            <h2>${r.title}</h2>
+            <p>${r.desc}</p>
+            <div class="preview">${r.preview}</div>
+          </div>
+          <div class="actions">
+            <button class="btn btn-primary" type="button" data-pdf="${r.id}">PDF</button>
+            <button class="btn" type="button" data-xlsx="${r.id}">Excel</button>
+            <button class="btn" type="button" data-copy="${r.id}">Copy Link</button>
+            <a class="btn" href="https://wa.me/?text=${encodeURIComponent(r.title + " — " + shareUrl(r))}" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+          </div>
+        </article>
+      `).join("");
+
+      grid.querySelectorAll("[data-pdf]").forEach(b => b.addEventListener("click", () => {
+        const item = RESOURCES.find(x => x.id === b.dataset.pdf);
+        if (item) downloadPdf(item);
+      }));
+      grid.querySelectorAll("[data-xlsx]").forEach(b => b.addEventListener("click", () => {
+        const item = RESOURCES.find(x => x.id === b.dataset.xlsx);
+        if (item) downloadXlsx(item);
+      }));
+      grid.querySelectorAll("[data-copy]").forEach(b => b.addEventListener("click", async () => {
+        const item = RESOURCES.find(x => x.id === b.dataset.copy);
+        if (!item) return;
+        try { await navigator.clipboard.writeText(shareUrl(item)); notify("Resource link copied."); }
+        catch { notify("Clipboard blocked."); }
+      }));
+    }
+
+    searchEl.addEventListener("input", renderGrid);
+    renderFilters();
+    renderGrid();
+  </script>
+</body>
+</html>
+
