@@ -5,6 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Free Invoice Generator (PDF &amp; Multi-Currency) | GlobalBizKit</title>
   <meta name="description" content="Create and print free professional invoices online. Supports USD, GBP, EUR, CAD, AUD, and ZAR with automatic tax and total calculations." />
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="assets/gbk-export.js" defer></script>
   <style>
     :root {
       --navy: #0f172a;
@@ -69,8 +73,16 @@
       font-weight: 600;
       cursor: pointer;
       font-size: 0.92rem;
+      min-height: 40px;
     }
     .btn:hover { background: #1d4ed8; }
+    .btn-sm { padding: 8px 12px; font-size: 0.85rem; }
+    .btn-secondary {
+      background: #ffffff;
+      color: var(--navy);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover { background: #f8fafc; }
     .btn-light {
       background: #e2e8f0;
       color: var(--navy);
@@ -153,7 +165,7 @@
     }
     footer a { color: #e2e8f0; margin: 0 10px; text-decoration: none; }
     @media print {
-      header, footer, .toolbar, .no-print { display: none !important; }
+      header, footer, .toolbar, .no-print, #gbkInvoiceExport { display: none !important; }
       body { background: #fff; }
       main { margin: 0; padding: 0; max-width: none; }
       .invoice-box { border: none; box-shadow: none; padding: 0; }
@@ -179,14 +191,14 @@
       <h1>Free Invoice Generator</h1>
       <div class="actions">
         <select id="currency" style="width:auto;" aria-label="Currency">
-          <option value="$">USD ($)</option>
-          <option value="£">GBP (£)</option>
-          <option value="€">EUR (€)</option>
-          <option value="C$">CAD (C$)</option>
-          <option value="A$">AUD (A$)</option>
-          <option value="R">ZAR (R)</option>
+          <option value="$" data-code="USD">USD ($)</option>
+          <option value="£" data-code="GBP">GBP (£)</option>
+          <option value="€" data-code="EUR">EUR (€)</option>
+          <option value="C$" data-code="CAD">CAD (C$)</option>
+          <option value="A$" data-code="AUD">AUD (A$)</option>
+          <option value="R" data-code="ZAR" selected>ZAR (R)</option>
         </select>
-        <button class="btn" onclick="window.print()">Print / Save as PDF</button>
+        <button class="btn" type="button" onclick="window.print()">Print / Save as PDF</button>
       </div>
     </div>
 
@@ -230,7 +242,7 @@
       <div class="totals">
         <div class="total-row">
           <span>Subtotal</span>
-          <strong id="subtotal">$0.00</strong>
+          <strong id="subtotal">R0.00</strong>
         </div>
         <div class="total-row">
           <span>Tax / VAT (%)</span>
@@ -238,11 +250,11 @@
         </div>
         <div class="total-row">
           <span>Tax Amount</span>
-          <span id="tax-amount">$0.00</span>
+          <span id="tax-amount">R0.00</span>
         </div>
         <div class="total-row grand-total">
           <span>Total Due</span>
-          <span id="grand-total">$0.00</span>
+          <span id="grand-total">R0.00</span>
         </div>
       </div>
 
@@ -250,6 +262,8 @@
         <label for="notes">Payment Terms &amp; Notes</label>
         <textarea id="notes" rows="3" placeholder="Bank transfer details, payment link, or thank you note..."></textarea>
       </div>
+
+      <div id="gbkInvoiceExport" class="no-print"></div>
     </div>
   </main>
 
@@ -264,6 +278,12 @@
     const taxRateEl = document.getElementById("tax-rate");
     const dateEl = document.getElementById("inv-date");
     dateEl.valueAsDate = new Date();
+
+    let latestTotals = { subtotal: 0, taxRate: 0, taxAmount: 0, total: 0 };
+
+    function getCurrencyCode() {
+      return currencyEl.selectedOptions[0]?.dataset.code || "ZAR";
+    }
 
     function formatMoney(val) {
       return `${currencyEl.value}${val.toFixed(2)}`;
@@ -281,6 +301,7 @@
       const taxRate = parseFloat(taxRateEl.value) || 0;
       const taxAmount = subtotal * (taxRate / 100);
       const total = subtotal + taxAmount;
+      latestTotals = { subtotal, taxRate, taxAmount, total };
 
       document.getElementById("subtotal").textContent = formatMoney(subtotal);
       document.getElementById("tax-amount").textContent = formatMoney(taxAmount);
@@ -310,6 +331,63 @@
     taxRateEl.addEventListener("input", calculate);
 
     addRow("Web Design / Consulting Services", 1, 500);
+
+    window.addEventListener("DOMContentLoaded", () => {
+      if (!window.GBKExport) return;
+      window.GBKExport.mountBar("gbkInvoiceExport", {
+        transferAmount: () => latestTotals.total,
+        transferCurrency: () => getCurrencyCode(),
+        getData: () => {
+          const fromLines = document.getElementById("from-info").value.split("\n").map(s => s.trim()).filter(Boolean);
+          const toLines = document.getElementById("to-info").value.split("\n").map(s => s.trim()).filter(Boolean);
+          const code = getCurrencyCode();
+          const items = Array.from(tbody.querySelectorAll("tr")).map(row => {
+            const desc = row.querySelector(".desc").value.trim() || "Line item";
+            const qty = parseFloat(row.querySelector(".qty").value) || 0;
+            const rate = parseFloat(row.querySelector(".rate").value) || 0;
+            return { desc, qty, price: formatMoney(rate), total: formatMoney(qty * rate) };
+          });
+
+          return {
+            type: "document",
+            slug: `invoice-${(document.getElementById("inv-num").value || "INV-001").toLowerCase()}`,
+            toolName: "Invoice Generator",
+            currency: code,
+            docNumber: document.getElementById("inv-num").value.trim(),
+            issueDate: dateEl.value,
+            businessName: fromLines[0] || "",
+            businessContact: fromLines.slice(1).join(" | "),
+            customerName: toLines[0] || "",
+            customerContact: toLines.slice(1).join(" | "),
+            paymentInfo: document.getElementById("notes").value.trim(),
+            items,
+            summaryRows: [
+              ["Subtotal", formatMoney(latestTotals.subtotal)],
+              [`Tax / VAT (${latestTotals.taxRate}%)`, formatMoney(latestTotals.taxAmount)],
+              ["Grand Total Due", formatMoney(latestTotals.total)]
+            ],
+            csvRows: [
+              ["Document #", "Date", "Currency", "Description", "Qty", "Rate", "Amount", "Grand Total"],
+              ...items.map(it => [
+                document.getElementById("inv-num").value.trim(),
+                dateEl.value,
+                code,
+                it.desc,
+                it.qty,
+                it.price,
+                it.total,
+                formatMoney(latestTotals.total)
+              ])
+            ],
+            summaryLines: [
+              `Invoice: ${document.getElementById("inv-num").value.trim() || "INV-001"}`,
+              `Client: ${toLines[0] || "Client"}`,
+              `Total Due: ${formatMoney(latestTotals.total)} (${code})`
+            ]
+          };
+        }
+      });
+    });
   </script>
 </body>
 </html>
