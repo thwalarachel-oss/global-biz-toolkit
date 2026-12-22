@@ -3,18 +3,36 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GlobalBizKit — Smarter Business Tools &amp; Financial Calculators</title>
-  <meta name="description" content="Free, fast, browser-based business tools for freelancers, entrepreneurs, and small businesses worldwide. Create invoices, quotes, receipts, and calculate rates, margins, break-even points, salaries, and compound interest." />
+  <title>GlobalBizKit — Everything You Need to Build, Manage &amp; Grow Your Business</title>
+  <meta name="description" content="Free, fast, browser-based business tools, financial calculators, downloadable templates, and practical international guides for entrepreneurs, freelancers, and small businesses worldwide." />
   <link rel="canonical" href="https://global-biz-toolkit-zmn6.vercel.app/" />
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <link rel="apple-touch-icon" href="logo.png" />
-  <meta property="og:title" content="GlobalBizKit — Smarter Business Tools. Better Financial Decisions." />
-  <meta property="og:description" content="Free online invoicing, quotation, receipt, and financial calculator tools supporting USD, GBP, EUR, CAD, AUD, and ZAR." />
+  <meta property="og:title" content="GlobalBizKit — Everything You Need to Build, Manage &amp; Grow Your Business" />
+  <meta property="og:description" content="Free online invoicing, quotation, receipt, FX conversion, financial calculators, templates, and international business guides." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://global-biz-toolkit-zmn6.vercel.app/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="GlobalBizKit — Free International Business Toolkit" />
+  <meta name="twitter:description" content="Practical business tools, financial calculators, downloadable resources, and guides for entrepreneurs worldwide." />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "GlobalBizKit",
+    "url": "https://global-biz-toolkit-zmn6.vercel.app/",
+    "description": "Free, browser-based business tools, financial calculators, downloadable resources, and international guides.",
+    "potentialAction": {
+      "@type": "SearchAction",
+      "target": "https://global-biz-toolkit-zmn6.vercel.app/#tools",
+      "query-input": "required name=search_term_string"
+    }
+  }
+  </script>
 
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
@@ -94,14 +112,14 @@
     .nav-links {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 4px;
     }
     .nav-links a {
       text-decoration: none;
       color: var(--slate);
       font-size: 0.92rem;
       font-weight: 600;
-      padding: 10px 14px;
+      padding: 10px 12px;
       border-radius: 8px;
       min-height: 44px;
       display: inline-flex;
@@ -126,7 +144,7 @@
       font-size: 1.25rem;
     }
 
-    @media (max-width: 820px) {
+    @media (max-width: 900px) {
       .menu-toggle { display: inline-flex; }
       .nav-links {
         display: none;
@@ -166,7 +184,7 @@
     .hero-inner {
       position: relative;
       z-index: 1;
-      max-width: 780px;
+      max-width: 820px;
       margin: 0 auto;
     }
     .eyebrow {
@@ -192,7 +210,7 @@
       margin: 0 auto 28px;
       font-size: 1.08rem;
       color: var(--slate);
-      max-width: 640px;
+      max-width: 660px;
     }
     .search-box {
       position: relative;
@@ -307,6 +325,30 @@
       padding: 6px 12px;
       border-radius: 8px;
     }
+
+    /* Category Strip */
+    .cat-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+      margin-bottom: 40px;
+    }
+    .cat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      text-decoration: none;
+      color: var(--navy);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: var(--shadow);
+      transition: border-color 0.15s, transform 0.15s;
+    }
+    .cat-card:hover { border-color: #93c5fd; transform: translateY(-2px); }
+    .cat-card strong { display: block; font-size: 0.96rem; }
+    .cat-card span { display: block; font-size: 0.82rem; color: var(--muted); }
 
     /* Filter Chips */
     .filters {
@@ -513,7 +555,27 @@
       color: var(--muted);
     }
 
-    /* Guides & FAQ */
+    /* Reserved AdSense Slot (Clean & Non-Deceptive) */
+    .ad-slot {
+      margin: 40px 0;
+      padding: 18px 20px;
+      border: 1px dashed #cbd5e1;
+      border-radius: 12px;
+      background: #f1f5f9;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+    .ad-slot span {
+      display: block;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 700;
+      font-size: 0.7rem;
+      margin-bottom: 4px;
+    }
+
+    /* Guides, Resources & FAQ */
     .split-section {
       margin-top: 56px;
     }
@@ -531,8 +593,9 @@
       color: inherit;
       box-shadow: var(--shadow);
       display: block;
+      transition: border-color 0.15s, transform 0.15s;
     }
-    .guide-card:hover { border-color: #93c5fd; }
+    .guide-card:hover { border-color: #93c5fd; transform: translateY(-2px); }
     .guide-card h3 { margin: 6px 0 8px; font-size: 1.05rem; color: var(--navy); }
     .guide-card p { margin: 0; font-size: 0.9rem; color: var(--slate); }
 
@@ -569,7 +632,7 @@
       max-width: 1180px;
       margin: 0 auto;
       display: grid;
-      grid-template-columns: 2fr 1fr 1fr 1.2fr;
+      grid-template-columns: 1.8fr 1fr 1fr 1.3fr;
       gap: 28px;
     }
     @media (max-width: 820px) {
@@ -673,9 +736,10 @@
       <nav class="nav-links" id="navLinks">
         <a href="#tools">Tools</a>
         <a href="#currency-converter">FX Converter</a>
+        <a href="#resources">Resources</a>
         <a href="#guides">Guides</a>
         <a href="#faq">FAQ</a>
-        <a href="about.html">About Us</a>
+        <a href="about.html">About</a>
         <a href="contact.html">Contact</a>
       </nav>
     </div>
@@ -685,15 +749,16 @@
     <canvas id="heroSwarmCanvas" aria-hidden="true"></canvas>
     <div class="hero-inner">
       <span class="eyebrow">Free International Business Toolkit</span>
-      <h1>Smarter Business Tools.<br />Better Financial Decisions.</h1>
-      <p>Fast, private, browser-based calculators and document generators built for freelancers, entrepreneurs, and small businesses worldwide. Zero signups required.</p>
+      <h1>Everything You Need to Build,<br />Manage &amp; Grow Your Business.</h1>
+      <p>Discover practical business knowledge, powerful free tools, downloadable resources, and expert insights designed to help entrepreneurs and businesses succeed worldwide. Zero signups required.</p>
       <div class="search-box">
         <span class="search-icon" aria-hidden="true">🔍</span>
         <input id="toolSearch" type="search" placeholder="What would you like to calculate today?" aria-label="Search business tools" />
       </div>
       <div class="cta-row">
         <a class="btn btn-primary" href="#tools">Explore Free Tools</a>
-        <a class="btn btn-secondary" href="#guides">Explore Business Guides</a>
+        <a class="btn btn-secondary" href="#resources">Resource Library</a>
+        <a class="btn btn-secondary" href="#guides">Business Guides</a>
         <button class="btn btn-secondary" type="button" id="gbkInstallBtn" style="display:none;">Save App to Phone</button>
         <button class="btn btn-secondary" type="button" id="swarmToggle">Pause Animation</button>
       </div>
@@ -709,11 +774,30 @@
       <div class="saved-pills" id="savedPills"></div>
     </div>
 
+    <div class="cat-strip" aria-label="Browse by business category">
+      <a class="cat-card" href="#tools" data-jump-filter="invoicing">
+        <span aria-hidden="true">📄</span>
+        <div><strong>Invoicing &amp; Docs</strong><span>Invoices, quotes &amp; receipts</span></div>
+      </a>
+      <a class="cat-card" href="#tools" data-jump-filter="pricing">
+        <span aria-hidden="true">📈</span>
+        <div><strong>Pricing &amp; Profit</strong><span>Margins, rates &amp; break-even</span></div>
+      </a>
+      <a class="cat-card" href="#currency-converter">
+        <span aria-hidden="true">💱</span>
+        <div><strong>Finance &amp; FX</strong><span>18 currencies &amp; pay tools</span></div>
+      </a>
+      <a class="cat-card" href="#resources">
+        <span aria-hidden="true">📁</span>
+        <div><strong>Resource Library</strong><span>Templates &amp; checklists</span></div>
+      </a>
+    </div>
+
     <section id="tools">
       <div class="section-head">
         <div>
-          <h2>Business Tools &amp; Calculators</h2>
-          <p>Instant results with local PDF, CSV, Excel, and WhatsApp sharing support.</p>
+          <h2>Featured Business Tools &amp; Calculators</h2>
+          <p>Instant results with local PDF, CSV, Excel, and social sharing support.</p>
         </div>
         <div class="currency-note">Supports: ZAR · USD · GBP · EUR · CAD · AUD + FX</div>
       </div>
@@ -852,7 +936,7 @@
     <section class="fx-panel" id="currency-converter" aria-labelledby="fxHeading">
       <div class="section-head" style="margin-bottom:0;">
         <div>
-          <span class="badge">New Tool</span>
+          <span class="badge">Live FX Tool</span>
           <h2 id="fxHeading">Live Currency Converter</h2>
           <p>Searchable 18-currency converter defaulting to ZAR with cached FX rates and export/share actions.</p>
         </div>
@@ -893,8 +977,11 @@
       <div class="action-bar" id="gbkActionBar">
         <button class="btn btn-primary btn-sm" type="button" id="copyResultBtn">Copy Result</button>
         <button class="btn btn-secondary btn-sm" type="button" id="shareWhatsAppBtn">WhatsApp</button>
-        <button class="btn btn-secondary btn-sm" type="button" id="shareNativeBtn">Share</button>
+        <button class="btn btn-secondary btn-sm" type="button" id="shareFacebookBtn">Facebook</button>
+        <button class="btn btn-secondary btn-sm" type="button" id="shareLinkedInBtn">LinkedIn</button>
+        <button class="btn btn-secondary btn-sm" type="button" id="shareXBtn">X</button>
         <button class="btn btn-secondary btn-sm" type="button" id="shareEmailBtn">Email</button>
+        <button class="btn btn-secondary btn-sm" type="button" id="shareNativeBtn">Share</button>
         <button class="btn btn-secondary btn-sm" type="button" id="downloadPdfBtn">Download PDF</button>
         <button class="btn btn-secondary btn-sm" type="button" id="downloadCsvBtn">Download CSV</button>
         <button class="btn btn-secondary btn-sm" type="button" id="downloadXlsxBtn">Download Excel</button>
@@ -907,11 +994,48 @@
       </p>
     </section>
 
+    <aside class="ad-slot" aria-label="Advertisement placeholder">
+      <span>Advertisement</span>
+      Reserved clean ad space (Google AdSense activates here after account approval).
+    </aside>
+
+    <section class="split-section" id="resources">
+      <div class="section-head">
+        <div>
+          <h2>Popular Downloadable Resources</h2>
+          <p>Practical templates generated directly in your browser—no fake links, no signups.</p>
+        </div>
+        <a class="btn btn-secondary btn-sm" href="invoice-generator.html">Open Invoice Templates</a>
+      </div>
+      <div class="guides-grid">
+        <a class="guide-card" href="invoice-generator.html">
+          <span class="badge">Template · PDF</span>
+          <h3>Standard Business Invoice</h3>
+          <p>Multi-currency invoice builder ready to customize and save cleanly as PDF.</p>
+        </a>
+        <a class="guide-card" href="quotation-generator.html">
+          <span class="badge">Template · PDF</span>
+          <h3>Client Quotation &amp; Estimate</h3>
+          <p>Itemized quote template with validity period, discounts, and VAT/tax fields.</p>
+        </a>
+        <a class="guide-card" href="receipt-generator.html">
+          <span class="badge">Template · PDF</span>
+          <h3>Payment Receipt Template</h3>
+          <p>Proof-of-payment receipt with reference numbers and payment method labels.</p>
+        </a>
+        <a class="guide-card" href="break-even-calculator.html">
+          <span class="badge">Planning · CSV / Excel</span>
+          <h3>Break-Even Worksheet</h3>
+          <p>Model fixed costs, variable unit costs, and target profit—export straight to Excel.</p>
+        </a>
+      </div>
+    </section>
+
     <section class="split-section" id="guides">
       <div class="section-head">
         <div>
-          <h2>Business Guides &amp; Resources</h2>
-          <p>Practical formulas and workflows paired directly with our calculators.</p>
+          <h2>Featured Business Guides</h2>
+          <p>Practical formulas, checklists, and international insights paired directly with our tools.</p>
         </div>
       </div>
       <div class="guides-grid">
@@ -937,6 +1061,11 @@
         </a>
       </div>
     </section>
+
+    <aside class="ad-slot" aria-label="Advertisement placeholder">
+      <span>Advertisement</span>
+      Reserved clean ad space between editorial sections (no popups or deceptive buttons).
+    </aside>
 
     <section class="split-section" id="faq">
       <div class="section-head">
@@ -969,7 +1098,7 @@
           <img src="logo.png" alt="GlobalBizKit logo" width="30" height="30" />
           <span>GlobalBizKit</span>
         </a>
-        <p style="margin:0;font-size:0.9rem;color:#94a3b8;max-width:300px;">Free, privacy-first business calculators and document generators for freelancers and small businesses worldwide.</p>
+        <p style="margin:0;font-size:0.9rem;color:#94a3b8;max-width:300px;">Free, privacy-first business calculators, templates, and practical guides for freelancers and small businesses worldwide.</p>
       </div>
       <div>
         <h4>Tools</h4>
@@ -982,21 +1111,24 @@
         </ul>
       </div>
       <div>
-        <h4>Company</h4>
+        <h4>Company &amp; Policies</h4>
         <ul>
           <li><a href="about.html">About Us</a></li>
           <li><a href="contact.html">Contact Us</a></li>
           <li><a href="privacy.html">Privacy Policy</a></li>
+          <li><a href="terms.html">Terms &amp; Conditions</a></li>
+          <li><a href="disclaimer.html">Disclaimer</a></li>
           <li><a href="sitemap.xml">Sitemap</a></li>
         </ul>
       </div>
       <div>
-        <h4>Monthly Business Tips</h4>
-        <p style="margin:0;font-size:0.86rem;color:#94a3b8;">Get practical pricing and cash-flow tips. No spam, unsubscribe anytime.</p>
+        <h4>Grow Your Business, One Insight at a Time.</h4>
+        <p style="margin:0;font-size:0.86rem;color:#94a3b8;">Get practical business tips, useful resources, and new tools delivered to your inbox. Unsubscribe anytime.</p>
         <form class="newsletter-form" id="newsletterForm">
           <input type="email" required placeholder="you@business.com" aria-label="Email address" />
           <button type="submit">Join</button>
         </form>
+        <p style="margin:6px 0 0;font-size:0.75rem;color:#64748b;">By subscribing you agree to our <a href="privacy.html" style="color:#93c5fd;">Privacy Policy</a>.</p>
         <div id="newsletterMsg" style="font-size:0.82rem;color:#93c5fd;margin-top:6px;"></div>
       </div>
     </div>
@@ -1050,6 +1182,15 @@
         chip.classList.add("active");
         activeFilter = chip.dataset.filter;
         filterTools();
+      });
+    });
+
+    // Category strip quick-filter
+    document.querySelectorAll("[data-jump-filter]").forEach(link => {
+      link.addEventListener("click", () => {
+        const f = link.dataset.jumpFilter;
+        const targetChip = Array.from(chips).find(c => c.dataset.filter === f);
+        if (targetChip) targetChip.click();
       });
     });
 
@@ -1217,7 +1358,7 @@
         : "Source: open.er-api.com";
     }
 
-    // Cross-tool transfer helper (allows other pages/scripts to pass totals via URL hash/query or localStorage)
+    // Cross-tool transfer helper
     (function applyCrossToolTransfer() {
       const params = new URLSearchParams(window.location.search);
       const transferAmt = params.get("fx_amount") || localStorage.getItem("gbk_transfer_amount");
@@ -1249,7 +1390,9 @@
       setTimeout(() => { if (feedbackEl.textContent === msg) feedbackEl.textContent = ""; }, 4000);
     }
 
-    // Copy & Share controls
+    const SITE_URL = "https://global-biz-toolkit-zmn6.vercel.app/";
+
+    // Copy & Social Share controls
     document.getElementById("copyResultBtn").addEventListener("click", async () => {
       const info = getConversionSummary();
       try {
@@ -1263,6 +1406,16 @@
       const info = getConversionSummary();
       window.open("https://wa.me/?text=" + encodeURIComponent(info.summary), "_blank", "noopener,noreferrer");
     });
+    document.getElementById("shareFacebookBtn").addEventListener("click", () => {
+      window.open("https://www.facebook.com/sharer/sharer.php?u=" + encodeURIComponent(SITE_URL), "_blank", "noopener,noreferrer");
+    });
+    document.getElementById("shareLinkedInBtn").addEventListener("click", () => {
+      window.open("https://www.linkedin.com/sharing/share-offsite/?url=" + encodeURIComponent(SITE_URL), "_blank", "noopener,noreferrer");
+    });
+    document.getElementById("shareXBtn").addEventListener("click", () => {
+      const info = getConversionSummary();
+      window.open("https://twitter.com/intent/tweet?text=" + encodeURIComponent(info.summary), "_blank", "noopener,noreferrer");
+    });
     document.getElementById("shareEmailBtn").addEventListener("click", () => {
       const info = getConversionSummary();
       window.location.href = "mailto:?subject=" + encodeURIComponent("GlobalBizKit Conversion Summary") + "&body=" + encodeURIComponent(info.summary);
@@ -1270,7 +1423,7 @@
     document.getElementById("shareNativeBtn").addEventListener("click", async () => {
       const info = getConversionSummary();
       if (navigator.share) {
-        try { await navigator.share({ title: "GlobalBizKit", text: info.summary, url: window.location.href }); } catch {}
+        try { await navigator.share({ title: "GlobalBizKit", text: info.summary, url: SITE_URL }); } catch {}
       } else {
         setFeedback("Native share not supported on this device; use WhatsApp or Copy Result.");
       }
