@@ -5,6 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Break-Even Point Calculator | GlobalBizKit</title>
   <meta name="description" content="Calculate how many units or sales you need to cover fixed costs and reach your target profit." />
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="assets/gbk-export.js" defer></script>
   <style>
     :root { --navy:#0f172a; --accent:#2563eb; --bg:#f1f5f9; --card:#fff; --text:#1e293b; --muted:#64748b; --border:#cbd5e1; }
     * { box-sizing:border-box; }
@@ -28,8 +32,17 @@
     .stat { display:flex; justify-content:space-between; padding:12px 0; border-bottom:1px solid rgba(255,255,255,0.12); font-size:1rem; }
     .stat:last-child { border-bottom:none; }
     .stat strong { color:#60a5fa; font-size:1.2rem; }
+    .btn { background:var(--accent); color:#fff; border:none; padding:10px 14px; border-radius:7px; font-weight:600; cursor:pointer; font-size:0.88rem; min-height:38px; }
+    .btn:hover { background:#1d4ed8; }
+    .btn-sm { padding:8px 12px; font-size:0.84rem; }
+    .btn-secondary { background:#fff; color:var(--navy); border:1px solid var(--border); }
+    .btn-secondary:hover { background:#f8fafc; }
     footer { background:var(--navy); color:#94a3b8; text-align:center; padding:24px 20px; font-size:0.88rem; }
     footer a { color:#e2e8f0; margin:0 10px; text-decoration:none; }
+    @media print {
+      header, footer, #gbkBreakEvenExport { display:none !important; }
+      body { background:#fff; }
+    }
   </style>
 </head>
 <body>
@@ -54,12 +67,12 @@
         <div class="field">
           <label for="currency">Currency</label>
           <select id="currency">
-            <option value="$">USD ($)</option>
-            <option value="£">GBP (£)</option>
-            <option value="€">EUR (€)</option>
-            <option value="C$">CAD (C$)</option>
-            <option value="A$">AUD (A$)</option>
-            <option value="R">ZAR (R)</option>
+            <option value="$" data-code="USD">USD ($)</option>
+            <option value="£" data-code="GBP">GBP (£)</option>
+            <option value="€" data-code="EUR">EUR (€)</option>
+            <option value="C$" data-code="CAD">CAD (C$)</option>
+            <option value="A$" data-code="AUD">AUD (A$)</option>
+            <option value="R" data-code="ZAR" selected>ZAR (R)</option>
           </select>
         </div>
         <div class="field">
@@ -80,11 +93,14 @@
         </div>
       </div>
 
-      <div class="result-box">
-        <div class="stat"><span>Contribution Margin / Unit</span><strong id="contrib">$60.00</strong></div>
-        <div class="stat"><span>Break-Even Units</span><strong id="be-units">42</strong></div>
-        <div class="stat"><span>Break-Even Revenue</span><strong id="be-rev">$4,200.00</strong></div>
-        <div class="stat"><span>Units for Target Profit</span><strong id="goal-units">67</strong></div>
+      <div>
+        <div class="result-box">
+          <div class="stat"><span>Contribution Margin / Unit</span><strong id="contrib">R60.00</strong></div>
+          <div class="stat"><span>Break-Even Units</span><strong id="be-units">42</strong></div>
+          <div class="stat"><span>Break-Even Revenue</span><strong id="be-rev">R4,200.00</strong></div>
+          <div class="stat"><span>Units for Target Profit</span><strong id="goal-units">67</strong></div>
+        </div>
+        <div id="gbkBreakEvenExport"></div>
       </div>
     </div>
   </main>
@@ -97,7 +113,14 @@
   <script>
     const ids = ["currency","fixed-costs","price","variable-cost","target-profit"];
     const els = ids.map(id => document.getElementById(id));
-    function fmt(v) { return `${els[0].value}${v.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}`; }
+    let latestBeStats = { valid: true, fixed: 2500, price: 100, varCost: 40, goal: 1500, contrib: 60, beUnits: 42, beRev: 4200, goalUnits: 67 };
+
+    function getCurrencyCode() {
+      return els[0].selectedOptions[0]?.dataset.code || "ZAR";
+    }
+    function fmt(v) {
+      return `${els[0].value}${v.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}`;
+    }
     function calc() {
       const fixed = Math.max(0, parseFloat(els[1].value) || 0);
       const price = Math.max(0, parseFloat(els[2].value) || 0);
@@ -106,6 +129,7 @@
       const contrib = price - varCost;
 
       if (contrib <= 0) {
+        latestBeStats = { valid: false, fixed, price, varCost, goal, contrib, beUnits: 0, beRev: 0, goalUnits: 0 };
         document.getElementById("contrib").textContent = "N/A";
         document.getElementById("be-units").textContent = "∞";
         document.getElementById("be-rev").textContent = "N/A";
@@ -114,15 +138,55 @@
       }
 
       const beUnits = Math.ceil(fixed / contrib);
+      const beRev = beUnits * price;
       const goalUnits = Math.ceil((fixed + goal) / contrib);
+      latestBeStats = { valid: true, fixed, price, varCost, goal, contrib, beUnits, beRev, goalUnits };
+
       document.getElementById("contrib").textContent = fmt(contrib);
       document.getElementById("be-units").textContent = beUnits.toLocaleString();
-      document.getElementById("be-rev").textContent = fmt(beUnits * price);
+      document.getElementById("be-rev").textContent = fmt(beRev);
       document.getElementById("goal-units").textContent = goalUnits.toLocaleString();
     }
     els.forEach(el => el.addEventListener("input", calc));
     els[0].addEventListener("change", calc);
     calc();
+
+    window.addEventListener("DOMContentLoaded", () => {
+      if (!window.GBKExport) return;
+      window.GBKExport.mountBar("gbkBreakEvenExport", {
+        transferAmount: () => (latestBeStats.valid ? latestBeStats.beRev : 0),
+        transferCurrency: () => getCurrencyCode(),
+        getData: () => {
+          const code = getCurrencyCode();
+          const s = latestBeStats;
+          return {
+            type: "calculation",
+            slug: "break-even-calculator",
+            toolName: "Break-Even Point Calculator",
+            currency: code,
+            summaryRows: [
+              ["Fixed Costs", fmt(s.fixed)],
+              ["Price per Unit / Service", fmt(s.price)],
+              ["Variable Cost per Unit", fmt(s.varCost)],
+              ["Contribution Margin / Unit", s.valid ? fmt(s.contrib) : "N/A"],
+              ["Break-Even Units", s.valid ? s.beUnits.toLocaleString() : "∞"],
+              ["Break-Even Revenue", s.valid ? fmt(s.beRev) : "N/A"],
+              ["Optional Target Profit", fmt(s.goal)],
+              ["Units for Target Profit", s.valid ? s.goalUnits.toLocaleString() : "∞"]
+            ],
+            csvRows: [
+              ["Currency", "Fixed Costs", "Price/Unit", "Variable Cost/Unit", "Contribution/Unit", "Break-Even Units", "Break-Even Revenue", "Target Profit", "Units for Target"],
+              [code, s.fixed.toFixed(2), s.price.toFixed(2), s.varCost.toFixed(2), s.valid ? s.contrib.toFixed(2) : "N/A", s.valid ? s.beUnits : "INF", s.valid ? s.beRev.toFixed(2) : "N/A", s.goal.toFixed(2), s.valid ? s.goalUnits : "INF"]
+            ],
+            summaryLines: [
+              `Break-Even Units: ${s.valid ? s.beUnits.toLocaleString() : "∞"} (${s.valid ? fmt(s.beRev) : "N/A"} ${code})`,
+              `Contribution Margin: ${s.valid ? fmt(s.contrib) : "N/A"} / unit`,
+              `Units for Target Profit (${fmt(s.goal)}): ${s.valid ? s.goalUnits.toLocaleString() : "∞"}`
+            ]
+          };
+        }
+      });
+    });
   </script>
 </body>
 </html>
