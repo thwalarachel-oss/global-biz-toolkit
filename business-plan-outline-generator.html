@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Business Plan Outline Generator — GlobalBizKit</title>
+  <meta name="description" content="Generate a structured business plan outline tailored to your industry, model, and funding goal. Export as Markdown, PDF, or copy." />
+  <link rel="canonical" href="https://global-biz-toolkit-zmn6.vercel.app/business-plan-outline-generator.html" />
+  <meta name="theme-color" content="#0f172a" />
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <style>
+    :root { --navy:#0f172a; --slate:#334155; --muted:#64748b; --blue:#2563eb; --blue-dark:#1d4ed8; --blue-soft:#eff6ff; --bg:#f8fafc; --surface:#ffffff; --border:#e2e8f0; --radius:14px; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,Arial,sans-serif; background:var(--bg); color:var(--navy); line-height:1.6; }
+    header { position:sticky; top:0; z-index:40; background:rgba(255,255,255,0.96); backdrop-filter:blur(8px); border-bottom:1px solid var(--border); }
+    .nav { max-width:1060px; margin:0 auto; padding:12px 20px; display:flex; align-items:center; justify-content:space-between; gap:12px; }
+    .brand { display:inline-flex; align-items:center; gap:10px; text-decoration:none; color:var(--navy); font-weight:800; font-size:1.15rem; }
+    .brand img { width:32px; height:32px; object-fit:contain; border-radius:6px; }
+    .brand b { color:var(--blue); }
+    main { max-width:1060px; margin:0 auto; padding:32px 20px 64px; }
+    h1 { margin:0 0 6px; font-size:clamp(1.65rem,3.5vw,2.25rem); letter-spacing:-0.02em; }
+    .lead { margin:0 0 24px; color:var(--slate); }
+    .layout { display:grid; grid-template-columns:0.95fr 1.25fr; gap:24px; align-items:start; }
+    @media (max-width:860px) { .layout { grid-template-columns:1fr; } }
+    .panel { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:24px; box-shadow:0 4px 14px rgba(15,23,42,0.05); }
+    .field { margin-bottom:14px; }
+    label { display:block; font-size:0.84rem; font-weight:700; color:var(--slate); margin-bottom:5px; }
+    input, select, textarea { width:100%; min-height:44px; padding:10px 12px; border:1px solid #cbd5e1; border-radius:9px; font-size:0.95rem; font-family:inherit; background:var(--bg); color:var(--navy); }
+    textarea { min-height:86px; resize:vertical; }
+    .actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; }
+    .btn { display:inline-flex; align-items:center; justify-content:center; min-height:40px; padding:8px 14px; border-radius:8px; font-size:0.88rem; font-weight:600; border:1px solid #cbd5e1; background:#fff; color:var(--navy); cursor:pointer; text-decoration:none; }
+    .btn-primary { background:var(--blue); color:#fff; border-color:var(--blue); }
+    pre { white-space:pre-wrap; word-wrap:break-word; background:var(--bg); border:1px solid var(--border); border-radius:10px; padding:18px; font-size:0.9rem; line-height:1.65; margin:0; font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; }
+    .feedback { margin-top:8px; font-size:0.85rem; color:var(--blue-dark); min-height:20px; }
+    .note { margin-top:12px; font-size:0.82rem; color:var(--muted); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="brand" href="index.html"><img src="logo.png" alt="GlobalBizKit logo" width="32" height="32" /><span>Global<b>BizKit</b></span></a>
+      <a class="btn" href="index.html">← All Tools</a>
+    </div>
+  </header>
+
+  <main>
+    <h1>Business Plan Outline Generator</h1>
+    <p class="lead">Draft a practical, lender-ready outline you can expand into a full plan or pitch deck.</p>
+
+    <div class="layout">
+      <section class="panel">
+        <div class="field"><label for="bizName">Business Name</label><input id="bizName" type="text" value="Apex Workshop &amp; Supply" /></div>
+        <div class="field"><label for="market">Primary Market / Region</label><input id="market" type="text" value="Limpopo, South Africa &amp; SADC" /></div>
+        <div class="field">
+          <label for="model">Business Model</label>
+          <select id="model">
+            <option value="services">Service &amp; Agency / Consulting</option>
+            <option value="retail">Retail, E-Commerce &amp; Supply</option>
+            <option value="hybrid">Hybrid Workshop + Online Store</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="funding">Funding Approach</label>
+          <select id="funding">
+            <option value="bootstrap">Self-Funded / Cash Flow</option>
+            <option value="loan">Commercial Bank / Development Loan</option>
+            <option value="grant">Grant / Blended Finance</option>
+          </select>
+        </div>
+        <div class="field"><label for="offer">Core Problem &amp; Offer</label><textarea id="offer">Fast turnaround maintenance, procurement supply, and transparent digital invoicing for SMEs.</textarea></div>
+        <button class="btn btn-primary" type="button" id="genBtn" style="width:100%;">Regenerate Outline</button>
+      </section>
+
+      <section class="panel" aria-live="polite">
+        <pre id="outlineOutput"></pre>
+        <div class="actions">
+          <button class="btn btn-primary" type="button" id="copyBtn">Copy Outline</button>
+          <button class="btn" type="button" id="mdBtn">Download .md</button>
+          <button class="btn" type="button" id="pdfBtn">Download PDF</button>
+          <button class="btn" type="button" id="waBtn">WhatsApp</button>
+        </div>
+        <div class="feedback" id="feedback"></div>
+        <p class="note">Disclaimer: Structural outline only. Verify local licensing, tax registration, and financial projections with an accountant.</p>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const ids = ["bizName","market","model","funding","offer"];
+    const el = Object.fromEntries(ids.map(id => [id, document.getElementById(id)]));
+    const out = document.getElementById("outlineOutput");
+    const fb = document.getElementById("feedback");
+    const say = (m) => { fb.textContent = m; setTimeout(() => { if (fb.textContent === m) fb.textContent = ""; }, 3500); };
+
+    const modelNotes = {
+      services: "Billable utilization, retainers, SLA delivery, and contractor capacity.",
+      retail: "Supplier lead times, MOQs, stock turnover, shrinkage, and landed cost.",
+      hybrid: "Counter/workshop throughput paired with repeat online ordering and B2B accounts."
+    };
+    const fundingNotes = {
+      bootstrap: "Milestone reinvestment, 50% deposits where applicable, and lean runway.",
+      loan: "Debt-service coverage ratio, collateral/asset schedule, and 36-month amortization.",
+      grant: "Job-creation metrics, compliance documentation, and audited co-funding proof."
+    };
+
+    function buildOutline() {
+      const name = (el.bizName.value || "Your Business").trim();
+      const market = (el.market.value || "Target Market").trim();
+      const offer = (el.offer.value || "Core value proposition").trim();
+      const text = [
+        `# Business Plan Outline: ${name}`,
+        `Target Market: ${market}`,
+        ``,
+        `## 1. Executive Summary`,
+        `- Value proposition: ${offer}`,
+        `- Primary objective & 12-month revenue milestone`,
+        ``,
+        `## 2. Market & Customer Analysis`,
+        `- Ideal buyer segments & buying triggers in ${market}`,
+        `- Competitor gaps, pricing positioning, and switching costs`,
+        ``,
+        `## 3. Products, Services & Pricing`,
+        `- Core tiers, packages, gross margin targets, and refund/deposit rules`,
+        ``,
+        `## 4. Operations & Delivery`,
+        `- Focus: ${modelNotes[el.model.value]}`,
+        `- Key equipment, software stack, quality checks, and compliance`,
+        ``,
+        `## 5. Sales, Marketing & Distribution`,
+        `- Acquisition channels (search, referrals, direct outreach, partnerships)`,
+        `- Conversion funnel, quote-to-close cycle, and retention loop`,
+        ``,
+        `## 6. Financial Plan & Funding`,
+        `- Approach: ${fundingNotes[el.funding.value]}`,
+        `- Startup costs, break-even volume, cash-flow forecast, and tax reserves`,
+        ``,
+        `## 7. Risks & Mitigations`,
+        `- Supplier delays, FX swings, late receivables, and key-person dependencies`
+      ].join("\n");
+      out.textContent = text;
+      return text;
+    }
+
+    ids.forEach(id => el[id].addEventListener("input", buildOutline));
+    document.getElementById("genBtn").addEventListener("click", buildOutline);
+    document.getElementById("copyBtn").addEventListener("click", async () => { try { await navigator.clipboard.writeText(buildOutline()); say("Outline copied."); } catch { say("Clipboard blocked."); } });
+    document.getElementById("mdBtn").addEventListener("click", () => {
+      const blob = new Blob([buildOutline()], { type:"text/markdown;charset=utf-8;" });
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "business-plan-outline.md"; a.click(); say("Downloaded Markdown.");
+    });
+    document.getElementById("pdfBtn").addEventListener("click", () => {
+      const Ctor = window.jspdf?.jsPDF; if (!Ctor) return say("PDF library unavailable.");
+      const doc = new Ctor();
+      doc.setFontSize(11);
+      const lines = doc.splitTextToSize(buildOutline(), 180);
+      doc.text(lines, 14, 18);
+      doc.save("business-plan-outline.pdf");
+      say("Downloaded PDF.");
+    });
+    document.getElementById("waBtn").addEventListener("click", () => {
+      const msg = `GlobalBizKit Business Plan Outline for ${(el.bizName.value || "my business").trim()} • https://global-biz-toolkit-zmn6.vercel.app/business-plan-outline-generator.html`;
+      window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank", "noopener,noreferrer");
+    });
+
+    buildOutline();
+  </script>
+</body>
+</html>
+
