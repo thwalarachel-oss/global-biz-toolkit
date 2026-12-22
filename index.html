@@ -6,6 +6,11 @@
   <title>GlobalBizKit — Smarter Business Tools &amp; Financial Calculators</title>
   <meta name="description" content="Free, fast, browser-based business tools for freelancers, entrepreneurs, and small businesses worldwide. Create invoices, quotes, receipts, and calculate rates, margins, break-even points, salaries, and compound interest." />
   <link rel="canonical" href="https://global-biz-toolkit-zmn6.vercel.app/" />
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="apple-touch-icon" href="logo.png" />
   <meta property="og:title" content="GlobalBizKit — Smarter Business Tools. Better Financial Decisions." />
   <meta property="og:description" content="Free online invoicing, quotation, receipt, and financial calculator tools supporting USD, GBP, EUR, CAD, AUD, and ZAR." />
   <meta property="og:type" content="website" />
@@ -225,6 +230,17 @@
       justify-content: center;
       flex-wrap: wrap;
       gap: 12px;
+    }
+    .install-hint {
+      display: none;
+      margin: 12px auto 0;
+      font-size: 0.85rem;
+      color: var(--slate);
+      background: var(--blue-soft);
+      border: 1px solid #bfdbfe;
+      border-radius: 999px;
+      padding: 6px 14px;
+      max-width: fit-content;
     }
     .btn {
       display: inline-flex;
@@ -678,8 +694,12 @@
       <div class="cta-row">
         <a class="btn btn-primary" href="#tools">Explore Free Tools</a>
         <a class="btn btn-secondary" href="#guides">Explore Business Guides</a>
+        <button class="btn btn-secondary" type="button" id="gbkInstallBtn" style="display:none;">Save App to Phone</button>
         <button class="btn btn-secondary" type="button" id="swarmToggle">Pause Animation</button>
       </div>
+      <p class="install-hint" id="gbkIosHint">
+        On iPhone/iPad: tap <strong>Share</strong> then <strong>Add to Home Screen</strong>.
+      </p>
     </div>
   </section>
 
@@ -1317,6 +1337,44 @@
     fxFrom.value = "ZAR";
     fxTo.value = "USD";
     loadFxRates(false);
+
+    // PWA Service Worker & Install Prompt
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("/sw.js").catch(() => {});
+      });
+    }
+
+    let deferredPrompt = null;
+    const installBtn = document.getElementById("gbkInstallBtn");
+    const iosHint = document.getElementById("gbkIosHint");
+    const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    const isStandalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+
+    if (!isStandalone && isIos && iosHint) {
+      iosHint.style.display = "block";
+    }
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      if (installBtn && !isStandalone) {
+        installBtn.style.display = "inline-flex";
+      }
+    });
+
+    installBtn?.addEventListener("click", async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      installBtn.style.display = "none";
+    });
+
+    window.addEventListener("appinstalled", () => {
+      if (installBtn) installBtn.style.display = "none";
+      if (iosHint) iosHint.style.display = "none";
+    });
 
     // Live Newsletter Signup via /api/subscribe
     document.getElementById("newsletterForm").addEventListener("submit", async (e) => {
