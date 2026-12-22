@@ -5,6 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Compound Interest Calculator | GlobalBizKit</title>
   <meta name="description" content="Calculate how your savings or business reserves grow over time with compound interest and monthly contributions." />
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="assets/gbk-export.js" defer></script>
   <style>
     :root { --navy:#0f172a; --accent:#2563eb; --bg:#f1f5f9; --card:#fff; --text:#1e293b; --muted:#64748b; --border:#cbd5e1; }
     * { box-sizing:border-box; }
@@ -29,8 +33,17 @@
     .result-big { font-size:2.2rem; font-weight:800; color:#60a5fa; margin:4px 0 16px; }
     .stat { display:flex; justify-content:space-between; padding:10px 0; border-bottom:1px solid rgba(255,255,255,0.12); font-size:0.96rem; }
     .stat:last-child { border-bottom:none; }
+    .btn { background:var(--accent); color:#fff; border:none; padding:10px 14px; border-radius:7px; font-weight:600; cursor:pointer; font-size:0.88rem; min-height:38px; }
+    .btn:hover { background:#1d4ed8; }
+    .btn-sm { padding:8px 12px; font-size:0.84rem; }
+    .btn-secondary { background:#fff; color:var(--navy); border:1px solid var(--border); }
+    .btn-secondary:hover { background:#f8fafc; }
     footer { background:var(--navy); color:#94a3b8; text-align:center; padding:24px 20px; font-size:0.88rem; }
     footer a { color:#e2e8f0; margin:0 10px; text-decoration:none; }
+    @media print {
+      header, footer, #gbkCompoundExport { display:none !important; }
+      body { background:#fff; }
+    }
   </style>
 </head>
 <body>
@@ -56,12 +69,12 @@
         <div class="field">
           <label for="currency">Currency</label>
           <select id="currency">
-            <option value="$">USD ($)</option>
-            <option value="£">GBP (£)</option>
-            <option value="€">EUR (€)</option>
-            <option value="C$">CAD (C$)</option>
-            <option value="A$">AUD (A$)</option>
-            <option value="R">ZAR (R)</option>
+            <option value="$" data-code="USD">USD ($)</option>
+            <option value="£" data-code="GBP">GBP (£)</option>
+            <option value="€" data-code="EUR">EUR (€)</option>
+            <option value="C$" data-code="CAD">CAD (C$)</option>
+            <option value="A$" data-code="AUD">AUD (A$)</option>
+            <option value="R" data-code="ZAR" selected>ZAR (R)</option>
           </select>
         </div>
         <div class="field">
@@ -82,11 +95,14 @@
         </div>
       </div>
 
-      <div class="result-box">
-        <div style="font-size:0.85rem;text-transform:uppercase;letter-spacing:0.05em;color:#cbd5e1;">Estimated Future Value</div>
-        <div class="result-big" id="future-val">$0.00</div>
-        <div class="stat"><span>Total Contributions</span><strong id="contrib">$0.00</strong></div>
-        <div class="stat"><span>Total Interest Earned</span><strong id="interest">$0.00</strong></div>
+      <div>
+        <div class="result-box">
+          <div style="font-size:0.85rem;text-transform:uppercase;letter-spacing:0.05em;color:#cbd5e1;">Estimated Future Value</div>
+          <div class="result-big" id="future-val">R0.00</div>
+          <div class="stat"><span>Total Contributions</span><strong id="contrib">R0.00</strong></div>
+          <div class="stat"><span>Total Interest Earned</span><strong id="interest">R0.00</strong></div>
+        </div>
+        <div id="gbkCompoundExport"></div>
       </div>
     </div>
   </main>
@@ -98,12 +114,21 @@
 
   <script>
     const els = ["currency","principal","monthly","rate","years"].map(id => document.getElementById(id));
-    function fmt(v) { return `${els[0].value}${v.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}`; }
+    let latestCompoundStats = { P: 5000, PMT: 250, ratePct: 7, years: 10, total: 0, contrib: 0, interest: 0 };
+
+    function getCurrencyCode() {
+      return els[0].selectedOptions[0]?.dataset.code || "ZAR";
+    }
+    function fmt(v) {
+      return `${els[0].value}${v.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}`;
+    }
     function calc() {
       const P = Math.max(0, parseFloat(els[1].value) || 0);
       const PMT = Math.max(0, parseFloat(els[2].value) || 0);
-      const r = Math.max(0, (parseFloat(els[3].value) || 0) / 100) / 12;
-      const n = Math.max(1, (parseFloat(els[4].value) || 1) * 12);
+      const ratePct = Math.max(0, parseFloat(els[3].value) || 0);
+      const years = Math.max(1, parseFloat(els[4].value) || 1);
+      const r = (ratePct / 100) / 12;
+      const n = years * 12;
 
       let total = P;
       if (r === 0) {
@@ -112,13 +137,53 @@
         total = P * Math.pow(1 + r, n) + PMT * ((Math.pow(1 + r, n) - 1) / r);
       }
       const contrib = P + PMT * n;
+      const interest = total - contrib;
+
+      latestCompoundStats = { P, PMT, ratePct, years, total, contrib, interest };
+
       document.getElementById("future-val").textContent = fmt(total);
       document.getElementById("contrib").textContent = fmt(contrib);
-      document.getElementById("interest").textContent = fmt(total - contrib);
+      document.getElementById("interest").textContent = fmt(interest);
     }
     els.forEach(el => el.addEventListener("input", calc));
     els[0].addEventListener("change", calc);
     calc();
+
+    window.addEventListener("DOMContentLoaded", () => {
+      if (!window.GBKExport) return;
+      window.GBKExport.mountBar("gbkCompoundExport", {
+        transferAmount: () => latestCompoundStats.total,
+        transferCurrency: () => getCurrencyCode(),
+        getData: () => {
+          const code = getCurrencyCode();
+          const s = latestCompoundStats;
+          return {
+            type: "calculation",
+            slug: "compound-interest-calculator",
+            toolName: "Compound Interest Calculator",
+            currency: code,
+            summaryRows: [
+              ["Initial Amount", fmt(s.P)],
+              ["Monthly Contribution", fmt(s.PMT)],
+              ["Annual Interest Rate", `${s.ratePct}%`],
+              ["Time Period", `${s.years} years`],
+              ["Total Contributions", fmt(s.contrib)],
+              ["Total Interest Earned", fmt(s.interest)],
+              ["Estimated Future Value", fmt(s.total)]
+            ],
+            csvRows: [
+              ["Currency", "Principal", "Monthly Contribution", "Annual Rate %", "Years", "Total Contributions", "Interest Earned", "Future Value"],
+              [code, s.P.toFixed(2), s.PMT.toFixed(2), s.ratePct, s.years, s.contrib.toFixed(2), s.interest.toFixed(2), s.total.toFixed(2)]
+            ],
+            summaryLines: [
+              `Future Value (${s.years} yrs @ ${s.ratePct}%): ${fmt(s.total)} (${code})`,
+              `Total Contributions: ${fmt(s.contrib)}`,
+              `Interest Earned: ${fmt(s.interest)}`
+            ]
+          };
+        }
+      });
+    });
   </script>
 </body>
 </html>
