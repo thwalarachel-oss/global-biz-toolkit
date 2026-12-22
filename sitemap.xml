@@ -1,15 +1,35 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://global-biz-toolkit-zmn6.vercel.app/</loc><priority>1.0</priority></url>
-  <url><loc>https://global-biz-toolkit-zmn6.vercel.app/invoice-generator.html</loc><priority>0.9</priority></url>
-  <url><loc>https://global-biz-toolkit-zmn6.vercel.app/quotation-generator.html</loc><priority>0.9</priority></url>
-  <url><loc>https://global-biz-toolkit-zmn6.vercel.app/receipt-generator.html</loc><priority>0.9</priority></url>
-  <url><loc>https://global-biz-toolkit-zmn6.vercel.app/freelance-rate-calculator.html</loc><priority>0.8</priority></url>
-  <url><loc>https://global-biz-toolkit-zmn6.vercel.app/profit-margin-calculator.html</loc><priority>0.8</priority></url>
-  <url><loc>https://global-biz-toolkit-zmn6.vercel.app/break-even-calculator.html</loc><priority>0.8</priority></url>
-  <url><loc>https://global-biz-toolkit-zmn6.vercel.app/salary-to-hourly-calculator.html</loc><priority>0.8</priority></url>
-  <url><loc>https://global-biz-toolkit-zmn6.vercel.app/compound-interest-calculator.html</loc><priority>0.8</priority></url>
-  <url><loc>https://global-biz-toolkit-zmn6.vercel.app/about.html</loc><priority>0.5</priority></url>
-  <url><loc>https://global-biz-toolkit-zmn6.vercel.app/contact.html</loc><priority>0.5</priority></url>
-  <url><loc>https://global-biz-toolkit-zmn6.vercel.app/privacy.html</loc><priority>0.4</priority></url>
+  <url><loc>https://global-biz-toolkit-zmn6.vercel.app/</loc></url>
+  <url><loc>https://global-biz-toolkit-zmn6.vercel.app/resources.html</loc></url>
+  <url><loc>https://global-biz-toolkit-zmn6.vercel.app/invoice-generator.html</loc></url>
+  <url><loc>https://global-biz-toolkit-zmn6.vercel.app/quotation-generator.html</loc></url>
+  <url><loc>https://global-biz-toolkit-zmn6.vercel.app/receipt-generator.html</loc></url>
+  <url><loc>https://global-biz-toolkit-zmn6.vercel.app/freelance-rate-calculator.html</loc></url>
+  <url><loc>https://global-biz-toolkit-zmn6.vercel.app/profit-margin-calculator.html</loc></url>
+  <url><loc>https://global-biz-toolkit-zmn6.vercel.app/break-even-calculator.html</loc></url>
+  <url><loc>https://global-biz-toolkit-zmn6.vercel.app/salary-to-hourly-calculator.html</loc></url>
+  <url><loc>https://global-biz-toolkit-zmn6.vercel.app/compound-interest-calculator.html</loc></url>
+  <url><loc>https://global-biz-toolkit-zmn6.vercel.app/startup-cost-calculator.html</loc></url>
+  <url><loc>https://global-biz-toolkit-zmn6.vercel.app/loan-repayment-calculator.html</loc></url>
+  <url><loc>https://global-biz-toolkit-zmn6.vercel.app/vat-tax-calculator.html</loc></url>
+  <url><loc>https://global-biz-toolkit-zmn6.vercel.app/business-plan-outline-generator.html</loc></url>
+  <url><loc>https://global-biz-toolkit-zmn6.vercel.app/business-name-generator.html</loc></url>
+  <url><loc>https://global-biz-toolkit-zmn6.vercel.app/marketing-budget-calculator.html</loc></url>
+  <url><loc>https://global-biz-toolkit-zmn6.vercel.app/about.html</loc></url>
+  <url><loc>https://global-biz-toolkit-zmn6.vercel.app/contact.html</loc></url>
+  <url><loc>https://global-biz-toolkit-zmn6.vercel.app/privacy.html</loc></url>
+  <url><loc>https://global-biz-toolkit-zmn6.vercel.app/terms.html</loc></url>
+  <url><loc>https://global-biz-toolkit-zmn6.vercel.app/disclaimer.html</loc></url>
+  <url><loc>https://global-biz-toolkit-zmn6.vercel.app/guides/how-to-start-a-business.html</loc></url>
+  <url><loc>https://global-biz-toolkit-zmn6.vercel.app/guides/business-plan-guide.html</loc></url>
+  <url><loc>https://global-biz-toolkit-zmn6.vercel.app/guides/business-registration-guide.html</loc></url>
+  <url><loc>https://global-biz-toolkit-zmn6.vercel.app/guides/small-business-finance-guide.html</loc></url>
+  <url><loc>https://global-biz-toolkit-zmn6.vercel.app/guides/pricing-profit-margins-guide.html</loc></url>
+  <url><loc>https://global-biz-toolkit-zmn6.vercel.app/guides/digital-marketing-guide.html</loc></url>
+  <url><loc>https://global-biz-toolkit-zmn6.vercel.app/guides/freelancing-guide.html</loc></url>
+  <url><loc>https://global-biz-toolkit-zmn6.vercel.app/guides/invoicing-payments-guide.html</loc></url>
+  <url><loc>https://global-biz-toolkit-zmn6.vercel.app/guides/sme-operations-guide.html</loc></url>
+  <url><loc>https://global-biz-toolkit-zmn6.vercel.app/guides/growth-expansion-guide.html</loc></url>
 </urlset>
+
