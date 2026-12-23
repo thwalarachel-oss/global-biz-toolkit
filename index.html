@@ -555,26 +555,6 @@
       color: var(--muted);
     }
 
-    /* Reserved AdSense Slot (Clean & Non-Deceptive) */
-    .ad-slot {
-      margin: 40px 0;
-      padding: 18px 20px;
-      border: 1px dashed #cbd5e1;
-      border-radius: 12px;
-      background: #f1f5f9;
-      text-align: center;
-      color: var(--muted);
-      font-size: 0.8rem;
-    }
-    .ad-slot span {
-      display: block;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      font-weight: 700;
-      font-size: 0.7rem;
-      margin-bottom: 4px;
-    }
-
     /* Guides, Resources & FAQ */
     .split-section {
       margin-top: 56px;
@@ -760,7 +740,6 @@
         <a class="btn btn-secondary" href="#resources">Resource Library</a>
         <a class="btn btn-secondary" href="#guides">Business Guides</a>
         <button class="btn btn-secondary" type="button" id="gbkInstallBtn" style="display:none;">Save App to Phone</button>
-        <button class="btn btn-secondary" type="button" id="swarmToggle">Pause Animation</button>
       </div>
       <p class="install-hint" id="gbkIosHint">
         On iPhone/iPad: tap <strong>Share</strong> then <strong>Add to Home Screen</strong>.
@@ -994,11 +973,6 @@
       </p>
     </section>
 
-    <aside class="ad-slot" aria-label="Advertisement placeholder">
-      <span>Advertisement</span>
-      Reserved clean ad space (Google AdSense activates here after account approval).
-    </aside>
-
     <section class="split-section" id="resources">
       <div class="section-head">
         <div>
@@ -1039,33 +1013,58 @@
         </div>
       </div>
       <div class="guides-grid">
-        <a class="guide-card" href="freelance-rate-calculator.html">
-          <span class="badge">Freelancing</span>
-          <h3>How to Calculate Your Freelance Hourly Rate</h3>
-          <p>Account for non-billable time, overhead, taxes, and annual leave before quoting clients.</p>
+        <a class="guide-card" href="guides/how-to-start-a-business.html">
+          <span class="badge">Startup</span>
+          <h3>How to Start a Business: Step-by-Step Guide</h3>
+          <p>Validate demand, pick a structure, estimate startup capital, and launch cleanly.</p>
         </a>
-        <a class="guide-card" href="profit-margin-calculator.html">
+        <a class="guide-card" href="guides/business-plan-guide.html">
+          <span class="badge">Planning</span>
+          <h3>How to Write a Practical Business Plan</h3>
+          <p>Structure operations, pricing, and cash flow for lenders and partners.</p>
+        </a>
+        <a class="guide-card" href="guides/business-registration-guide.html">
+          <span class="badge">Compliance</span>
+          <h3>Business Registration Basics Across Major Markets</h3>
+          <p>Entity and tax-agency checklists for South Africa, US, UK, Canada, Australia, and India.</p>
+        </a>
+        <a class="guide-card" href="guides/small-business-finance-guide.html">
+          <span class="badge">Finance</span>
+          <h3>Small Business Finance &amp; Cash Flow Guide</h3>
+          <p>Protect liquidity with tax reserves, deposits, and FX buffers.</p>
+        </a>
+        <a class="guide-card" href="guides/pricing-profit-margins-guide.html">
           <span class="badge">Pricing</span>
           <h3>Profit Margin vs Markup: What's the Difference?</h3>
           <p>Learn the exact formula so you never underprice products or confuse percentage gains.</p>
         </a>
-        <a class="guide-card" href="invoice-generator.html">
+        <a class="guide-card" href="guides/digital-marketing-guide.html">
+          <span class="badge">Marketing</span>
+          <h3>Digital Marketing Fundamentals for Small Businesses</h3>
+          <p>Build compounding acquisition with search guides, outreach, and retention.</p>
+        </a>
+        <a class="guide-card" href="guides/freelancing-guide.html">
+          <span class="badge">Freelancing</span>
+          <h3>How to Calculate Your Freelance Hourly Rate</h3>
+          <p>Account for non-billable time, overhead, taxes, and deposits before quoting.</p>
+        </a>
+        <a class="guide-card" href="guides/invoicing-payments-guide.html">
           <span class="badge">Invoicing</span>
           <h3>How to Create a Professional Business Invoice</h3>
           <p>Essential fields every invoice needs to get paid faster with fewer client follow-ups.</p>
         </a>
-        <a class="guide-card" href="break-even-calculator.html">
-          <span class="badge">Planning</span>
-          <h3>How to Calculate Your Break-Even Point</h3>
-          <p>Use contribution margin to see when a new product or service starts generating real profit.</p>
+        <a class="guide-card" href="guides/sme-operations-guide.html">
+          <span class="badge">Operations</span>
+          <h3>Small Business Operations &amp; Productivity Guide</h3>
+          <p>Weekly closeout routines, QA checks, and supplier backups.</p>
+        </a>
+        <a class="guide-card" href="guides/growth-expansion-guide.html">
+          <span class="badge">Growth</span>
+          <h3>Scaling &amp; Expanding a Business Internationally</h3>
+          <p>Gatechecks for new markets, payment rails, and currency risk.</p>
         </a>
       </div>
     </section>
-
-    <aside class="ad-slot" aria-label="Advertisement placeholder">
-      <span>Advertisement</span>
-      Reserved clean ad space between editorial sections (no popups or deceptive buttons).
-    </aside>
 
     <section class="split-section" id="faq">
       <div class="section-head">
@@ -1118,7 +1117,6 @@
           <li><a href="privacy.html">Privacy Policy</a></li>
           <li><a href="terms.html">Terms &amp; Conditions</a></li>
           <li><a href="disclaimer.html">Disclaimer</a></li>
-          <li><a href="sitemap.xml">Sitemap</a></li>
         </ul>
       </div>
       <div>
@@ -1563,8 +1561,6 @@
     import * as THREE from 'three';
 
     const canvas = document.getElementById('heroSwarmCanvas');
-    const toggleBtn = document.getElementById('swarmToggle');
-    let running = true;
 
     try {
       const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
@@ -1605,21 +1601,14 @@
       let t = 0;
       function tick() {
         requestAnimationFrame(tick);
-        if (!running) return;
         t += 0.012;
         points.rotation.y = t * 0.35;
         points.rotation.x = Math.sin(t * 0.5) * 0.18;
         renderer.render(scene, camera);
       }
       tick();
-
-      toggleBtn.addEventListener('click', () => {
-        running = !running;
-        toggleBtn.textContent = running ? 'Pause Animation' : 'Resume Animation';
-      });
     } catch {
       if (canvas) canvas.style.display = 'none';
-      if (toggleBtn) toggleBtn.style.display = 'none';
     }
   </script>
 </body>
