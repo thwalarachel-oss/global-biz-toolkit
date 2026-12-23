@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Revenue &amp; Ad Config | GlobalBizKit</title>
+  <meta name="robots" content="noindex,nofollow" />
+  <style>
+    :root { --navy:#0f172a; --slate:#334155; --blue:#2563eb; --bg:#f8fafc; --surface:#fff; --border:#e2e8f0; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,Arial,sans-serif; background:var(--bg); color:var(--navy); line-height:1.6; }
+    main { max-width:860px; margin:0 auto; padding:32px 20px 64px; }
+    .card { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:24px; margin-bottom:20px; }
+    .field { margin-top:12px; }
+    label { display:block; font-size:0.86rem; font-weight:700; color:var(--slate); margin-bottom:5px; }
+    input[type="text"], input[type="url"] { width:100%; padding:10px 12px; border:1px solid #cbd5e1; border-radius:8px; font:inherit; }
+    .btn { margin-top:16px; min-height:42px; padding:10px 18px; border-radius:9px; border:1px solid #cbd5e1; background:#fff; font-weight:600; cursor:pointer; }
+    .btn-primary { background:var(--blue); color:#fff; border-color:var(--blue); }
+    table { width:100%; border-collapse:collapse; font-size:0.9rem; margin-top:12px; }
+    th, td { text-align:left; padding:8px; border-bottom:1px solid var(--border); }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="card">
+      <h1 style="margin:0 0 6px;">Administrator Revenue &amp; Ad Configuration</h1>
+      <p style="color:var(--slate);margin:0;">Browser-stored config for testing. <strong>Security note:</strong> Do not expose unauthenticated admin routes or API secrets in production.</p>
+
+      <div class="field">
+        <label><input type="checkbox" id="adsEnabled" /> Enable Google AdSense containers (requires approved publisher ID)</label>
+      </div>
+      <div class="field">
+        <label for="pubId">AdSense Publisher ID (e.g. <code>ca-pub-...</code>)</label>
+        <input id="pubId" type="text" placeholder="Leave blank until approved" />
+      </div>
+
+      <h2 style="margin:22px 0 6px;font-size:1.1rem;">Affiliate Link Status (Inactive Until Approved)</h2>
+      <div id="affFields"></div>
+
+      <button class="btn btn-primary" type="button" id="saveCfg">Save Local Config</button>
+      <button class="btn" type="button" id="resetCfg">Reset to Inactive Defaults</button>
+      <div id="cfgStatus" style="margin-top:10px;color:#1d4ed8;font-size:0.9rem;"></div>
+    </section>
+
+    <section class="card">
+      <h2 style="margin:0 0 6px;font-size:1.1rem;">Telemetry &amp; Revenue Snapshot (Unconnected = Pending/Zero)</h2>
+      <table>
+        <thead><tr><th>Metric</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td>Google Analytics 4</td><td>Pending GA4 Measurement ID</td></tr>
+          <tr><td>Google AdSense Revenue</td><td>0.00 (Not approved / disabled)</td></tr>
+          <tr><td>Digital Product Orders</td><td>0 (Requires server-side payment verification)</td></tr>
+          <tr><td>Recorded Local Events</td><td id="localEventCount">0</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <script src="js/gbk-revenue.js"></script>
+  <script>
+    const KEY = "gbk_revenue_config_v1";
+    const cfg = window.GBKRevenue.getConfig();
+    const adsEnabled = document.getElementById("adsEnabled");
+    const pubId = document.getElementById("pubId");
+    const affFields = document.getElementById("affFields");
+
+    adsEnabled.checked = Boolean(cfg.adsenseEnabled);
+    pubId.value = cfg.adsensePublisherId || "";
+
+    affFields.innerHTML = Object.entries(cfg.affiliates || {}).map(([k, v]) => `
+      <div class="field">
+        <label><input type="checkbox" data-aff-active="${k}" ${v.active ? "checked" : ""} /> ${v.label} (active)</label>
+        <input type="url" data-aff-url="${k}" value="${v.url || ""}" placeholder="Approved tracking URL (https://...)" />
+      </div>
+    `).join("");
+
+    document.getElementById("saveCfg").addEventListener("click", () => {
+      const affiliates = {};
+      Object.keys(cfg.affiliates || {}).forEach(k => {
+        const active = document.querySelector(`[data-aff-active="${k}"]`).checked;
+        const url = document.querySelector(`[data-aff-url="${k}"]`).value.trim();
+        affiliates[k] = { label: cfg.affiliates[k].label, active: active && Boolean(url), url };
+      });
+      const next = {
+        adsenseEnabled: adsEnabled.checked && Boolean(pubId.value.trim()),
+        adsensePublisherId: pubId.value.trim(),
+        affiliates
+      };
+      localStorage.setItem(KEY, JSON.stringify(next));
+      document.getElementById("cfgStatus").textContent = "Saved locally. Inactive links remain disabled unless a URL is set.";
+    });
+
+    document.getElementById("resetCfg").addEventListener("click", () => {
+      localStorage.removeItem(KEY);
+      location.reload();
+    });
+
+    try {
+      const log = JSON.parse(localStorage.getItem("gbk_telemetry_log_v1") || "[]");
+      document.getElementById("localEventCount").textContent = String(log.length);
+    } catch {}
+  </script>
+</body>
+</html>
+
