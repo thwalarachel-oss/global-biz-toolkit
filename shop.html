@@ -12,8 +12,8 @@
     body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,Arial,sans-serif; background:var(--bg); color:var(--navy); line-height:1.6; }
     header { position:sticky; top:0; z-index:40; background:rgba(255,255,255,0.96); border-bottom:1px solid var(--border); }
     .nav { max-width:1180px; margin:0 auto; padding:12px 20px; display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
-    .brand { display:inline-flex; align-items:center; gap:10px; text-decoration:none; color:var(--navy); font-weight:800; }
-    .brand img { width:32px; height:32px; border-radius:6px; }
+    .brand { display:inline-flex; align-items:center; gap:10px; text-decoration:none; color:var(--navy); font-weight:800; padding:2px 4px; flex-shrink:0; }
+    .brand img { width:32px; height:32px; border-radius:6px; object-fit:contain; display:block; }
     .brand span b { color:var(--blue); }
     .links { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
     .links a { text-decoration:none; color:var(--slate); font-weight:600; padding:8px 10px; border-radius:8px; font-size:0.9rem; }
@@ -26,11 +26,16 @@
     .meta { font-size:0.84rem; color:var(--muted); }
     ul { margin:10px 0 18px; padding-left:18px; color:var(--slate); font-size:0.92rem; }
     .btn { display:inline-flex; align-items:center; justify-content:center; min-height:40px; padding:9px 14px; border-radius:9px; font-weight:600; border:1px solid transparent; cursor:pointer; text-decoration:none; font-size:0.9rem; }
+    .btn-sm { min-height:34px; padding:4px 10px; font-size:0.84rem; }
     .btn-primary { background:var(--blue); color:#fff; }
     .btn-secondary { background:var(--surface); color:var(--navy); border-color:#cbd5e1; }
-    .row { display:flex; gap:8px; flex-wrap:wrap; }
+    .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
     .cart-box { margin-top:32px; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:24px; }
-    .notice { background:var(--blue-soft); border:1px solid #bfdbfe; border-radius:10px; padding:14px 16px; font-size:0.9rem; color:var(--slate); margin-top:16px; }
+    .cart-list { list-style:none; margin:0; padding:0; display:grid; gap:10px; }
+    .cart-item { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; padding:12px 14px; border:1px solid var(--border); border-radius:10px; background:var(--bg); }
+    .cart-qty { display:inline-flex; align-items:center; gap:6px; }
+    .cart-qty-val { min-width:24px; text-align:center; font-weight:700; }
+    .notice { background:var(--blue-soft); border:1px solid #bfdbfe; border-radius:10px; padding:14px 16px; font-size:0.9rem; color:var(--slate); margin-top:16px; min-width:0; overflow-wrap:anywhere; }
     dialog { width:min(620px,calc(100% - 24px)); border:1px solid var(--border); border-radius:14px; padding:22px; }
   </style>
 </head>
@@ -131,17 +136,45 @@
     }
 
     function renderCart() {
-      const cart = getCart();
-      document.getElementById("cartCount").textContent = cart.reduce((s, x) => s + x.qty, 0);
-      if (!cart.length) { document.getElementById("cartItems").textContent = "Your cart is empty."; return; }
+      const cart = getCart().filter(x => PRODUCTS.some(p => p.id === x.id) && Number(x.qty) > 0);
+      setCart(cart);
+      document.getElementById("cartCount").textContent = cart.reduce((s, x) => s + Number(x.qty), 0);
+      if (!cart.length) {
+        document.getElementById("cartItems").innerHTML = '<div class="meta">Your cart is empty.</div>';
+        return;
+      }
       let subtotal = 0;
       const lines = cart.map(item => {
         const p = PRODUCTS.find(x => x.id === item.id);
-        if (!p) return "";
-        subtotal += p.usd * item.qty;
-        return `<li>${p.name} × ${item.qty} — ${fmtPrice(p.usd * item.qty)}</li>`;
+        const qty = Number(item.qty);
+        subtotal += p.usd * qty;
+        return `
+          <li class="cart-item">
+            <div>
+              <strong>${p.name}</strong>
+              <div class="meta">${fmtPrice(p.usd)} each · Line total: ${fmtPrice(p.usd * qty)}</div>
+            </div>
+            <div class="cart-qty">
+              <button class="btn btn-secondary btn-sm" type="button" data-dec="${p.id}" aria-label="Decrease quantity of ${p.name}">-</button>
+              <span class="cart-qty-val">${qty}</span>
+              <button class="btn btn-secondary btn-sm" type="button" data-inc="${p.id}" aria-label="Increase quantity of ${p.name}">+</button>
+              <button class="btn btn-secondary btn-sm" type="button" data-rem="${p.id}" aria-label="Remove ${p.name}">Remove</button>
+            </div>
+          </li>
+        `;
       }).join("");
-      document.getElementById("cartItems").innerHTML = `<ul>${lines}</ul><strong>Subtotal: ${fmtPrice(subtotal)}</strong>`;
+      document.getElementById("cartItems").innerHTML = `<ul class="cart-list">${lines}</ul><div style="margin-top:14px;"><strong>Subtotal: ${fmtPrice(subtotal)}</strong></div>`;
+    }
+
+    function updateQty(id, delta) {
+      const cart = getCart();
+      const idx = cart.findIndex(x => x.id === id);
+      if (idx === -1) return;
+      const nextQty = Number(cart[idx].qty) + delta;
+      if (nextQty <= 0) cart.splice(idx, 1);
+      else cart[idx].qty = nextQty;
+      setCart(cart);
+      renderCart();
     }
 
     document.getElementById("productGrid").addEventListener("click", e => {
@@ -151,7 +184,7 @@
         const id = addBtn.dataset.add;
         const cart = getCart();
         const found = cart.find(x => x.id === id);
-        if (found) found.qty++; else cart.push({ id, qty: 1 });
+        if (found) found.qty = Number(found.qty) + 1; else cart.push({ id, qty: 1 });
         setCart(cart); renderCart();
         window.GBKRevenue?.trackEvent("add_to_cart", { product_id: id });
       }
@@ -164,6 +197,20 @@
         document.getElementById("previewDialog").showModal();
       }
     });
+
+    document.getElementById("cartItems").addEventListener("click", e => {
+      const incBtn = e.target.closest("[data-inc]");
+      const decBtn = e.target.closest("[data-dec]");
+      const remBtn = e.target.closest("[data-rem]");
+      if (incBtn) updateQty(incBtn.dataset.inc, 1);
+      if (decBtn) updateQty(decBtn.dataset.dec, -1);
+      if (remBtn) {
+        const next = getCart().filter(x => x.id !== remBtn.dataset.rem);
+        setCart(next);
+        renderCart();
+      }
+    });
+
     document.getElementById("closePrev").addEventListener("click", () => document.getElementById("previewDialog").close());
     document.getElementById("clearCartBtn").addEventListener("click", () => { setCart([]); renderCart(); });
     document.getElementById("checkoutBtn").addEventListener("click", async () => {
