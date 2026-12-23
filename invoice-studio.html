@@ -26,11 +26,16 @@
     h2 { margin:0 0 12px; font-size:1.1rem; }
     label { display:block; font-size:0.82rem; font-weight:700; color:var(--slate); margin-bottom:4px; }
     input, select, textarea { width:100%; padding:9px 11px; border:1px solid #cbd5e1; border-radius:8px; font-size:0.92rem; background:#fff; color:var(--navy); }
+    .pw-wrap { position:relative; display:flex; align-items:center; }
+    .pw-wrap input { padding-right:64px; }
+    .pw-toggle { position:absolute; right:6px; background:transparent; border:none; color:var(--blue); font-weight:700; font-size:0.78rem; padding:6px 8px; cursor:pointer; }
     .row { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px; }
+    @media (max-width:560px) { .row { grid-template-columns:1fr; } }
     .row-3 { display:grid; grid-template-columns:2fr 1fr 1fr auto; gap:8px; align-items:end; margin-bottom:8px; }
     .btn { display:inline-flex; align-items:center; justify-content:center; min-height:40px; padding:9px 14px; border-radius:8px; font-weight:600; border:1px solid transparent; cursor:pointer; font-size:0.9rem; text-decoration:none; }
+    .btn:disabled { opacity:0.6; cursor:not-allowed; }
     .btn-primary { background:var(--blue); color:#fff; }
-    .btn-primary:hover { background:var(--blue-dark); }
+    .btn-primary:hover:not(:disabled) { background:var(--blue-dark); }
     .btn-secondary { background:var(--surface); color:var(--navy); border-color:#cbd5e1; }
     .btn-danger { background:#fff; color:var(--err); border-color:#fecaca; padding:6px 10px; min-height:36px; }
     .actions { display:flex; gap:10px; flex-wrap:wrap; margin-top:14px; }
@@ -75,7 +80,10 @@
         </div>
         <div>
           <label for="authPassword">Password</label>
-          <input id="authPassword" type="password" autocomplete="current-password" placeholder="••••••••" />
+          <div class="pw-wrap">
+            <input id="authPassword" type="password" autocomplete="current-password" placeholder="••••••••" />
+            <button type="button" class="pw-toggle" id="togglePwBtn" aria-label="Show password" aria-pressed="false">Show</button>
+          </div>
         </div>
       </div>
       <div class="actions">
@@ -186,7 +194,7 @@
 
   <script>
     const SUPABASE_URL = "https://jpykiffkzuyvdjmdcttb.supabase.co";
-    const SUPABASE_ANON_KEY = "PASTE_YOUR_PUBLISHABLE_OR_ANON_KEY_HERE";
+    const SUPABASE_ANON_KEY = "sb_publishable_yxYSitHqjiK7o7dWxTCmCQ_GQcrDK0W";
 
     let sb = null;
     let currentUser = null;
@@ -203,13 +211,26 @@
     const currencySymbol = (code) => ({ ZAR: "R", USD: "$", EUR: "€", GBP: "£" }[code] || code + " ");
 
     function initSupabase() {
-      sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-      sb.auth.onAuthStateChange(async (_event, session) => {
-        currentUser = session?.user || null;
-        toggleAuthUI();
-        if (currentUser) await loadWorkspace();
-      });
-      return true;
+      if (!window.supabase?.createClient) {
+        toast("Supabase SDK failed to load. Check your connection or ad blocker.", "err");
+        return false;
+      }
+      if (!SUPABASE_ANON_KEY || SUPABASE_ANON_KEY.includes("PASTE_YOUR_")) {
+        toast("Supabase Publishable / Anon Key is missing in invoice-studio.html.", "err");
+        return false;
+      }
+      try {
+        sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        sb.auth.onAuthStateChange(async (_event, session) => {
+          currentUser = session?.user || null;
+          toggleAuthUI();
+          if (currentUser) await loadWorkspace();
+        });
+        return true;
+      } catch (err) {
+        toast(err?.message || "Failed to initialize Supabase.", "err");
+        return false;
+      }
     }
 
     function toggleAuthUI() {
@@ -303,22 +324,59 @@
       document.getElementById("prevNotes").textContent = document.getElementById("docNotes").value;
     }
 
-    document.getElementById("signInBtn").addEventListener("click", async () => {
-      const { error } = await sb.auth.signInWithPassword({
-        email: document.getElementById("authEmail").value,
-        password: document.getElementById("authPassword").value
-      });
-      if (error) toast(error.message, "err");
+    document.getElementById("togglePwBtn").addEventListener("click", () => {
+      const pw = document.getElementById("authPassword");
+      const btn = document.getElementById("togglePwBtn");
+      const isHidden = pw.type === "password";
+      pw.type = isHidden ? "text" : "password";
+      btn.textContent = isHidden ? "Hide" : "Show";
+      btn.setAttribute("aria-pressed", String(isHidden));
+      btn.setAttribute("aria-label", isHidden ? "Hide password" : "Show password");
     });
 
-    document.getElementById("signUpBtn").addEventListener("click", async () => {
-      const { error } = await sb.auth.signUp({
-        email: document.getElementById("authEmail").value,
-        password: document.getElementById("authPassword").value
-      });
-      toast(error ? error.message : "Check your email to confirm your account.", error ? "err" : "ok");
-    });
+    async function handleAuth(mode) {
+      if (!sb && !initSupabase()) return;
+      const email = document.getElementById("authEmail").value.trim();
+      const password = document.getElementById("authPassword").value;
+      if (!email || !password) return toast("Enter both email and password.", "err");
+      if (mode === "signup" && password.length < 6) {
+        return toast("Password must be at least 6 characters.", "err");
+      }
 
+      const signInBtn = document.getElementById("signInBtn");
+      const signUpBtn = document.getElementById("signUpBtn");
+      signInBtn.disabled = signUpBtn.disabled = true;
+
+      try {
+        if (mode === "signin") {
+          const { data, error } = await sb.auth.signInWithPassword({ email, password });
+          if (error) return toast(error.message, "err");
+          if (data?.user) {
+            currentUser = data.user;
+            toggleAuthUI();
+            await loadWorkspace();
+          }
+        } else {
+          const { data, error } = await sb.auth.signUp({ email, password });
+          if (error) return toast(error.message, "err");
+          if (data?.session?.user) {
+            currentUser = data.session.user;
+            toggleAuthUI();
+            await loadWorkspace();
+            toast("Account created and signed in.");
+          } else {
+            toast("Account created. Check your email (including spam) to confirm before signing in.", "ok");
+          }
+        }
+      } catch (err) {
+        toast(err?.message || "Authentication request failed.", "err");
+      } finally {
+        signInBtn.disabled = signUpBtn.disabled = false;
+      }
+    }
+
+    document.getElementById("signInBtn").addEventListener("click", () => handleAuth("signin"));
+    document.getElementById("signUpBtn").addEventListener("click", () => handleAuth("signup"));
     document.getElementById("signOutBtn").addEventListener("click", () => sb?.auth.signOut());
 
     document.getElementById("saveProfileBtn").addEventListener("click", async () => {
