@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Business Resources Shop | GlobalBizKit</title>
+  <meta name="description" content="Downloadable business plan bundles, finance kits, freelancer toolkits, launch plans, and management workbooks with multi-currency previews." />
+  <link rel="canonical" href="https://global-biz-toolkit-zmn6.vercel.app/shop.html" />
+  <style>
+    :root { --navy:#0f172a; --slate:#334155; --muted:#64748b; --blue:#2563eb; --blue-dark:#1d4ed8; --blue-soft:#eff6ff; --bg:#f8fafc; --surface:#fff; --border:#e2e8f0; --radius:14px; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,Arial,sans-serif; background:var(--bg); color:var(--navy); line-height:1.6; }
+    header { position:sticky; top:0; z-index:40; background:rgba(255,255,255,0.96); border-bottom:1px solid var(--border); }
+    .nav { max-width:1180px; margin:0 auto; padding:12px 20px; display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
+    .brand { display:inline-flex; align-items:center; gap:10px; text-decoration:none; color:var(--navy); font-weight:800; }
+    .brand img { width:32px; height:32px; border-radius:6px; }
+    .brand span b { color:var(--blue); }
+    .links { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+    .links a { text-decoration:none; color:var(--slate); font-weight:600; padding:8px 10px; border-radius:8px; font-size:0.9rem; }
+    .links a:hover { background:var(--blue-soft); color:var(--blue); }
+    main { max-width:1180px; margin:0 auto; padding:32px 20px 72px; }
+    .top-bar { display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:16px; margin-bottom:24px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:20px; }
+    .card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:22px; display:flex; flex-direction:column; justify-content:space-between; }
+    .price { font-size:1.35rem; font-weight:800; color:var(--navy); margin:8px 0; }
+    .meta { font-size:0.84rem; color:var(--muted); }
+    ul { margin:10px 0 18px; padding-left:18px; color:var(--slate); font-size:0.92rem; }
+    .btn { display:inline-flex; align-items:center; justify-content:center; min-height:40px; padding:9px 14px; border-radius:9px; font-weight:600; border:1px solid transparent; cursor:pointer; text-decoration:none; font-size:0.9rem; }
+    .btn-primary { background:var(--blue); color:#fff; }
+    .btn-secondary { background:var(--surface); color:var(--navy); border-color:#cbd5e1; }
+    .row { display:flex; gap:8px; flex-wrap:wrap; }
+    .cart-box { margin-top:32px; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:24px; }
+    .notice { background:var(--blue-soft); border:1px solid #bfdbfe; border-radius:10px; padding:14px 16px; font-size:0.9rem; color:var(--slate); margin-top:16px; }
+    dialog { width:min(620px,calc(100% - 24px)); border:1px solid var(--border); border-radius:14px; padding:22px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="brand" href="index.html"><img src="logo.png" alt="GlobalBizKit logo" /><span>Global<b>BizKit</b></span></a>
+      <nav class="links">
+        <a href="index.html#tools">Tools</a>
+        <a href="index.html#resources">Free Library</a>
+        <a href="shop.html">Business Resources Shop</a>
+        <a href="advertise.html">Advertise With Us</a>
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="top-bar">
+      <div>
+        <div class="meta">DIGITAL PRODUCT STORE · SINGLE &amp; SMALL-TEAM LICENCE</div>
+        <h1 style="margin:4px 0;">Business Resources Shop</h1>
+        <p class="meta">Structured templates and workbooks priced in USD with indicative local currency previews.</p>
+      </div>
+      <div class="row">
+        <select id="shopCurrency" aria-label="Display currency" style="min-height:40px;padding:8px 10px;border-radius:8px;border:1px solid #cbd5e1;">
+          <option value="USD" selected>USD ($)</option>
+          <option value="ZAR">ZAR (indicative)</option>
+          <option value="GBP">GBP (indicative)</option>
+          <option value="EUR">EUR (indicative)</option>
+        </select>
+        <a class="btn btn-secondary" href="#cartPanel">Cart (<span id="cartCount">0</span>)</a>
+      </div>
+    </div>
+
+    <div class="grid" id="productGrid"></div>
+
+    <section class="cart-box" id="cartPanel">
+      <h2 style="margin:0 0 10px;">Shopping Cart &amp; Checkout</h2>
+      <div id="cartItems" class="meta">Your cart is empty.</div>
+      <div class="row" style="margin-top:16px;">
+        <button class="btn btn-primary" type="button" id="checkoutBtn">Proceed to Verified Checkout</button>
+        <button class="btn btn-secondary" type="button" id="clearCartBtn">Clear Cart</button>
+      </div>
+      <div class="notice" id="checkoutStatus">
+        <strong>Payment Gateway Status:</strong> Configure server-side PayPal / merchant credentials and <code>/api/checkout-verify</code> before accepting live payments. No simulated or fake orders are processed here.
+      </div>
+      <div class="notice" style="background:#fff;border-color:var(--border);">
+        <strong>Licence &amp; Refunds:</strong> Non-transferable business licence for internal use or client deliverables (no resale/redistribution). Because digital files are delivered electronically, review previews before purchase; contact <a href="contact.html">Contact Us</a> for billing/duplicate-charge issues.
+      </div>
+    </section>
+  </main>
+
+  <dialog id="previewDialog">
+    <h3 id="prevTitle" style="margin-top:0;"></h3>
+    <p id="prevDesc" class="meta"></p>
+    <ul id="prevList"></ul>
+    <button class="btn btn-secondary" type="button" id="closePrev">Close Preview</button>
+  </dialog>
+
+  <script src="js/gbk-revenue.js"></script>
+  <script>
+    const PRODUCTS = [
+      { id:"plan-bundle", name:"Complete Business Plan Bundle", usd:9.99, cat:"Planning", items:["Professional business plan template","Executive summary worksheet","Market research template","Competitor analysis worksheet","Marketing strategy template","Financial projection spreadsheet","Startup checklist"] },
+      { id:"finance-kit", name:"Small Business Finance Kit", usd:6.99, cat:"Finance", items:["Monthly expense tracker","Cash-flow forecast spreadsheet","Profit and loss worksheet","Startup budget","Revenue tracker","Financial planning guide"] },
+      { id:"freelancer-kit", name:"Freelancer Starter Kit", usd:8.99, cat:"Freelancing", items:["Invoice templates","Quotation templates","Client onboarding form","Freelance pricing calculator","Project profitability worksheet","Client management tracker"] },
+      { id:"launch-toolkit", name:"Startup Launch Toolkit", usd:12.99, cat:"Launch", items:["Business launch checklist","Business planning worksheet","Marketing launch plan","Budget calculator","Customer acquisition planner","First 90 days action plan"] },
+      { id:"mgmt-bundle", name:"Small Business Management Bundle", usd:14.99, cat:"Operations", items:["Inventory tracker","Employee task tracker","Cash-flow workbook","Marketing planner","Monthly performance dashboard","Business operations checklist"] }
+    ];
+    const RATES_FALLBACK = { USD:1, ZAR:18.2, GBP:0.79, EUR:0.92 };
+    const CART_KEY = "gbk_cart_v1";
+    const getCart = () => { try { return JSON.parse(localStorage.getItem(CART_KEY) || "[]"); } catch { return []; } };
+    const setCart = c => { try { localStorage.setItem(CART_KEY, JSON.stringify(c)); } catch {} };
+
+    function fmtPrice(usd) {
+      const cur = document.getElementById("shopCurrency").value;
+      const cached = (() => { try { return JSON.parse(localStorage.getItem("gbk_fx_cache_v1") || "null")?.rates; } catch { return null; } })();
+      const rate = cur === "USD" ? 1 : (cached?.[cur] || RATES_FALLBACK[cur] || 1);
+      return `${(usd * rate).toFixed(2)} ${cur}`;
+    }
+
+    function renderProducts() {
+      document.getElementById("productGrid").innerHTML = PRODUCTS.map(p => `
+        <article class="card">
+          <div>
+            <div class="meta">${p.cat.toUpperCase()} · DIGITAL DOWNLOAD</div>
+            <h2 style="margin:4px 0;font-size:1.15rem;">${p.name}</h2>
+            <div class="price">${fmtPrice(p.usd)} <span class="meta">(base $${p.usd.toFixed(2)} USD)</span></div>
+            <ul>${p.items.map(i => `<li>${i}</li>`).join("")}</ul>
+          </div>
+          <div class="row">
+            <button class="btn btn-primary" type="button" data-add="${p.id}">Add to Cart</button>
+            <button class="btn btn-secondary" type="button" data-prev="${p.id}">Preview Contents</button>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function renderCart() {
+      const cart = getCart();
+      document.getElementById("cartCount").textContent = cart.reduce((s, x) => s + x.qty, 0);
+      if (!cart.length) { document.getElementById("cartItems").textContent = "Your cart is empty."; return; }
+      let subtotal = 0;
+      const lines = cart.map(item => {
+        const p = PRODUCTS.find(x => x.id === item.id);
+        if (!p) return "";
+        subtotal += p.usd * item.qty;
+        return `<li>${p.name} × ${item.qty} — ${fmtPrice(p.usd * item.qty)}</li>`;
+      }).join("");
+      document.getElementById("cartItems").innerHTML = `<ul>${lines}</ul><strong>Subtotal: ${fmtPrice(subtotal)}</strong>`;
+    }
+
+    document.getElementById("productGrid").addEventListener("click", e => {
+      const addBtn = e.target.closest("[data-add]");
+      const prevBtn = e.target.closest("[data-prev]");
+      if (addBtn) {
+        const id = addBtn.dataset.add;
+        const cart = getCart();
+        const found = cart.find(x => x.id === id);
+        if (found) found.qty++; else cart.push({ id, qty: 1 });
+        setCart(cart); renderCart();
+        window.GBKRevenue?.trackEvent("add_to_cart", { product_id: id });
+      }
+      if (prevBtn) {
+        const p = PRODUCTS.find(x => x.id === prevBtn.dataset.prev);
+        if (!p) return;
+        document.getElementById("prevTitle").textContent = p.name;
+        document.getElementById("prevDesc").textContent = `Includes ${p.items.length} structured templates/workbooks (${fmtPrice(p.usd)}).`;
+        document.getElementById("prevList").innerHTML = p.items.map(i => `<li>${i}</li>`).join("");
+        document.getElementById("previewDialog").showModal();
+      }
+    });
+    document.getElementById("closePrev").addEventListener("click", () => document.getElementById("previewDialog").close());
+    document.getElementById("clearCartBtn").addEventListener("click", () => { setCart([]); renderCart(); });
+    document.getElementById("checkoutBtn").addEventListener("click", async () => {
+      const cart = getCart();
+      const status = document.getElementById("checkoutStatus");
+      if (!cart.length) { status.textContent = "Add at least one bundle before checking out."; return; }
+      try {
+        const res = await fetch("/api/checkout-verify", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ items: cart, currency: document.getElementById("shopCurrency").value })
+        });
+        const data = await res.json().catch(() => ({}));
+        status.textContent = data.message || "Payment gateway is not yet configured on the server.";
+      } catch {
+        status.textContent = "Checkout endpoint unavailable. Configure server-side PayPal/merchant credentials and /api/checkout-verify.";
+      }
+    });
+    document.getElementById("shopCurrency").addEventListener("change", () => { renderProducts(); renderCart(); });
+    renderProducts(); renderCart();
+  </script>
+</body>
+</html>
+
