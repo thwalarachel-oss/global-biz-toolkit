@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Advertise With Us | GlobalBizKit</title>
+  <meta name="description" content="Introductory sponsorship, newsletter, resource placement, and affiliate partnership opportunities on GlobalBizKit." />
+  <link rel="canonical" href="https://global-biz-toolkit-zmn6.vercel.app/advertise.html" />
+  <style>
+    :root { --navy:#0f172a; --slate:#334155; --muted:#64748b; --blue:#2563eb; --blue-soft:#eff6ff; --bg:#f8fafc; --surface:#fff; --border:#e2e8f0; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,Arial,sans-serif; background:var(--bg); color:var(--navy); line-height:1.65; }
+    header { background:var(--surface); border-bottom:1px solid var(--border); padding:12px 20px; }
+    .nav { max-width:1040px; margin:0 auto; display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
+    .brand { display:inline-flex; align-items:center; gap:10px; text-decoration:none; color:var(--navy); font-weight:800; }
+    .brand img { width:32px; height:32px; border-radius:6px; }
+    main { max-width:1040px; margin:0 auto; padding:32px 20px 64px; display:grid; gap:24px; }
+    .pkgs { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:16px; }
+    .card { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:22px; }
+    .field { margin-top:12px; }
+    label { display:block; font-size:0.84rem; font-weight:700; color:var(--slate); margin-bottom:5px; }
+    input, select, textarea { width:100%; padding:10px 12px; border:1px solid #cbd5e1; border-radius:9px; font:inherit; background:var(--bg); }
+    .btn { margin-top:16px; display:inline-flex; align-items:center; justify-content:center; min-height:42px; padding:10px 18px; border-radius:9px; background:var(--blue); color:#fff; font-weight:600; border:none; cursor:pointer; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="brand" href="index.html"><img src="logo.png" alt="GlobalBizKit logo" /><span>Global<b>BizKit</b></span></a>
+      <div style="display:flex;gap:14px;flex-wrap:wrap;">
+        <a href="index.html#tools">Tools</a>
+        <a href="shop.html">Business Resources Shop</a>
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <section class="card">
+      <h1 style="margin:0 0 8px;">Advertise With GlobalBizKit</h1>
+      <p style="color:var(--slate);margin:0;">Reach founders, freelancers, e-commerce operators, and SME teams using calculators and templates. Introductory packages are subject to audience growth; live traffic metrics are not published until verified in analytics.</p>
+    </section>
+
+    <section class="pkgs">
+      <article class="card"><strong>STARTER (Introductory)</strong><p style="color:var(--slate);">Sponsored resource listing with clear disclosure label.</p></article>
+      <article class="card"><strong>GROWTH (Introductory)</strong><p style="color:var(--slate);">Sponsored editorial article plus dedicated newsletter mention.</p></article>
+      <article class="card"><strong>PARTNER (Introductory)</strong><p style="color:var(--slate);">Multi-placement campaign across guides, resources, and email.</p></article>
+    </section>
+
+    <section class="card">
+      <h2 style="margin:0 0 6px;">Advertising &amp; Partnership Enquiry</h2>
+      <form id="adForm">
+        <div class="field"><label for="company">Company Name</label><input id="company" required /></div>
+        <div class="field"><label for="person">Contact Person</label><input id="person" required /></div>
+        <div class="field"><label for="email">Email Address</label><input id="email" type="email" required /></div>
+        <div class="field"><label for="website">Website</label><input id="website" type="url" placeholder="https://" /></div>
+        <div class="field"><label for="objective">Advertising Objective</label><input id="objective" placeholder="Lead generation, trials, brand awareness" /></div>
+        <div class="field">
+          <label for="pkg">Preferred Package</label>
+          <select id="pkg"><option>STARTER</option><option>GROWTH</option><option>PARTNER</option></select>
+        </div>
+        <div class="field"><label for="budget">Estimated Budget</label><input id="budget" placeholder="e.g. USD / ZAR range" /></div>
+        <div class="field"><label for="msg">Message</label><textarea id="msg" required></textarea></div>
+        <button class="btn" type="submit">Prepare Partnership Enquiry</button>
+        <div id="adStatus" style="margin-top:10px;font-size:0.9rem;color:#1d4ed8;"></div>
+      </form>
+    </section>
+  </main>
+  <script>
+    document.getElementById("adForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const summary = [
+        "Company: " + company.value, "Contact: " + person.value, "Email: " + email.value,
+        "Website: " + website.value, "Objective: " + objective.value, "Package: " + pkg.value,
+        "Budget: " + budget.value, "", msg.value
+      ].join("\n");
+      window.location.href = "mailto:partnerships@globalbizkit.example?subject=" + encodeURIComponent("[GlobalBizKit Ad Enquiry] " + pkg.value) + "&body=" + encodeURIComponent(summary);
+      document.getElementById("adStatus").textContent = "Prepared your email draft. Replace partnerships@globalbizkit.example with your live inbox.";
+    });
+  </script>
+</body>
+</html>
+
