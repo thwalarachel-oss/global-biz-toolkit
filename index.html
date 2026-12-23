@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>GlobalBizKit — Everything You Need to Build, Manage &amp; Grow Your Business</title>
   <meta name="description" content="Free, fast, browser-based business tools, 19 financial calculators, downloadable templates, and practical international guides for entrepreneurs, freelancers, and small businesses worldwide." />
-  <link rel="canonical" href="https://global-biz-toolkit-zmn6.vercel.app/" />
+  <link rel="canonical" href="https://www.globalbiztoolkit.com/" />
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -14,7 +14,7 @@
   <meta property="og:title" content="GlobalBizKit — Everything You Need to Build, Manage &amp; Grow Your Business" />
   <meta property="og:description" content="Free online invoicing, quotation, receipt, FX conversion, financial calculators, templates, and international business guides." />
   <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://global-biz-toolkit-zmn6.vercel.app/" />
+  <meta property="og:url" content="https://www.globalbiztoolkit.com/" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="GlobalBizKit — Free International Business Toolkit" />
   <meta name="twitter:description" content="Practical business tools, financial calculators, downloadable resources, and guides for entrepreneurs worldwide." />
@@ -24,7 +24,7 @@
     "@context": "https://schema.org",
     "@type": "WebSite",
     "name": "GlobalBizKit",
-    "url": "https://global-biz-toolkit-zmn6.vercel.app/",
+    "url": "https://www.globalbiztoolkit.com/",
     "description": "Free, browser-based business tools, financial calculators, downloadable resources, and international guides."
   }
   </script>
@@ -1490,7 +1490,7 @@
     [fxAmount, fxFrom, fxTo].forEach(el => el.addEventListener("input", renderConversion));
     document.getElementById("fxSwapBtn").addEventListener("click", () => { const t = fxFrom.value; fxFrom.value = fxTo.value; fxTo.value = t; renderConversion(); });
     document.getElementById("fxRefreshBtn").addEventListener("click", () => loadFxRates(true));
-    const SITE_URL = "https://global-biz-toolkit-zmn6.vercel.app/";
+    const SITE_URL = "https://www.globalbiztoolkit.com/";
     const setFeedback = m => { feedbackEl.textContent = m; setTimeout(() => { if (feedbackEl.textContent === m) feedbackEl.textContent = ""; }, 4000); };
     document.getElementById("copyResultBtn").addEventListener("click", async () => { try { await navigator.clipboard.writeText(getConversionSummary().summary); setFeedback("Copied."); } catch { setFeedback("Clipboard blocked."); } });
     document.getElementById("shareWhatsAppBtn").addEventListener("click", () => window.open("https://wa.me/?text=" + encodeURIComponent(getConversionSummary().summary), "_blank", "noopener,noreferrer"));
