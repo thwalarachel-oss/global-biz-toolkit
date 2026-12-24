@@ -210,8 +210,8 @@
   <script>
     const metaUrl = document.querySelector('meta[name="gbk-supabase-url"]')?.content?.trim();
     const metaKey = document.querySelector('meta[name="gbk-supabase-anon-key"]')?.content?.trim();
-    const SUPABASE_URL = window.GBK_CONFIG?.supabaseUrl || metaUrl || "https://jpykiffkzuyvdjmdcttb.supabase.co";
-    const SUPABASE_ANON_KEY = window.GBK_CONFIG?.supabaseAnonKey || metaKey || "";
+    const SUPABASE_URL = String(window.GBK_CONFIG?.supabaseUrl || metaUrl || "https://jpykiffkzuyvdjmdcttb.supabase.co").trim();
+    const SUPABASE_ANON_KEY = String(window.GBK_CONFIG?.supabaseAnonKey || metaKey || "").trim();
 
     let sb = null;
     let currentUser = null;
@@ -231,6 +231,11 @@
       const el = document.getElementById("statusToast");
       el.textContent = msg;
       el.className = `toast ${type}`;
+    };
+
+    const describeKey = (key) => {
+      if (!key) return "empty";
+      return `${key.slice(0, 10)}... (len ${key.length})`;
     };
 
     const currencySymbol = (code) => ({ ZAR: "R", USD: "$", EUR: "€", GBP: "£" }[code] || code + " ");
@@ -262,6 +267,10 @@
         toast("Supabase Publishable / Anon Key is missing. Set window.GBK_CONFIG.supabaseAnonKey in js/gbk-config.js or meta[name=\"gbk-supabase-anon-key\"].", "err");
         return false;
       }
+      if (SUPABASE_ANON_KEY.startsWith("sb_secret_") || SUPABASE_ANON_KEY.includes("service_role")) {
+        toast("Secret/service_role keys are blocked in the browser. Use the publishable or anon key.", "err");
+        return false;
+      }
       try {
         sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
         sb.auth.onAuthStateChange(async (_event, session) => {
@@ -271,7 +280,7 @@
         });
         return true;
       } catch (err) {
-        toast(err?.message || "Failed to initialize Supabase.", "err");
+        toast(`${err?.message || "Failed to initialize Supabase."} [${describeKey(SUPABASE_ANON_KEY)}]`, "err");
         return false;
       }
     }
@@ -424,7 +433,7 @@
       try {
         if (mode === "signin") {
           const { data, error } = await sb.auth.signInWithPassword({ email, password });
-          if (error) return toast(error.message, "err");
+          if (error) return toast(`${error.message} [${describeKey(SUPABASE_ANON_KEY)}]`, "err");
           if (data?.user) {
             currentUser = data.user;
             toggleAuthUI();
@@ -432,7 +441,7 @@
           }
         } else {
           const { data, error } = await sb.auth.signUp({ email, password });
-          if (error) return toast(error.message, "err");
+          if (error) return toast(`${error.message} [${describeKey(SUPABASE_ANON_KEY)}]`, "err");
           if (data?.session?.user) {
             currentUser = data.session.user;
             toggleAuthUI();
@@ -443,7 +452,7 @@
           }
         }
       } catch (err) {
-        toast(err?.message || "Authentication request failed.", "err");
+        toast(`${err?.message || "Authentication request failed."} [${describeKey(SUPABASE_ANON_KEY)}]`, "err");
       } finally {
         signInBtn.disabled = signUpBtn.disabled = false;
       }
