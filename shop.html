@@ -4,10 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Business Resources Shop | GlobalBizKit</title>
-  <meta name="description" content="Downloadable business plan bundles, finance kits, freelancer toolkits, launch plans, and management workbooks with multi-currency previews." />
+  <meta name="description" content="Downloadable business plan bundles, finance kits, freelancer toolkits, launch plans, management workbooks, and the GlobalBizKit Business-in-a-Box one-time purchase." />
   <link rel="canonical" href="https://www.globalbiztoolkit.com/shop.html" />
   <style>
-    :root { --navy:#0f172a; --slate:#334155; --muted:#64748b; --blue:#2563eb; --blue-dark:#1d4ed8; --blue-soft:#eff6ff; --bg:#f8fafc; --surface:#fff; --border:#e2e8f0; --radius:14px; }
+    :root { --navy:#0f172a; --slate:#334155; --muted:#64748b; --blue:#2563eb; --blue-dark:#1d4ed8; --blue-soft:#eff6ff; --bg:#f8fafc; --surface:#fff; --border:#e2e8f0; --ok:#166534; --ok-bg:#dcfce7; --err:#991b1b; --err-bg:#fee2e2; --wa:#16a34a; --wa-dark:#15803d; --radius:14px; }
     * { box-sizing:border-box; }
     body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,Arial,sans-serif; background:var(--bg); color:var(--navy); line-height:1.6; }
     header { position:sticky; top:0; z-index:40; background:rgba(255,255,255,0.96); border-bottom:1px solid var(--border); }
@@ -15,27 +15,52 @@
     .brand { display:inline-flex; align-items:center; gap:10px; text-decoration:none; color:var(--navy); font-weight:800; padding:2px 4px; flex-shrink:0; }
     .brand img { width:32px; height:32px; border-radius:6px; object-fit:contain; display:block; }
     .brand span b { color:var(--blue); }
-    .links { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+    .links { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
     .links a { text-decoration:none; color:var(--slate); font-weight:600; padding:8px 10px; border-radius:8px; font-size:0.9rem; }
     .links a:hover { background:var(--blue-soft); color:var(--blue); }
     main { max-width:1180px; margin:0 auto; padding:32px 20px 72px; }
     .top-bar { display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:16px; margin-bottom:24px; }
+    .flagship { background:var(--surface); border:2px solid var(--blue); border-radius:18px; overflow:hidden; display:grid; grid-template-columns:1.05fr 0.95fr; margin-bottom:28px; box-shadow:0 8px 24px rgba(15,23,42,0.06); }
+    @media (max-width:900px) { .flagship { grid-template-columns:1fr; } }
+    .flagship-visual { background:linear-gradient(135deg,#0f172a 0%,#1e3a8a 60%,#2563eb 100%); color:#fff; padding:32px; display:flex; flex-direction:column; justify-content:space-between; }
+    .flagship-badge { display:inline-block; background:rgba(255,255,255,0.16); border:1px solid rgba(255,255,255,0.3); padding:4px 12px; border-radius:999px; font-size:0.76rem; font-weight:700; width:fit-content; }
+    .flagship-title { font-size:1.85rem; font-weight:900; line-height:1.15; margin:16px 0 10px; }
+    .flagship-sub { color:#dbeafe; margin:0 0 18px; font-size:0.96rem; }
+    .format-pills { display:flex; flex-wrap:wrap; gap:8px; }
+    .pill { background:rgba(255,255,255,0.15); border:1px solid rgba(255,255,255,0.28); padding:4px 10px; border-radius:8px; font-size:0.78rem; font-weight:600; }
+    .flagship-body { padding:30px; display:flex; flex-direction:column; justify-content:space-between; }
+    .price-row { display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; }
+    .flagship-price { font-size:2.1rem; font-weight:900; color:var(--navy); }
+    .once-pill { font-size:0.84rem; font-weight:700; color:var(--ok); background:var(--ok-bg); padding:3px 10px; border-radius:999px; }
+    .contents-grid { display:grid; grid-template-columns:1fr 1fr; gap:6px 14px; list-style:none; padding:0; margin:12px 0 18px; font-size:0.88rem; color:var(--slate); }
+    @media (max-width:560px) { .contents-grid { grid-template-columns:1fr; } }
+    .contents-grid li::before { content:"✓ "; color:var(--blue); font-weight:800; }
+    .section-divider { display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:8px; margin:8px 0 16px; }
+    .section-divider h2 { margin:0; font-size:1.25rem; }
     .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:20px; }
     .card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:22px; display:flex; flex-direction:column; justify-content:space-between; }
     .price { font-size:1.35rem; font-weight:800; color:var(--navy); margin:8px 0; }
     .meta { font-size:0.84rem; color:var(--muted); }
-    ul { margin:10px 0 18px; padding-left:18px; color:var(--slate); font-size:0.92rem; }
+    ul.bundle-list { margin:10px 0 18px; padding-left:18px; color:var(--slate); font-size:0.92rem; }
     .btn { display:inline-flex; align-items:center; justify-content:center; min-height:40px; padding:9px 14px; border-radius:9px; font-weight:600; border:1px solid transparent; cursor:pointer; text-decoration:none; font-size:0.9rem; }
     .btn-sm { min-height:34px; padding:4px 10px; font-size:0.84rem; }
     .btn-primary { background:var(--blue); color:#fff; }
+    .btn-primary:hover:not(:disabled) { background:var(--blue-dark); }
     .btn-secondary { background:var(--surface); color:var(--navy); border-color:#cbd5e1; }
+    .btn-wa { background:var(--wa); color:#fff; }
+    .btn-wa:hover { background:var(--wa-dark); }
+    .btn:disabled { opacity:0.65; cursor:not-allowed; }
     .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+    input[type="email"] { width:100%; padding:10px 12px; border:1px solid #cbd5e1; border-radius:8px; font-size:0.94rem; margin-bottom:10px; }
     .cart-box { margin-top:32px; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:24px; }
     .cart-list { list-style:none; margin:0; padding:0; display:grid; gap:10px; }
     .cart-item { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; padding:12px 14px; border:1px solid var(--border); border-radius:10px; background:var(--bg); }
     .cart-qty { display:inline-flex; align-items:center; gap:6px; }
     .cart-qty-val { min-width:24px; text-align:center; font-weight:700; }
     .notice { background:var(--blue-soft); border:1px solid #bfdbfe; border-radius:10px; padding:14px 16px; font-size:0.9rem; color:var(--slate); margin-top:16px; min-width:0; overflow-wrap:anywhere; }
+    .toast { padding:10px 14px; border-radius:10px; font-size:0.88rem; margin-top:10px; display:none; }
+    .toast.ok { display:block; background:var(--ok-bg); color:var(--ok); }
+    .toast.err { display:block; background:var(--err-bg); color:var(--err); }
     dialog { width:min(620px,calc(100% - 24px)); border:1px solid var(--border); border-radius:14px; padding:22px; }
   </style>
 </head>
@@ -45,10 +70,10 @@
       <a class="brand" href="index.html"><img src="logo.png" alt="GlobalBizKit logo" /><span>Global<b>BizKit</b></span></a>
       <nav class="links">
         <a href="index.html#tools">Tools</a>
-        <a href="index.html#resources">Free Library</a>
-        <a href="shop.html">Business Resources Shop</a>
-        <a href="advertise.html">Advertise With Us</a>
-        <a href="about.html">About</a>
+        <a href="invoice-studio.html">Invoice Studio</a>
+        <a href="pricing.html">Pricing</a>
+        <a href="shop.html">Shop</a>
+        <a href="https://chat.whatsapp.com/GZJBljxursh7NLJx2RdMfQ?s=cl&amp;p=a&amp;iam=2" target="_blank" rel="noopener noreferrer">WhatsApp</a>
         <a href="contact.html">Contact</a>
       </nav>
     </div>
@@ -59,7 +84,7 @@
       <div>
         <div class="meta">DIGITAL PRODUCT STORE · SINGLE &amp; SMALL-TEAM LICENCE</div>
         <h1 style="margin:4px 0;">Business Resources Shop</h1>
-        <p class="meta">Structured templates and workbooks priced in USD with indicative local currency previews.</p>
+        <p class="meta">Buy the complete all-in-one Business-in-a-Box (R399 once-off) or browse individual USD bundles below.</p>
       </div>
       <div class="row">
         <select id="shopCurrency" aria-label="Display currency" style="min-height:40px;padding:8px 10px;border-radius:8px;border:1px solid #cbd5e1;">
@@ -72,20 +97,77 @@
       </div>
     </div>
 
+    <article class="flagship" id="business-in-a-box" aria-labelledby="flagshipTitle">
+      <div class="flagship-visual">
+        <div>
+          <span class="flagship-badge">ONE-TIME PURCHASE · NOT A SUBSCRIPTION</span>
+          <h2 class="flagship-title" id="flagshipTitle">GLOBALBIZKIT BUSINESS-IN-A-BOX</h2>
+          <p class="flagship-sub">Everything in one verified download — dashboard, trackers, workbooks, templates, calculators, and step-by-step manual with working formulas and replaceable demo data.</p>
+          <div class="format-pills">
+            <span class="pill">Editable Excel</span>
+            <span class="pill">Google Sheets Compatible</span>
+            <span class="pill">PDF Guides</span>
+            <span class="pill">Editable Docs</span>
+          </div>
+        </div>
+        <div class="meta" style="color:#dbeafe;margin-top:20px;">
+          Includes cover page &amp; previews · Account re-downloads after verified payment
+        </div>
+      </div>
+
+      <div class="flagship-body">
+        <div>
+          <div class="price-row">
+            <span class="flagship-price">R399 once-off</span>
+            <span class="once-pill">Single payment · No recurring billing</span>
+          </div>
+          <p class="meta" style="margin:6px 0 10px;">Separate from Free &amp; Pro subscriptions. Does not auto-enrol into recurring billing.</p>
+          <ul class="contents-grid">
+            <li>Business management dashboard</li>
+            <li>Sales &amp; revenue tracker</li>
+            <li>Income &amp; expense workbook</li>
+            <li>Inventory &amp; stock tracker</li>
+            <li>Customer database</li>
+            <li>Invoice &amp; quotation templates</li>
+            <li>Profit &amp; pricing calculator</li>
+            <li>Monthly cash flow planner</li>
+            <li>Business plan workbook</li>
+            <li>Marketing planning calendar</li>
+            <li>Financial forecasting workbook</li>
+            <li>User instruction manual</li>
+          </ul>
+        </div>
+
+        <div>
+          <label for="boxEmail" class="meta" style="display:block;font-weight:700;color:var(--slate);margin-bottom:4px;">Email for receipt &amp; verified download access</label>
+          <input id="boxEmail" type="email" autocomplete="email" placeholder="you@business.co.za" />
+          <div class="row">
+            <button class="btn btn-primary" type="button" id="buyBoxBtn" style="flex:1;">Buy Business-in-a-Box — R399 Once-Off</button>
+            <a class="btn btn-wa" href="https://chat.whatsapp.com/GZJBljxursh7NLJx2RdMfQ?s=cl&amp;p=a&amp;iam=2" target="_blank" rel="noopener noreferrer">WhatsApp Support</a>
+          </div>
+          <div id="boxToast" class="toast" role="status"></div>
+        </div>
+      </div>
+    </article>
+
+    <div class="section-divider">
+      <h2>Individual Resource Bundles (Separate Smaller Packs)</h2>
+      <span class="meta">Priced in USD with indicative local currency previews · Existing free tools stay unchanged.</span>
+    </div>
     <div class="grid" id="productGrid"></div>
 
     <section class="cart-box" id="cartPanel">
-      <h2 style="margin:0 0 10px;">Shopping Cart &amp; Checkout</h2>
+      <h2 style="margin:0 0 10px;">Shopping Cart &amp; Checkout (Individual Bundles)</h2>
       <div id="cartItems" class="meta">Your cart is empty.</div>
       <div class="row" style="margin-top:16px;">
         <button class="btn btn-primary" type="button" id="checkoutBtn">Proceed to Verified Checkout</button>
         <button class="btn btn-secondary" type="button" id="clearCartBtn">Clear Cart</button>
       </div>
       <div class="notice" id="checkoutStatus">
-        <strong>Payment Gateway Status:</strong> Configure server-side PayPal / merchant credentials and <code>/api/checkout-verify</code> before accepting live payments. No simulated or fake orders are processed here.
+        <strong>Payment Gateway Status:</strong> Configure server-side PayPal / Paystack credentials and <code>/api/checkout-verify</code> before accepting live bundle payments. No simulated or fake orders are processed here.
       </div>
       <div class="notice" style="background:#fff;border-color:var(--border);">
-        <strong>Licence &amp; Refunds:</strong> Non-transferable business licence for internal use or client deliverables (no resale/redistribution). Because digital files are delivered electronically, review previews before purchase; contact <a href="contact.html">Contact Us</a> for billing/duplicate-charge issues.
+        <strong>Licence &amp; Refunds:</strong> Non-transferable business licence for internal use or client deliverables (no resale/redistribution). Paid downloads unlock strictly after server-side payment verification — never from a frontend success URL alone. Contact <a href="contact.html">Contact Us</a> for billing/duplicate-charge issues.
       </div>
     </section>
   </main>
@@ -93,7 +175,7 @@
   <dialog id="previewDialog">
     <h3 id="prevTitle" style="margin-top:0;"></h3>
     <p id="prevDesc" class="meta"></p>
-    <ul id="prevList"></ul>
+    <ul id="prevList" class="bundle-list"></ul>
     <button class="btn btn-secondary" type="button" id="closePrev">Close Preview</button>
   </dialog>
 
@@ -123,9 +205,9 @@
         <article class="card">
           <div>
             <div class="meta">${p.cat.toUpperCase()} · DIGITAL DOWNLOAD</div>
-            <h2 style="margin:4px 0;font-size:1.15rem;">${p.name}</h2>
+            <h3 style="margin:4px 0;font-size:1.15rem;">${p.name}</h3>
             <div class="price">${fmtPrice(p.usd)} <span class="meta">(base $${p.usd.toFixed(2)} USD)</span></div>
-            <ul>${p.items.map(i => `<li>${i}</li>`).join("")}</ul>
+            <ul class="bundle-list">${p.items.map(i => `<li>${i}</li>`).join("")}</ul>
           </div>
           <div class="row">
             <button class="btn btn-primary" type="button" data-add="${p.id}">Add to Cart</button>
@@ -176,6 +258,33 @@
       setCart(cart);
       renderCart();
     }
+
+    document.getElementById("buyBoxBtn").addEventListener("click", async () => {
+      const email = document.getElementById("boxEmail").value.trim();
+      const toastEl = document.getElementById("boxToast");
+      const show = (msg, type = "ok") => { toastEl.textContent = msg; toastEl.className = `toast ${type}`; };
+      if (!email || !email.includes("@")) return show("Enter a valid email address for receipt and verified download access.", "err");
+
+      const btn = document.getElementById("buyBoxBtn");
+      btn.disabled = true;
+      btn.textContent = "Starting Paystack checkout...";
+      try {
+        const res = await fetch("/api/paystack/init", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ product_code: "business-in-a-box", email, amount_zar: 399 })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.authorization_url) throw new Error(data.error || "Could not initialize Paystack checkout.");
+        window.GBKRevenue?.trackEvent("begin_checkout", { product_id: "business-in-a-box", amount_zar: 399 });
+        window.location.href = data.authorization_url;
+      } catch (err) {
+        show(err.message || "Checkout unavailable right now. Please try again or message us on WhatsApp.", "err");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Buy Business-in-a-Box — R399 Once-Off";
+      }
+    });
 
     document.getElementById("productGrid").addEventListener("click", e => {
       const addBtn = e.target.closest("[data-add]");
