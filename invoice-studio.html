@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Invoice Studio | GlobalBizKit</title>
   <meta name="description" content="Create, save, and export client invoices backed by Supabase for GlobalBizKit." />
+  <meta name="gbk-supabase-url" content="https://jpykiffkzuyvdjmdcttb.supabase.co" />
+  <meta name="gbk-supabase-anon-key" content="" />
   <link rel="canonical" href="https://www.globalbiztoolkit.com/invoice-studio.html" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
@@ -204,9 +206,12 @@
     </section>
   </main>
 
+  <script src="js/gbk-config.js"></script>
   <script>
-    const SUPABASE_URL = "https://jpykiffkzuyvdjmdcttb.supabase.co";
-    const SUPABASE_ANON_KEY = "PASTE_YOUR_PUBLISHABLE_OR_ANON_KEY_HERE";
+    const metaUrl = document.querySelector('meta[name="gbk-supabase-url"]')?.content?.trim();
+    const metaKey = document.querySelector('meta[name="gbk-supabase-anon-key"]')?.content?.trim();
+    const SUPABASE_URL = window.GBK_CONFIG?.supabaseUrl || metaUrl || "https://jpykiffkzuyvdjmdcttb.supabase.co";
+    const SUPABASE_ANON_KEY = window.GBK_CONFIG?.supabaseAnonKey || metaKey || "";
 
     let sb = null;
     let currentUser = null;
@@ -214,6 +219,13 @@
     let products = [];
     let logoData = "";
     let items = [{ description: "Consulting / Service", qty: 1, rate: 0 }];
+
+    const escapeHtml = (val) => String(val ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
 
     const toast = (msg, type = "ok") => {
       const el = document.getElementById("statusToast");
@@ -247,7 +259,7 @@
         return false;
       }
       if (!SUPABASE_ANON_KEY || SUPABASE_ANON_KEY.includes("PASTE_YOUR_")) {
-        toast("Supabase Publishable / Anon Key is missing in invoice-studio.html.", "err");
+        toast("Supabase Publishable / Anon Key is missing. Set window.GBK_CONFIG.supabaseAnonKey in js/gbk-config.js or meta[name=\"gbk-supabase-anon-key\"].", "err");
         return false;
       }
       try {
@@ -298,19 +310,19 @@
     function renderSelectors() {
       const cSel = document.getElementById("customerSelect");
       cSel.innerHTML = '<option value="">-- Select customer --</option>' +
-        customers.map(c => `<option value="${c.id}">${c.name}</option>`).join("");
+        customers.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)}</option>`).join("");
       const pSel = document.getElementById("productSelect");
       pSel.innerHTML = '<option value="">-- Select product --</option>' +
-        products.map(p => `<option value="${p.id}">${p.name} (${p.unit_price || 0})</option>`).join("");
+        products.map(p => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)} (${escapeHtml(p.unit_price || 0)})</option>`).join("");
     }
 
     function renderItems() {
       const wrap = document.getElementById("itemsContainer");
       wrap.innerHTML = items.map((it, idx) => `
         <div class="row-3">
-          <input data-idx="${idx}" data-field="description" value="${it.description}" placeholder="Item description" />
-          <input data-idx="${idx}" data-field="qty" type="number" min="0" step="1" value="${it.qty}" />
-          <input data-idx="${idx}" data-field="rate" type="number" min="0" step="0.01" value="${it.rate}" />
+          <input data-idx="${idx}" data-field="description" value="${escapeHtml(it.description)}" placeholder="Item description" />
+          <input data-idx="${idx}" data-field="qty" type="number" min="0" step="1" value="${Number(it.qty) || 0}" />
+          <input data-idx="${idx}" data-field="rate" type="number" min="0" step="0.01" value="${Number(it.rate) || 0}" />
           <button class="btn btn-danger" type="button" data-remove="${idx}">✕</button>
         </div>
       `).join("");
@@ -348,8 +360,10 @@
       document.getElementById("prevCustomer").textContent = cust ? `${cust.name}${cust.email ? ` (${cust.email})` : ""}` : "Walk-in Customer";
 
       document.getElementById("prevItems").innerHTML = items.map(it => {
-        const lineTotal = (Number(it.qty) || 0) * (Number(it.rate) || 0);
-        return `<tr><td>${it.description || "-"}</td><td>${it.qty}</td><td>${sym}${Number(it.rate).toFixed(2)}</td><td>${sym}${lineTotal.toFixed(2)}</td></tr>`;
+        const qty = Number(it.qty) || 0;
+        const rate = Number(it.rate) || 0;
+        const lineTotal = qty * rate;
+        return `<tr><td>${escapeHtml(it.description || "-")}</td><td>${qty}</td><td>${sym}${rate.toFixed(2)}</td><td>${sym}${lineTotal.toFixed(2)}</td></tr>`;
       }).join("");
 
       document.getElementById("prevVatPct").textContent = vatPct;
