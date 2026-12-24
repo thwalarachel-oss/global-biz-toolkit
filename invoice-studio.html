@@ -49,6 +49,7 @@
     .row { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin-bottom:12px; }
     .row-3 { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin-bottom:12px; }
     @media (max-width:640px) { .row, .row-3 { grid-template-columns:1fr; } }
+    .preset-row { display:flex; gap:6px; flex-wrap:wrap; margin-top:6px; }
     .item-card { border:1px solid var(--border); border-radius:12px; padding:12px; margin-bottom:10px; background:#fcfcfd; }
     .item-grid { display:grid; grid-template-columns:2.2fr 0.8fr 0.8fr 1fr 0.9fr 0.9fr; gap:8px; }
     @media (max-width:760px) { .item-grid { grid-template-columns:1fr 1fr; } }
@@ -63,6 +64,7 @@
     .btn-primary { background:var(--blue); color:#fff; }
     .btn-primary:hover:not(:disabled) { background:var(--blue-dark); }
     .btn-secondary { background:var(--surface); color:var(--navy); border-color:#cbd5e1; }
+    .btn-success { background:var(--ok); color:#fff; border-color:var(--ok); }
     .btn-danger { background:#fff; color:var(--err); border-color:#fecaca; padding:6px 10px; min-height:34px; }
     .btn-sm { padding:5px 10px; min-height:32px; font-size:0.8rem; }
     .actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
@@ -102,9 +104,9 @@
     .ledger-table { width:100%; border-collapse:collapse; font-size:0.85rem; }
     .ledger-table th, .ledger-table td { padding:8px 6px; border-bottom:1px solid var(--border); text-align:left; }
     .badge { display:inline-block; padding:2px 8px; border-radius:999px; font-size:0.74rem; font-weight:700; text-transform:capitalize; background:#e2e8f0; color:#0f172a; }
-    .badge.paid { background:var(--ok-bg); color:var(--ok); }
+    .badge.paid, .badge.accepted { background:var(--ok-bg); color:var(--ok); }
     .badge.partially_paid, .badge.sent, .badge.unpaid { background:#dbeafe; color:#1e40af; }
-    .badge.overdue { background:var(--err-bg); color:var(--err); }
+    .badge.overdue, .badge.declined, .badge.expired { background:var(--err-bg); color:var(--err); }
     .badge.draft, .badge.cancelled { background:#f1f5f9; color:#475569; }
     .hidden { display:none !important; }
     .note-muted { font-size:0.8rem; color:var(--muted); margin:6px 0 0; }
@@ -224,11 +226,24 @@
             </div>
             <div class="row-3">
               <div><label for="issueDate">Issue Date</label><input id="issueDate" type="date" /></div>
-              <div><label for="dueDate">Due / Expiry Date</label><input id="dueDate" type="date" /></div>
-              <div><label for="docStatus">Status</label>
+              <div>
+                <label for="dueDate" id="dueDateLabel">Due Date</label>
+                <input id="dueDate" type="date" />
+                <div class="preset-row no-print" id="expiryPresets">
+                  <button class="btn btn-secondary btn-sm" type="button" data-days="7">+7d</button>
+                  <button class="btn btn-secondary btn-sm" type="button" data-days="14">+14d</button>
+                  <button class="btn btn-secondary btn-sm" type="button" data-days="30">+30d</button>
+                </div>
+              </div>
+              <div>
+                <label for="docStatus" id="statusLabel">Invoice Status</label>
                 <select id="docStatus">
                   <option value="draft">Draft</option><option value="sent">Sent</option><option value="unpaid">Unpaid</option>
                   <option value="partially_paid">Partially Paid</option><option value="paid">Paid</option><option value="overdue">Overdue</option><option value="cancelled">Cancelled</option>
+                </select>
+                <select id="quoteStatus" class="hidden" aria-label="Quotation Status">
+                  <option value="draft">Draft</option><option value="sent">Sent</option><option value="accepted">Accepted</option>
+                  <option value="declined">Declined</option><option value="expired">Expired</option>
                 </select>
               </div>
             </div>
@@ -355,8 +370,11 @@
               <input id="filterSearch" placeholder="Search # or customer..." />
               <select id="filterType"><option value="">All types</option><option value="invoice">Invoices</option><option value="quotation">Quotations</option></select>
               <select id="filterStatus">
-                <option value="">All statuses</option><option value="draft">Draft</option><option value="sent">Sent</option>
-                <option value="unpaid">Unpaid</option><option value="partially_paid">Partially Paid</option><option value="paid">Paid</option><option value="overdue">Overdue</option>
+                <option value="">All statuses</option>
+                <option value="draft">Draft</option><option value="sent">Sent</option>
+                <option value="unpaid">Unpaid</option><option value="partially_paid">Partially Paid</option>
+                <option value="paid">Paid</option><option value="overdue">Overdue</option>
+                <option value="accepted">Accepted</option><option value="declined">Declined</option><option value="expired">Expired</option>
               </select>
             </div>
             <div class="table-scroll">
@@ -474,6 +492,28 @@
       return `${cleanPrefix}${String(Math.max(0, ...nums) + 1).padStart(4, "0")}`;
     };
 
+    const activeStatusSelect = () =>
+      document.getElementById("docType").value === "quotation"
+        ? document.getElementById("quoteStatus")
+        : document.getElementById("docStatus");
+
+    function syncDocTypeUI() {
+      const isQuote = document.getElementById("docType").value === "quotation";
+      const statusVal = activeStatusSelect().value;
+      document.getElementById("dueDateLabel").textContent = isQuote ? "Valid Until (Expiry)" : "Due Date";
+      document.getElementById("statusLabel").textContent = isQuote ? "Quotation Status" : "Invoice Status";
+      document.getElementById("quoteStatus").classList.toggle("hidden", !isQuote);
+      document.getElementById("docStatus").classList.toggle("hidden", isQuote);
+
+      const convertBtn = document.getElementById("convertQuoteBtn");
+      convertBtn.classList.toggle("hidden", !isQuote);
+      convertBtn.classList.toggle("btn-success", isQuote && statusVal === "accepted");
+      convertBtn.classList.toggle("btn-secondary", !(isQuote && statusVal === "accepted"));
+      convertBtn.textContent = isQuote && statusVal === "accepted"
+        ? "Accepted — Convert to Invoice"
+        : "Convert Quotation to Invoice";
+    }
+
     const logoCacheKey = () => `gbk_logo_${currentUser?.id || "anon"}`;
     const localDocsKey = () => `gbk_docs_${currentUser?.id || "anon"}`;
     const localPaysKey = () => `gbk_pays_${currentUser?.id || "anon"}`;
@@ -583,12 +623,13 @@
     }
 
     function renderPreview() {
+      syncDocTypeUI();
       const doc = document.getElementById("invoicePreview");
       doc.className = `doc tpl-${template}`;
       const code = document.getElementById("bizCurrency").value;
       const fmt = document.getElementById("dateFormat").value;
       const docType = document.getElementById("docType").value;
-      const status = document.getElementById("docStatus").value;
+      const status = activeStatusSelect().value;
       const calc = computeTotals();
 
       document.getElementById("prevDocTitle").textContent = docType === "quotation" ? "QUOTATION" : "INVOICE";
@@ -601,7 +642,7 @@
       document.getElementById("prevBizAddr").textContent = [document.getElementById("bizAddr").value, document.getElementById("bizPostal").value ? `Postal: ${document.getElementById("bizPostal").value}` : ""].filter(Boolean).join(" | ");
 
       document.getElementById("prevDocNum").textContent = document.getElementById("docNumber").value || "INV-0001";
-      document.getElementById("prevDates").textContent = `Issued: ${fmtDate(document.getElementById("issueDate").value, fmt)} · ${docType === "quotation" ? "Expires" : "Due"}: ${fmtDate(document.getElementById("dueDate").value, fmt)}`;
+      document.getElementById("prevDates").textContent = `Issued: ${fmtDate(document.getElementById("issueDate").value, fmt)} · ${docType === "quotation" ? "Valid Until" : "Due"}: ${fmtDate(document.getElementById("dueDate").value, fmt)}`;
       const badge = document.getElementById("prevStatusBadge");
       badge.textContent = status.replace("_", " ");
       badge.className = `badge ${status}`;
@@ -646,7 +687,6 @@
 
       document.getElementById("prevNotes").textContent = document.getElementById("docNotes").value;
       document.getElementById("prevTerms").textContent = document.getElementById("docTerms").value;
-      document.getElementById("convertQuoteBtn").classList.toggle("hidden", docType !== "quotation");
       renderPaymentsUI(calc.total);
     }
 
@@ -732,10 +772,12 @@
       if (!d) return;
       editingDocId = d.id;
       document.getElementById("docType").value = d.doc_type || "invoice";
+      document.getElementById("docPrefix").value = d.doc_type === "quotation" ? "QUO-" : "INV-";
       document.getElementById("docNumber").value = d.doc_number || "";
       document.getElementById("issueDate").value = d.issue_date || "";
       document.getElementById("dueDate").value = d.due_date || "";
-      document.getElementById("docStatus").value = d.status || "draft";
+      syncDocTypeUI();
+      activeStatusSelect().value = d.status || "draft";
       document.getElementById("bizCurrency").value = d.currency || "ZAR";
       document.getElementById("docNotes").value = d.notes || "";
       if (d.customer_id) document.getElementById("customerSelect").value = d.customer_id;
@@ -838,6 +880,33 @@
         renderPreview();
       });
     });
+
+    document.querySelectorAll("#expiryPresets [data-days]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const days = Number(btn.dataset.days) || 14;
+        const base = document.getElementById("issueDate").value || new Date().toISOString().slice(0, 10);
+        const dt = new Date(`${base}T00:00:00`);
+        dt.setDate(dt.getDate() + days);
+        document.getElementById("dueDate").value = dt.toISOString().slice(0, 10);
+        renderPreview();
+      });
+    });
+
+    document.getElementById("docType").addEventListener("change", () => {
+      syncDocTypeUI();
+      if (!editingDocId) {
+        const isQuote = document.getElementById("docType").value === "quotation";
+        document.getElementById("docPrefix").value = isQuote ? "QUO-" : "INV-";
+        document.getElementById("docNumber").value = nextNumber(
+          document.getElementById("docPrefix").value,
+          documents,
+          document.getElementById("docType").value
+        );
+      }
+      renderPreview();
+    });
+
+    document.getElementById("quoteStatus").addEventListener("change", renderPreview);
 
     document.getElementById("bizLogoInput").addEventListener("change", e => {
       const file = e.target.files?.[0];
@@ -979,7 +1048,7 @@
       editingDocId = null;
       items = [{ description: "", qty: 1, unit: "ea", rate: 0, discount: 0, taxType: "standard" }];
       document.getElementById("docNumber").value = nextNumber(document.getElementById("docPrefix").value, documents, document.getElementById("docType").value);
-      document.getElementById("docStatus").value = "draft";
+      activeStatusSelect().value = "draft";
       renderItems(); renderPreview();
     });
 
@@ -998,7 +1067,7 @@
           doc_type: docType, doc_number: docNumber,
           issue_date: document.getElementById("issueDate").value || null,
           due_date: document.getElementById("dueDate").value || null,
-          status: document.getElementById("docStatus").value,
+          status: activeStatusSelect().value,
           currency: document.getElementById("bizCurrency").value,
           subtotal: calc.subtotal, tax_total: calc.vatAmount, total: calc.total,
           notes: document.getElementById("docNotes").value
@@ -1033,6 +1102,8 @@
     document.getElementById("convertQuoteBtn").addEventListener("click", () => {
       editingDocId = null;
       document.getElementById("docType").value = "invoice";
+      document.getElementById("docPrefix").value = "INV-";
+      syncDocTypeUI();
       document.getElementById("docStatus").value = "draft";
       document.getElementById("docNumber").value = nextNumber("INV-", documents, "invoice");
       renderPreview();
