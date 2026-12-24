@@ -25,7 +25,7 @@ export default async function handler(req, res) {
   }
 
   const secretKey = process.env.PAYSTACK_SECRET_KEY;
-  const supabaseUrl = process.env.SUPABASE_URL;
+  const supabaseUrl = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!secretKey || !supabaseUrl || !serviceKey) {
     return res.status(500).json({ error: "Missing server environment variables." });
