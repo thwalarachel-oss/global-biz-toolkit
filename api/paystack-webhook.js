@@ -1,95 +1,95 @@
+// api/paystack/webhook.js
 import crypto from "crypto";
-import { createClient } from "@supabase/supabase-js";
 
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL,
-  process.env.SUPABASE_SERVICE_ROLE_KEY
-);
-
-export const config = {
-  api: { bodyParser: false }
+const CATALOG_ZAR = {
+  "business-in-a-box": 399,
+  "starter-pack": 199,
+  "doc-bundle": 149,
+  "finance-control": 129,
+  "growth-kit": 199,
 };
 
-async function readRawBody(req) {
-  const chunks = [];
-  for await (const chunk of req) {
-    chunks.push(typeof chunk === "string" ? Buffer.from(chunk) : chunk);
-  }
-  return Buffer.concat(chunks).toString("utf8");
+function readRawBody(req) {
+  return new Promise((resolve, reject) => {
+    const chunks = [];
+    req.on("data", (chunk) => chunks.push(chunk));
+    req.on("end", () => resolve(Buffer.concat(chunks)));
+    req.on("error", reject);
+  });
 }
 
 export default async function handler(req, res) {
   if (req.method !== "POST") {
-    return res.status(405).json({ ok: false, message: "Method not allowed" });
+    res.setHeader("Allow", "POST");
+    return res.status(405).send("Method not allowed");
   }
 
   const secretKey = process.env.PAYSTACK_SECRET_KEY;
-  if (!secretKey) {
-    return res.status(501).json({ ok: false, message: "PAYSTACK_SECRET_KEY not configured" });
+  const supabaseUrl = process.env.SUPABASE_URL;
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!secretKey || !supabaseUrl || !serviceKey) {
+    return res.status(500).json({ error: "Missing server environment variables." });
   }
 
   const rawBody = await readRawBody(req);
   const signature = req.headers["x-paystack-signature"];
-  const hash = crypto.createHmac("sha512", secretKey).update(rawBody).digest("hex");
+  const expected = crypto
+    .createHmac("sha512", secretKey)
+    .update(rawBody)
+    .digest("hex");
 
-  if (!signature || signature !== hash) {
-    return res.status(401).json({ ok: false, message: "Invalid webhook signature" });
+  if (!signature || signature !== expected) {
+    return res.status(401).json({ error: "Invalid Paystack signature." });
   }
 
-  const event = JSON.parse(rawBody);
-  const data = event?.data || {};
-
+  let event;
   try {
-    if (event.event === "charge.success") {
-      const reference = data.reference;
-      const email = data.customer?.email;
-      const amountZar = (data.amount || 0) / 100;
-      const metadata = data.metadata || {};
-
-      // Case A: One-time purchase (e.g., Business-in-a-Box R399)
-      if (metadata.product_id === "business-in-a-box" || metadata.items?.some(i => i.id === "business-in-a-box")) {
-        await supabase.from("orders").upsert(
-          {
-            email,
-            product_id: "business-in-a-box",
-            amount_zar: amountZar,
-            paystack_reference: reference,
-            status: "paid"
-          },
-          { onConflict: "paystack_reference" }
-        );
-      }
-
-      // Case B: Pro subscription initial charge / renewal
-      if (metadata.plan === "pro" || data.plan?.plan_code) {
-        const nextRenewal = new Date();
-        nextRenewal.setDate(nextRenewal.getDate() + (metadata.interval === "annual" ? 365 : 30));
-
-        await supabase
-          .from("profiles")
-          .update({
-            plan: "pro",
-            subscription_status: "active",
-            paystack_customer_code: data.customer?.customer_code || null,
-            renewal_date: nextRenewal.toISOString()
-          })
-          .eq("business_email", email);
-      }
-    }
-
-    if (event.event === "subscription.disable" || event.event === "invoice.payment_failed") {
-      const customerCode = data.customer?.customer_code;
-      if (customerCode) {
-        await supabase
-          .from("profiles")
-          .update({ subscription_status: "cancelled" })
-          .eq("paystack_customer_code", customerCode);
-      }
-    }
-
-    return res.status(200).json({ ok: true });
-  } catch (err) {
-    return res.status(500).json({ ok: false, message: "Webhook processing error" });
+    event = JSON.parse(rawBody.toString("utf8"));
+  } catch {
+    return res.status(400).json({ error: "Invalid JSON payload." });
   }
+
+  if (event?.event !== "charge.success") {
+    return res.status(200).json({ received: true, ignored: event?.event || "unknown" });
+  }
+
+  const tx = event.data || {};
+  const sku = tx.metadata?.product_code;
+  const expectedZar = CATALOG_ZAR[sku];
+  const paidZar = Number(tx.amount || 0) / 100;
+  const email = String(tx.customer?.email || "").trim().toLowerCase();
+
+  if (!sku || !expectedZar || tx.currency !== "ZAR" || paidZar < expectedZar) {
+    return res.status(400).json({ error: "Amount, currency, or SKU mismatch." });
+  }
+
+  const record = {
+    buyer_email: email,
+    sku,
+    amount_zar: paidZar,
+    currency: tx.currency,
+    provider: "paystack",
+    provider_ref: tx.reference,
+    status: "paid",
+    paid_at: tx.paid_at || new Date().toISOString(),
+  };
+
+  const dbRes = await fetch(`${supabaseUrl}/rest/v1/digital_orders?on_conflict=provider_ref`, {
+    method: "POST",
+    headers: {
+      apikey: serviceKey,
+      Authorization: `Bearer ${serviceKey}`,
+      "Content-Type": "application/json",
+      Prefer: "resolution=merge-duplicates,return=minimal",
+    },
+    body: JSON.stringify(record),
+  });
+
+  if (!dbRes.ok) {
+    const details = await dbRes.text();
+    return res.status(502).json({ error: "Failed to record order.", details });
+  }
+
+  return res.status(200).json({ received: true });
 }
 
