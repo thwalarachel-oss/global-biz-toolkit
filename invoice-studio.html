@@ -779,13 +779,33 @@
       syncDocTypeUI();
       activeStatusSelect().value = d.status || "draft";
       document.getElementById("bizCurrency").value = d.currency || "ZAR";
+      document.getElementById("paymentTerms").value = d.payment_terms || "Net 14 days";
+      document.getElementById("poNumber").value = d.po_number || "";
+      document.getElementById("custRef").value = d.customer_ref || "";
+      document.getElementById("projRef").value = d.project_ref || "";
+      document.getElementById("vatEnabled").value = d.vat_enabled === false ? "off" : "on";
+      document.getElementById("vatRate").value = d.vat_rate ?? 15;
+      document.getElementById("vatMode").value = d.vat_mode || "exclusive";
+      document.getElementById("docDiscountType").value = d.discount_type || "none";
+      document.getElementById("docDiscountVal").value = d.discount_val ?? 0;
+      document.getElementById("shippingFee").value = d.shipping_fee ?? 0;
+      document.getElementById("extraChargeLabel").value = d.extra_charge_label || "";
+      document.getElementById("extraChargeVal").value = d.extra_charge_val ?? 0;
       document.getElementById("docNotes").value = d.notes || "";
+      document.getElementById("docTerms").value = d.terms || "";
       if (d.customer_id) document.getElementById("customerSelect").value = d.customer_id;
 
       if (sb && currentUser) {
         const { data: dbItems } = await sb.from("document_items").select("*").eq("document_id", d.id);
         if (dbItems?.length) {
-          items = dbItems.map(r => ({ description: r.description || "", qty: Number(r.qty) || 1, unit: "ea", rate: Number(r.unit_price) || 0, discount: 0, taxType: "standard" }));
+          items = dbItems.map(r => ({
+            description: r.description || "",
+            qty: Number(r.qty) || 1,
+            unit: r.unit || "ea",
+            rate: Number(r.unit_price) || 0,
+            discount: Number(r.discount) || 0,
+            taxType: r.tax_type || "standard"
+          }));
         }
       }
       renderItems(); renderPreview();
@@ -793,11 +813,12 @@
     }
 
     async function loadWorkspace() {
-      const [{ data: profile }, { data: custs }, { data: prods }, { data: docs, error: docErr }] = await Promise.all([
+      const [{ data: profile }, { data: custs }, { data: prods }, { data: docs, error: docErr }, { data: dbPays, error: payErr }] = await Promise.all([
         sb.from("profiles").select("*").eq("id", currentUser.id).maybeSingle(),
         sb.from("customers").select("*").eq("user_id", currentUser.id).order("name"),
         sb.from("products").select("*").eq("user_id", currentUser.id).order("name"),
-        sb.from("documents").select("*").eq("user_id", currentUser.id).order("created_at", { ascending: false })
+        sb.from("documents").select("*").eq("user_id", currentUser.id).order("created_at", { ascending: false }),
+        sb.from("payments").select("*").eq("user_id", currentUser.id).order("payment_date", { ascending: false })
       ]);
       if (profile) {
         document.getElementById("bizName").value = profile.business_name || profile.full_name || "";
@@ -821,7 +842,15 @@
       customers = custs || [];
       products = prods || [];
       documents = docErr ? JSON.parse(localStorage.getItem(localDocsKey()) || "[]") : (docs || []);
-      payments = JSON.parse(localStorage.getItem(localPaysKey()) || "[]");
+      const localPays = JSON.parse(localStorage.getItem(localPaysKey()) || "[]");
+      if (!payErr && Array.isArray(dbPays)) {
+        const byId = new Map(dbPays.map(p => [String(p.id), p]));
+        localPays.forEach(p => { if (!byId.has(String(p.id))) byId.set(String(p.id), p); });
+        payments = Array.from(byId.values());
+        try { localStorage.setItem(localPaysKey(), JSON.stringify(payments)); } catch (_) {}
+      } else {
+        payments = localPays;
+      }
       if (!editingDocId) {
         document.getElementById("docNumber").value = nextNumber(document.getElementById("docPrefix").value, documents, document.getElementById("docType").value);
       }
@@ -993,12 +1022,25 @@
     document.getElementById("updateCustomerBtn").addEventListener("click", async () => {
       if (!editingCustomerId) return;
       const name = document.getElementById("newCustName").value.trim();
-      const email = document.getElementById("newCustEmail").value.trim() || null;
-      const { error } = await sb.from("customers").update({ name, email }).eq("id", editingCustomerId).eq("user_id", currentUser.id);
+      if (!name) return toast("Enter a customer name.", "err", true);
+      const payload = {
+        name,
+        contact_person: document.getElementById("newCustContact").value.trim(),
+        email: document.getElementById("newCustEmail").value.trim() || null,
+        phone: document.getElementById("newCustPhone").value.trim(),
+        billing_address: document.getElementById("newCustAddr").value.trim(),
+        vat_number: document.getElementById("newCustVat").value.trim()
+      };
+      let { error } = await sb.from("customers").update(payload).eq("id", editingCustomerId).eq("user_id", currentUser.id);
+      if (error && /column|schema cache/i.test(error.message || "")) {
+        ({ error } = await sb.from("customers").update({ name, email: payload.email }).eq("id", editingCustomerId).eq("user_id", currentUser.id));
+      }
       if (error) return toast(friendlyError(error), "err", true);
       const idx = customers.findIndex(x => String(x.id) === String(editingCustomerId));
-      if (idx > -1) customers[idx] = { ...customers[idx], name, email };
+      if (idx > -1) customers[idx] = { ...customers[idx], ...payload };
+      customers.sort((a, b) => a.name.localeCompare(b.name));
       editingCustomerId = null;
+      ["newCustName","newCustContact","newCustEmail","newCustPhone","newCustVat","newCustAddr"].forEach(id => { document.getElementById(id).value = ""; });
       document.getElementById("updateCustomerBtn").classList.add("hidden");
       document.getElementById("cancelCustEditBtn").classList.add("hidden");
       renderSelectors(); renderPreview(); toast("✓ Customer updated!", "ok", true);
@@ -1061,7 +1103,7 @@
       btn.disabled = true; btn.textContent = "Saving...";
 
       try {
-        const record = {
+        const coreRecord = {
           user_id: currentUser.id,
           customer_id: document.getElementById("customerSelect").value || null,
           doc_type: docType, doc_number: docNumber,
@@ -1072,12 +1114,34 @@
           subtotal: calc.subtotal, tax_total: calc.vatAmount, total: calc.total,
           notes: document.getElementById("docNotes").value
         };
+        const fullRecord = {
+          ...coreRecord,
+          payment_terms: document.getElementById("paymentTerms").value.trim(),
+          po_number: document.getElementById("poNumber").value.trim(),
+          customer_ref: document.getElementById("custRef").value.trim(),
+          project_ref: document.getElementById("projRef").value.trim(),
+          vat_enabled: document.getElementById("vatEnabled").value === "on",
+          vat_rate: calc.vatRate,
+          vat_mode: document.getElementById("vatMode").value,
+          discount_type: document.getElementById("docDiscountType").value,
+          discount_val: Math.max(0, Number(document.getElementById("docDiscountVal").value) || 0),
+          shipping_fee: calc.shipping,
+          extra_charge_label: document.getElementById("extraChargeLabel").value.trim(),
+          extra_charge_val: calc.extra,
+          terms: document.getElementById("docTerms").value
+        };
 
         let doc = null, error = null;
         if (editingDocId) {
-          ({ data: doc, error } = await sb.from("documents").update(record).eq("id", editingDocId).eq("user_id", currentUser.id).select().single());
+          ({ data: doc, error } = await sb.from("documents").update(fullRecord).eq("id", editingDocId).eq("user_id", currentUser.id).select().single());
+          if (error && /column|schema cache/i.test(error.message || "")) {
+            ({ data: doc, error } = await sb.from("documents").update(coreRecord).eq("id", editingDocId).eq("user_id", currentUser.id).select().single());
+          }
         } else {
-          ({ data: doc, error } = await sb.from("documents").insert(record).select().single());
+          ({ data: doc, error } = await sb.from("documents").insert(fullRecord).select().single());
+          if (error && /column|schema cache/i.test(error.message || "")) {
+            ({ data: doc, error } = await sb.from("documents").insert(coreRecord).select().single());
+          }
         }
         if (error) return toast(friendlyError(error, `${docType === "quotation" ? "Quotation" : "Invoice"} ${docNumber} already exists. Change the number and try again.`), "err", true);
 
