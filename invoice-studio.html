@@ -29,6 +29,9 @@
     .pw-wrap { position:relative; display:flex; align-items:center; }
     .pw-wrap input { padding-right:64px; }
     .pw-toggle { position:absolute; right:6px; background:transparent; border:none; color:var(--blue); font-weight:700; font-size:0.78rem; padding:6px 8px; cursor:pointer; }
+    .logo-upload-row { display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:12px; padding:10px; border:1px dashed #cbd5e1; border-radius:10px; background:var(--bg); }
+    .logo-thumb { width:56px; height:56px; object-fit:contain; border-radius:8px; border:1px solid var(--border); background:#fff; padding:4px; }
+    .prev-logo { max-height:60px; max-width:180px; object-fit:contain; margin-bottom:8px; display:block; }
     .row { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px; }
     @media (max-width:560px) { .row { grid-template-columns:1fr; } }
     .row-3 { display:grid; grid-template-columns:2fr 1fr 1fr auto; gap:8px; align-items:end; margin-bottom:8px; }
@@ -96,6 +99,14 @@
       <div class="editor-col">
         <div class="panel">
           <h2>Business Profile</h2>
+          <label for="bizLogoInput">Business Logo (PNG, JPG, WebP — max 1.5 MB)</label>
+          <div class="logo-upload-row">
+            <img id="logoThumb" class="logo-thumb hidden" alt="Business logo thumbnail" />
+            <div style="flex:1;min-width:180px;">
+              <input id="bizLogoInput" type="file" accept="image/png,image/jpeg,image/webp" />
+            </div>
+            <button type="button" class="btn btn-danger hidden" id="removeLogoBtn">Remove</button>
+          </div>
           <div class="row">
             <div><label for="bizName">Business Name</label><input id="bizName" placeholder="e.g. GlobalBizKit" /></div>
             <div><label for="bizEmail">Business Email</label><input id="bizEmail" type="email" placeholder="billing@yourdomain.co.za" /></div>
@@ -165,6 +176,7 @@
       <div class="preview" id="invoicePreview">
         <div class="preview-top">
           <div>
+            <img id="prevLogo" class="prev-logo hidden" alt="Business logo" />
             <div style="font-size:1.35rem;font-weight:800;" id="prevBizName">Your Business</div>
             <div style="color:var(--muted);font-size:0.86rem;" id="prevBizMeta"></div>
           </div>
@@ -194,12 +206,13 @@
 
   <script>
     const SUPABASE_URL = "https://jpykiffkzuyvdjmdcttb.supabase.co";
-    const SUPABASE_ANON_KEY = "sb_publishable_yxYSitHqjiK7o7dWxTCmCQ_GQcrDK0W";
+    const SUPABASE_ANON_KEY = "PASTE_YOUR_PUBLISHABLE_OR_ANON_KEY_HERE";
 
     let sb = null;
     let currentUser = null;
     let customers = [];
     let products = [];
+    let logoData = "";
     let items = [{ description: "Consulting / Service", qty: 1, rate: 0 }];
 
     const toast = (msg, type = "ok") => {
@@ -209,6 +222,24 @@
     };
 
     const currencySymbol = (code) => ({ ZAR: "R", USD: "$", EUR: "€", GBP: "£" }[code] || code + " ");
+    const logoCacheKey = () => `gbk_logo_${currentUser?.id || "anon"}`;
+
+    function updateLogoUI() {
+      const thumb = document.getElementById("logoThumb");
+      const prev = document.getElementById("prevLogo");
+      const removeBtn = document.getElementById("removeLogoBtn");
+      const hasLogo = Boolean(logoData);
+      thumb.classList.toggle("hidden", !hasLogo);
+      prev.classList.toggle("hidden", !hasLogo);
+      removeBtn.classList.toggle("hidden", !hasLogo);
+      if (hasLogo) {
+        thumb.src = logoData;
+        prev.src = logoData;
+      } else {
+        thumb.removeAttribute("src");
+        prev.removeAttribute("src");
+      }
+    }
 
     function initSupabase() {
       if (!window.supabase?.createClient) {
@@ -252,9 +283,13 @@
         document.getElementById("bizEmail").value = profile.business_email || currentUser.email || "";
         document.getElementById("bizPhone").value = profile.phone || "";
         document.getElementById("bizCurrency").value = profile.currency || "ZAR";
+        logoData = profile.logo_data || localStorage.getItem(logoCacheKey()) || "";
+      } else {
+        logoData = localStorage.getItem(logoCacheKey()) || "";
       }
       customers = custs || [];
       products = prods || [];
+      updateLogoUI();
       renderSelectors();
       renderItems();
       renderPreview();
@@ -324,6 +359,31 @@
       document.getElementById("prevNotes").textContent = document.getElementById("docNotes").value;
     }
 
+    document.getElementById("bizLogoInput").addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      if (file.size > 1.5 * 1024 * 1024) {
+        e.target.value = "";
+        return toast("Logo file is too large. Please upload an image under 1.5 MB.", "err");
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        logoData = String(reader.result || "");
+        try { localStorage.setItem(logoCacheKey(), logoData); } catch (_) {}
+        updateLogoUI();
+        toast("Logo added to preview. Click 'Save Profile' to store it.");
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById("removeLogoBtn").addEventListener("click", () => {
+      logoData = "";
+      document.getElementById("bizLogoInput").value = "";
+      try { localStorage.removeItem(logoCacheKey()); } catch (_) {}
+      updateLogoUI();
+      toast("Logo removed. Click 'Save Profile' to update your saved profile.");
+    });
+
     document.getElementById("togglePwBtn").addEventListener("click", () => {
       const pw = document.getElementById("authPassword");
       const btn = document.getElementById("togglePwBtn");
@@ -380,14 +440,26 @@
     document.getElementById("signOutBtn").addEventListener("click", () => sb?.auth.signOut());
 
     document.getElementById("saveProfileBtn").addEventListener("click", async () => {
-      const { error } = await sb.from("profiles").upsert({
+      const payload = {
         id: currentUser.id,
         business_name: document.getElementById("bizName").value,
         business_email: document.getElementById("bizEmail").value,
         phone: document.getElementById("bizPhone").value,
-        currency: document.getElementById("bizCurrency").value
-      });
-      toast(error ? error.message : "Profile saved.", error ? "err" : "ok");
+        currency: document.getElementById("bizCurrency").value,
+        logo_data: logoData || null
+      };
+      let { error } = await sb.from("profiles").upsert(payload);
+      if (error && /logo_data/i.test(error.message || "")) {
+        delete payload.logo_data;
+        const retry = await sb.from("profiles").upsert(payload);
+        error = retry.error;
+        if (!error) {
+          toast("Profile saved! (Logo stored in this browser—add logo_data column in Supabase to sync across devices.)");
+          renderPreview();
+          return;
+        }
+      }
+      toast(error ? error.message : "Profile & logo saved.", error ? "err" : "ok");
       renderPreview();
     });
 
