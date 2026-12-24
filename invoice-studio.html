@@ -173,6 +173,15 @@
           </div>
           <button class="btn btn-secondary" id="addCustomerBtn" type="button">Save Customer</button>
         </div>
+
+        <div class="panel no-print">
+          <h2>Quick Add Product</h2>
+          <div class="row">
+            <div><label for="newProdName">Product / Service</label><input id="newProdName" placeholder="e.g. Web Design Package" /></div>
+            <div><label for="newProdPrice">Unit Price</label><input id="newProdPrice" type="number" min="0" step="0.01" placeholder="2800.00" /></div>
+          </div>
+          <button class="btn btn-secondary" id="addProductBtn" type="button">Save Product</button>
+        </div>
       </div>
 
       <div class="preview" id="invoicePreview">
@@ -294,11 +303,17 @@
     }
 
     async function loadWorkspace() {
-      const [{ data: profile }, { data: custs }, { data: prods }] = await Promise.all([
+      const [
+        { data: profile, error: profErr },
+        { data: custs, error: custErr },
+        { data: prods, error: prodErr }
+      ] = await Promise.all([
         sb.from("profiles").select("*").eq("id", currentUser.id).maybeSingle(),
         sb.from("customers").select("*").eq("user_id", currentUser.id).order("name"),
         sb.from("products").select("*").eq("user_id", currentUser.id).order("name")
       ]);
+      const loadErr = profErr || custErr || prodErr;
+      if (loadErr) toast(`Workspace sync warning: ${loadErr.message}`, "err");
       if (profile) {
         document.getElementById("bizName").value = profile.business_name || "";
         document.getElementById("bizEmail").value = profile.business_email || currentUser.email || "";
@@ -472,12 +487,15 @@
         logo_data: logoData || null
       };
       let { error } = await sb.from("profiles").upsert(payload);
-      if (error && /logo_data/i.test(error.message || "")) {
-        delete payload.logo_data;
-        const retry = await sb.from("profiles").upsert(payload);
+      if (error && /phone|logo_data|business_email|currency/i.test(error.message || "")) {
+        const fallback = {
+          id: currentUser.id,
+          business_name: payload.business_name
+        };
+        const retry = await sb.from("profiles").upsert(fallback);
         error = retry.error;
         if (!error) {
-          toast("Profile saved! (Logo stored in this browser—add logo_data column in Supabase to sync across devices.)");
+          toast("Profile saved with core columns. Run the SQL migration to sync phone, currency, and logo.", "ok");
           renderPreview();
           return;
         }
@@ -496,6 +514,7 @@
       }).select().single();
       if (error) return toast(error.message, "err");
       customers.push(data);
+      customers.sort((a, b) => String(a.name).localeCompare(String(b.name)));
       renderSelectors();
       document.getElementById("customerSelect").value = data.id;
       document.getElementById("newCustName").value = "";
@@ -504,10 +523,31 @@
       toast("Customer added.");
     });
 
+    document.getElementById("addProductBtn").addEventListener("click", async () => {
+      const name = document.getElementById("newProdName").value.trim();
+      const unitPrice = Number(document.getElementById("newProdPrice").value);
+      if (!name) return toast("Enter a product or service name.", "err");
+      if (Number.isNaN(unitPrice) || unitPrice < 0) return toast("Enter a valid unit price.", "err");
+      const { data, error } = await sb.from("products").insert({
+        user_id: currentUser.id,
+        name,
+        unit_price: unitPrice
+      }).select().single();
+      if (error) return toast(error.message, "err");
+      products.push(data);
+      products.sort((a, b) => String(a.name).localeCompare(String(b.name)));
+      renderSelectors();
+      document.getElementById("productSelect").value = data.id;
+      document.getElementById("newProdName").value = "";
+      document.getElementById("newProdPrice").value = "";
+      renderPreview();
+      toast("Product added.");
+    });
+
     document.getElementById("addProductItemBtn").addEventListener("click", () => {
       const sel = document.getElementById("productSelect");
-      const prod = products.find(p => p.id === sel.value);
-      if (!prod) return;
+      const prod = products.find(p => String(p.id) === String(sel.value));
+      if (!prod) return toast("Select a product from the catalogue first.", "err");
       items.push({ description: prod.name, qty: 1, rate: Number(prod.unit_price) || 0 });
       renderItems();
       renderPreview();
