@@ -820,7 +820,7 @@
     </footer>
   </div>
 
-  <!-- PORTAL SHELL (AUTHENTICATED / LOCAL WORKSPACE PREVIEW) -->
+  <!-- PORTAL SHELL (AUTHENTICATED / CLOUD WORKSPACE) -->
   <div class="portal-shell" id="portalShell" aria-label="GlobalBizKit Business Portal">
     <aside class="portal-sidebar" id="portalSidebar">
       <div class="portal-brand-row">
@@ -836,7 +836,7 @@
           <button class="btn btn-secondary btn-sm portal-drawer-toggle" type="button" id="mobileDrawerBtn">☰ Menu</button>
           <div>
             <strong id="portalBizName">Personal Workspace</strong>
-            <div class="fx-meta" id="portalBizMeta">Local browser storage (connect Supabase/Auth + RLS for production isolation)</div>
+            <div class="fx-meta" id="portalBizMeta">Connecting to Supabase...</div>
           </div>
         </div>
         <div class="action-bar" style="margin-top:0;">
@@ -857,7 +857,7 @@
       <button class="btn btn-secondary btn-sm" type="button" id="authCloseBtn">✕ Close</button>
     </div>
     <div class="modal-body">
-      <p class="fx-meta" style="margin:0;">Note: Until server-backed authentication &amp; RLS are connected, workspace records save locally in your browser under your selected account profile.</p>
+      <p class="fx-meta" style="margin:0;">We send a passwordless magic link via Supabase Auth to verify your email and isolate your workspace data with Row Level Security (RLS).</p>
       <div class="modal-grid">
         <div class="field"><label for="authEmail">Email</label><input id="authEmail" type="email" placeholder="founder@business.com" /></div>
         <div class="field"><label for="authMode">Mode</label><select id="authMode"><option value="signin">Sign In</option><option value="register">Get Started (New Account + Onboarding)</option></select></div>
@@ -877,7 +877,7 @@
       <div class="modal-error" id="authError"></div>
     </div>
     <div class="modal-foot">
-      <button class="btn btn-primary btn-sm" type="button" id="authSubmitBtn">Continue to Workspace</button>
+      <button class="btn btn-primary btn-sm" type="button" id="authSubmitBtn">Send Magic Link</button>
     </div>
   </dialog>
 
@@ -903,9 +903,24 @@
 
   <script src="js/gbk-revenue.js"></script>
   <script src="js/gbk-ads.js"></script>
-  <script>
+  <script type="module">
+    import {
+      supabase,
+      sendMagicLink,
+      getVerifiedUser,
+      signOutSupabase,
+      loadWorkspaceData,
+      createBusinessRecord,
+      insertTransactionRecord,
+      insertCustomerRecord,
+      insertDocumentRecord
+    } from "./js/gbk-supabase.js";
+
     const DRAFT_KEY = "gbk_workspace_draft_v1";
     const STATE_KEY = "gbk_hybrid_state_v1";
+    const PENDING_ONBOARDING_KEY = "gbk_pending_onboarding_v1";
+
+    let currentAuthUser = null;
 
     // Configurable tiers (separate from one-time R399 Business-in-a-Box)
     const PLANS_CONFIG = {
@@ -1007,6 +1022,89 @@
     }
 
     window.GBKBridge = { saveDraft, getDraft: () => { try { return JSON.parse(localStorage.getItem(DRAFT_KEY) || "null"); } catch { return null; } } };
+
+    // Sync authenticated Supabase user workspace
+    async function syncWorkspaceFromSupabase(user) {
+      if (!user) return;
+      currentAuthUser = user;
+      portalState.userEmail = user.email;
+
+      // Apply any onboarding details captured before magic-link redirect
+      let pendingOb = null;
+      try { pendingOb = JSON.parse(localStorage.getItem(PENDING_ONBOARDING_KEY) || "null"); } catch {}
+
+      const remote = await loadWorkspaceData(user.id);
+      if (remote.businesses.length > 0) {
+        portalState.businesses = remote.businesses;
+        portalState.activeBizId = remote.businesses.some(b => b.id === portalState.activeBizId)
+          ? portalState.activeBizId
+          : remote.businesses[0].id;
+      } else {
+        const seedBiz = pendingOb || {
+          name: "My Business",
+          type: "Freelancer / Sole Proprietor",
+          country: "South Africa",
+          currency: "ZAR",
+          email: user.email || "",
+          phone: "",
+          tax: "VAT"
+        };
+        const { data: created } = await createBusinessRecord(user.id, seedBiz);
+        if (created) {
+          portalState.businesses = [created];
+          portalState.activeBizId = created.id;
+          try { localStorage.removeItem(PENDING_ONBOARDING_KEY); } catch {}
+        }
+      }
+
+      if (pendingOb && remote.businesses.length > 0) {
+        const { data: created } = await createBusinessRecord(user.id, pendingOb);
+        if (created) {
+          portalState.businesses.push(created);
+          portalState.activeBizId = created.id;
+        }
+        try { localStorage.removeItem(PENDING_ONBOARDING_KEY); } catch {}
+      }
+
+      portalState.customers = remote.customers;
+      portalState.documents = remote.documents;
+      portalState.transactions = remote.transactions;
+
+      // Import any pending draft saved prior to signing in
+      const savedDraft = window.GBKBridge.getDraft();
+      if (savedDraft && ["invoice", "quotation", "receipt"].includes(savedDraft.type)) {
+        const biz = activeBiz();
+        const { data: docRow } = await insertDocumentRecord(user.id, biz.id, {
+          type: savedDraft.type,
+          title: savedDraft.payload?.label || `${savedDraft.type.toUpperCase()} Draft`,
+          status: "Draft",
+          amount: 0
+        });
+        if (docRow) portalState.documents.unshift(docRow);
+        try { localStorage.removeItem(DRAFT_KEY); } catch {}
+      }
+
+      savePortalState();
+      enterPortal(portalState.activeSection || "dashboard");
+    }
+
+    // Check existing session & listen for magic link sign-in
+    (async () => {
+      const user = await getVerifiedUser();
+      if (user) {
+        await syncWorkspaceFromSupabase(user);
+      }
+    })();
+
+    supabase.auth.onAuthStateChange(async (event, session) => {
+      if (event === "SIGNED_IN" && session?.user) {
+        await syncWorkspaceFromSupabase(session.user);
+      } else if (event === "SIGNED_OUT") {
+        currentAuthUser = null;
+        portalState.userEmail = null;
+        savePortalState();
+      }
+    });
 
     // Public Navigation & Search
     const menuToggle = document.getElementById("menuToggle");
@@ -1309,21 +1407,20 @@
       } catch { msgEl.textContent = "Could not reach /api/subscribe. Check deployment logs."; }
     });
 
-    // Auth, Onboarding & Hybrid Handoff (TDZ-safe DOM lookup)
-    let pendingHandoff = null;
-
+    // Auth, Onboarding & Hybrid Handoff (Supabase Magic Link)
     function getAuthEls() {
       return {
         authModal: document.getElementById("authModal"),
         authMode: document.getElementById("authMode"),
         onboardingFields: document.getElementById("onboardingFields"),
         authModalTitle: document.getElementById("authModalTitle"),
-        authError: document.getElementById("authError")
+        authError: document.getElementById("authError"),
+        authSubmitBtn: document.getElementById("authSubmitBtn")
       };
     }
 
     function openAuthModal(mode = "signin") {
-      const { authModal, authMode, onboardingFields, authModalTitle, authError } = getAuthEls();
+      const { authModal, authMode, onboardingFields, authModalTitle, authError, authSubmitBtn } = getAuthEls();
       if (!authModal || !authMode || !onboardingFields) return;
       authMode.value = mode;
       onboardingFields.classList.toggle("hidden", mode !== "register");
@@ -1332,55 +1429,48 @@
           ? "Get Started — Account & Business Onboarding"
           : "Sign In to GlobalBizKit Workspace";
       }
+      if (authSubmitBtn) authSubmitBtn.textContent = "Send Magic Link";
       if (authError) authError.textContent = "";
       if (!authModal.open) authModal.showModal();
     }
 
     document.getElementById("authMode")?.addEventListener("change", e => openAuthModal(e.target.value));
     document.getElementById("authCloseBtn")?.addEventListener("click", () => document.getElementById("authModal")?.close());
-    document.getElementById("openSignInBtn")?.addEventListener("click", () => portalState.userEmail ? enterPortal() : openAuthModal("signin"));
+    document.getElementById("openSignInBtn")?.addEventListener("click", () => currentAuthUser ? enterPortal() : openAuthModal("signin"));
     document.getElementById("openGetStartedBtn")?.addEventListener("click", () => openAuthModal("register"));
-    document.getElementById("heroWorkspaceBtn")?.addEventListener("click", () => portalState.userEmail ? enterPortal() : openAuthModal("signin"));
+    document.getElementById("heroWorkspaceBtn")?.addEventListener("click", () => currentAuthUser ? enterPortal() : openAuthModal("signin"));
 
-    function handleWorkspaceHandoff(type, payload) {
+    async function handleWorkspaceHandoff(type, payload) {
       const draft = saveDraft(type, payload);
-      if (!portalState.userEmail) {
-        pendingHandoff = draft;
+      if (!currentAuthUser) {
         openAuthModal("signin");
         return;
       }
-      importDraftToPortal(draft);
-      enterPortal("doc-invoices");
-    }
-
-    function importDraftToPortal(draft) {
-      if (!draft) return;
       if (["invoice", "quotation", "receipt"].includes(draft.type)) {
-        portalState.documents.unshift({
-          id: draft.id,
+        const biz = activeBiz();
+        const { data: docRow } = await insertDocumentRecord(currentAuthUser.id, biz.id, {
           type: draft.type,
           title: draft.payload?.label || `${draft.type.toUpperCase()} Draft`,
           status: "Draft",
-          amount: 0,
-          createdAt: draft.savedAt
+          amount: 0
         });
+        if (docRow) portalState.documents.unshift(docRow);
       }
       savePortalState();
+      enterPortal("doc-invoices");
     }
 
-    document.getElementById("authSubmitBtn")?.addEventListener("click", () => {
-      const { authModal, authMode, authError } = getAuthEls();
+    document.getElementById("authSubmitBtn")?.addEventListener("click", async () => {
+      const { authMode, authError, authSubmitBtn } = getAuthEls();
       const email = document.getElementById("authEmail")?.value.trim() || "";
       if (!email) {
         if (authError) authError.textContent = "Enter an email address to continue.";
         return;
       }
-      portalState.userEmail = email;
+
       if (authMode?.value === "register") {
-        const bizName = document.getElementById("obBizName")?.value.trim() || "My Business";
-        const newBiz = {
-          id: "biz_" + Date.now(),
-          name: bizName,
+        const obBiz = {
+          name: document.getElementById("obBizName")?.value.trim() || "My Business",
           type: document.getElementById("obBizType")?.value || "Freelancer / Sole Proprietor",
           country: document.getElementById("obCountry")?.value || "South Africa",
           currency: (document.getElementById("obCurrency")?.value || "ZAR").toUpperCase(),
@@ -1388,13 +1478,31 @@
           phone: document.getElementById("obPhone")?.value.trim() || "",
           tax: document.getElementById("obTax")?.value || "VAT"
         };
-        portalState.businesses.push(newBiz);
-        portalState.activeBizId = newBiz.id;
+        try { localStorage.setItem(PENDING_ONBOARDING_KEY, JSON.stringify(obBiz)); } catch {}
       }
-      if (pendingHandoff) { importDraftToPortal(pendingHandoff); pendingHandoff = null; }
-      savePortalState();
-      authModal?.close();
-      enterPortal("dashboard");
+
+      if (authSubmitBtn) {
+        authSubmitBtn.disabled = true;
+        authSubmitBtn.textContent = "Sending...";
+      }
+      if (authError) authError.textContent = "";
+
+      const { error } = await sendMagicLink(email, window.location.origin + window.location.pathname);
+
+      if (authSubmitBtn) {
+        authSubmitBtn.disabled = false;
+        authSubmitBtn.textContent = "Send Magic Link";
+      }
+
+      if (error) {
+        if (authError) authError.textContent = error.message || "Could not send magic link.";
+        return;
+      }
+
+      if (authError) {
+        authError.style.color = "#15803d";
+        authError.textContent = "Check your email inbox for your GlobalBizKit sign-in link.";
+      }
     });
 
     document.querySelectorAll("[data-save-workspace]").forEach(btn => btn.addEventListener("click", () => handleWorkspaceHandoff(btn.dataset.saveWorkspace, { label: btn.dataset.label })));
@@ -1422,7 +1530,7 @@
     function renderPortalChrome() {
       const biz = activeBiz();
       document.getElementById("portalBizName").textContent = biz.name;
-      document.getElementById("portalBizMeta").textContent = `${portalState.userEmail} · ${biz.country} (${biz.currency} · ${biz.tax})`;
+      document.getElementById("portalBizMeta").textContent = `${portalState.userEmail || "Guest"} · ${biz.country} (${biz.currency} · ${biz.tax})${currentAuthUser ? " · Synced to Supabase" : ""}`;
       bizSwitcher.innerHTML = portalState.businesses.map(b => `<option value="${b.id}" ${b.id===biz.id?"selected":""}>${b.name}</option>`).join("");
       portalNavContainer.innerHTML = PORTAL_SECTIONS.map(sec => `
         <div class="portal-nav-group">
@@ -1450,7 +1558,7 @@
         portalStage.innerHTML = `
           <div class="portal-panel">
             <div class="section-head" style="margin-bottom:10px;">
-              <div><h2>Welcome, ${biz.name}</h2><p>Reporting period: Current · No invented figures; empty states shown until recorded.</p></div>
+              <div><h2>Welcome, ${biz.name}</h2><p>Reporting period: Current · Live Supabase workspace synced.</p></div>
               <div class="action-bar" style="margin-top:0;">
                 <a class="btn btn-primary btn-sm" href="invoice-studio.html">Create Invoice</a>
                 <button class="btn btn-secondary btn-sm" type="button" data-quick-nav="doc-quote">Create Quotation</button>
@@ -1499,21 +1607,36 @@
         const kind = s === "income" ? "income" : "expense";
         const rows = portalState.transactions.filter(t => t.kind === kind);
         portalStage.innerHTML = `<div class="portal-panel"><h2>${kind === "income" ? "Income" : "Expenses"}</h2><div class="modal-grid"><div class="field"><label>Description</label><input id="txNote" placeholder="e.g. Client retainer or hosting" /></div><div class="field"><label>Amount (${biz.currency})</label><input id="txAmt" type="number" step="0.01" min="0" /></div></div><div class="action-bar"><button class="btn btn-primary btn-sm" id="addTxBtn">Record ${kind}</button></div><table class="portal-table" style="margin-top:16px;"><thead><tr><th>Description</th><th>Amount</th></tr></thead><tbody>${rows.length?rows.map(r=>`<tr><td>${r.note}</td><td>${biz.currency} ${Number(r.amount).toFixed(2)}</td></tr>`).join(""):`<tr><td colspan="2" class="fx-meta">No ${kind} entries yet.</td></tr>`}</tbody></table></div>`;
-        document.getElementById("addTxBtn").addEventListener("click", () => {
+        document.getElementById("addTxBtn").addEventListener("click", async () => {
           const note = document.getElementById("txNote").value.trim() || kind;
           const amount = Number(document.getElementById("txAmt").value || 0);
           if (amount <= 0) return;
-          portalState.transactions.unshift({ kind, note, amount });
+
+          if (currentAuthUser) {
+            const { data, error } = await insertTransactionRecord(currentAuthUser.id, biz.id, { kind, note, amount });
+            if (error) { alert(error.message || "Could not save transaction."); return; }
+            portalState.transactions.unshift(data);
+          } else {
+            portalState.transactions.unshift({ kind, note, amount });
+          }
           savePortalState(); renderPortalSection();
         });
         return;
       }
 
       if (s === "customers") {
-        portalStage.innerHTML = `<div class="portal-panel"><h2>Customer Directory</h2><div class="modal-grid"><div class="field"><label>Name</label><input id="cName" /></div><div class="field"><label>Email</label><input id="cEmail" /></div></div><div class="action-bar"><button class="btn btn-primary btn-sm" id="addCustBtn">Add Customer</button></div><table class="portal-table" style="margin-top:16px;"><thead><tr><th>Name</th><th>Email</th></tr></thead><tbody>${portalState.customers.length?portalState.customers.map(c=>`<tr><td>${c.name}</td><td>${c.email}</td></tr>`).join(""):`<tr><td colspan="2" class="fx-meta">No customers yet.</td></tr>`}</tbody></table></div>`;
-        document.getElementById("addCustBtn").addEventListener("click", () => {
+        portalStage.innerHTML = `<div class="portal-panel"><h2>Customer Directory</h2><div class="modal-grid"><div class="field"><label>Name</label><input id="cName" /></div><div class="field"><label>Email</label><input id="cEmail" /></div></div><div class="action-bar"><button class="btn btn-primary btn-sm" id="addCustBtn">Add Customer</button></div><table class="portal-table" style="margin-top:16px;"><thead><tr><th>Name</th><th>Email</th></tr></thead><tbody>${portalState.customers.length?portalState.customers.map(c=>`<tr><td>${c.name}</td><td>${c.email || ""}</td></tr>`).join(""):`<tr><td colspan="2" class="fx-meta">No customers yet.</td></tr>`}</tbody></table></div>`;
+        document.getElementById("addCustBtn").addEventListener("click", async () => {
           const name = document.getElementById("cName").value.trim(); if (!name) return;
-          portalState.customers.unshift({ name, email: document.getElementById("cEmail").value.trim() });
+          const email = document.getElementById("cEmail").value.trim();
+
+          if (currentAuthUser) {
+            const { data, error } = await insertCustomerRecord(currentAuthUser.id, biz.id, { name, email });
+            if (error) { alert(error.message || "Could not save customer."); return; }
+            portalState.customers.unshift(data);
+          } else {
+            portalState.customers.unshift({ name, email });
+          }
           savePortalState(); renderPortalSection();
         });
         return;
@@ -1524,7 +1647,7 @@
         return;
       }
 
-      portalStage.innerHTML = `<div class="portal-panel"><h2>Workspace Module: ${s}</h2><p class="fx-meta">Connected to your local GlobalBizKit workspace state. Use <a href="invoice-studio.html">Document Studio</a> for full invoices, quotations, and receipts, or export a JSON backup below.</p><div class="action-bar"><button class="btn btn-secondary btn-sm" id="exportStateBtn">Export Workspace JSON</button></div></div>`;
+      portalStage.innerHTML = `<div class="portal-panel"><h2>Workspace Module: ${s}</h2><p class="fx-meta">Connected to your GlobalBizKit workspace state. Use <a href="invoice-studio.html">Document Studio</a> for full invoices, quotations, and receipts, or export a JSON backup below.</p><div class="action-bar"><button class="btn btn-secondary btn-sm" id="exportStateBtn">Export Workspace JSON</button></div></div>`;
       document.getElementById("exportStateBtn")?.addEventListener("click", () => {
         const blob = new Blob([JSON.stringify(portalState, null, 2)], { type: "application/json" });
         const url = URL.createObjectURL(blob); const a = document.createElement("a");
@@ -1537,7 +1660,14 @@
     document.getElementById("collapseSidebarBtn").addEventListener("click", () => portalShell.classList.toggle("collapsed"));
     document.getElementById("mobileDrawerBtn").addEventListener("click", () => document.getElementById("portalSidebar").classList.toggle("mobile-open"));
     document.getElementById("backToPublicBtn").addEventListener("click", () => { portalShell.classList.remove("active"); publicShell.classList.remove("hidden"); });
-    document.getElementById("signOutBtn").addEventListener("click", () => { portalState.userEmail = null; savePortalState(); portalShell.classList.remove("active"); publicShell.classList.remove("hidden"); });
+    document.getElementById("signOutBtn").addEventListener("click", async () => {
+      await signOutSupabase();
+      currentAuthUser = null;
+      portalState.userEmail = null;
+      savePortalState();
+      portalShell.classList.remove("active");
+      publicShell.classList.remove("hidden");
+    });
 
     // PWA Install
     if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
