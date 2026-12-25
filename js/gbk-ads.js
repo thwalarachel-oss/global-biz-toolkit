@@ -3,7 +3,7 @@
     const cfg = window.GBKRevenue ? window.GBKRevenue.getConfig() : { adsenseEnabled: false, adsensePublisherId: "" };
     const slots = document.querySelectorAll("[data-gbk-ad-slot]");
 
-    slots.forEach(slot => {
+    slots.forEach((slot) => {
       // Never render inside calculators, forms, invoices, or download buttons
       if (slot.closest("form, .calculator, .invoice-preview, [data-no-ads]")) {
         slot.remove();
@@ -15,3 +15,13 @@
         slot.setAttribute("aria-hidden", "true");
         return;
       }
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", mountAdSlots, { once: true });
+  } else {
+    mountAdSlots();
+  }
+})();
+
