@@ -518,7 +518,6 @@
       return `${cleanPrefix}${String(Math.max(0, ...nums) + 1).padStart(4, "0")}`;
     };
 
-    // User-scoped cache keys (never shared across accounts)
     const uid = () => currentUser?.id || "guest";
     const logoCacheKey = () => `gbk_logo_${uid()}`;
     const localDocsKey = () => `gbk_docs_${uid()}`;
@@ -546,8 +545,15 @@
       convertBtn.classList.toggle("btn-secondary", !accepted);
       convertBtn.textContent = accepted ? "Accepted — Convert to Invoice" : "Convert Quotation to Invoice";
 
+      updateActiveDocIndicator();
+    }
+
+    function updateActiveDocIndicator() {
+      const isQuote = document.getElementById("docType").value === "quotation";
       const ind = document.getElementById("activeDocIndicator");
-      ind.textContent = editingDocId ? `Editing ${document.getElementById("docNumber").value || "Document"}` : `New ${isQuote ? "Quotation" : "Invoice"} Draft`;
+      ind.textContent = editingDocId
+        ? `Editing ${document.getElementById("docNumber").value || "Document"}`
+        : `New ${isQuote ? "Quotation" : "Invoice"} Draft`;
     }
 
     function updateLogoUI() {
@@ -578,35 +584,85 @@
         } else {
           link.textContent = "Open Shop";
           link.href = "shop.html#business-in-a-box";
+          link.removeAttribute("target");
+          link.removeAttribute("rel");
         }
       } else {
         txt.textContent = "Business-in-a-Box: One-time R399 (not unlocked)";
         link.textContent = "Unlock R399";
         link.href = "shop.html#business-in-a-box";
+        link.removeAttribute("target");
+        link.removeAttribute("rel");
       }
     }
 
     async function loadEntitlements() {
       entitlement = { plan: "free", hasBusinessInABox: false, downloadUrl: "" };
-      if (!sb || !currentUser) return renderEntitlementUI();
+      if (!sb || !currentUser?.id) {
+        renderEntitlementUI();
+        return;
+      }
+
+      const verifiedStatuses = new Set(["paid", "completed", "succeeded", "verified", "active"]);
+
+      // 1. Primary source: server-maintained user_entitlements table
       try {
         const { data, error } = await sb
           .from("user_entitlements")
           .select("plan,has_business_in_a_box,signed_download_url")
           .eq("user_id", currentUser.id)
           .maybeSingle();
+
         if (!error && data) {
-          entitlement = {
-            plan: data.plan || "free",
-            hasBusinessInABox: Boolean(data.has_business_in_a_box),
-            downloadUrl: data.signed_download_url || ""
-          };
+          entitlement.plan = ["free", "pro", "business"].includes(data.plan) ? data.plan : "free";
+          entitlement.hasBusinessInABox = Boolean(data.has_business_in_a_box);
+          entitlement.downloadUrl = data.signed_download_url || "";
         }
       } catch (_) {}
+
+      // 2. Fallback / verification from existing digital_orders & orders tables
+      try {
+        const [{ data: digOrders, error: digErr }, { data: subOrders, error: ordErr }] = await Promise.all([
+          sb.from("digital_orders").select("*").eq("user_id", currentUser.id),
+          sb.from("orders").select("*").eq("user_id", currentUser.id)
+        ]);
+
+        if (!digErr && Array.isArray(digOrders)) {
+          const boxOrder = digOrders.find((row) => {
+            const status = String(row.status || row.payment_status || "").toLowerCase();
+            const skuOrProduct = `${row.product_slug || ""} ${row.product_key || ""} ${row.item_name || ""} ${row.title || ""}`.toLowerCase();
+            return (
+              verifiedStatuses.has(status) &&
+              (skuOrProduct.includes("business-in-a-box") ||
+                skuOrProduct.includes("bizbox") ||
+                row.product_type === "business_in_a_box")
+            );
+          });
+
+          if (boxOrder) {
+            entitlement.hasBusinessInABox = true;
+            if (!entitlement.downloadUrl && boxOrder.signed_download_url) {
+              entitlement.downloadUrl = boxOrder.signed_download_url;
+            }
+          }
+        }
+
+        if (!ordErr && Array.isArray(subOrders)) {
+          const paidPlans = subOrders
+            .filter((row) => verifiedStatuses.has(String(row.status || row.payment_status || "").toLowerCase()))
+            .map((row) => String(row.plan || row.tier || row.product_slug || "").toLowerCase());
+
+          if (paidPlans.some((p) => p.includes("business"))) {
+            entitlement.plan = "business";
+          } else if (paidPlans.some((p) => p.includes("pro")) && entitlement.plan === "free") {
+            entitlement.plan = "pro";
+          }
+        }
+      } catch (_) {}
+
       renderEntitlementUI();
     }
 
-    // Proportional document-discount allocation across taxable vs non-taxable items
     function computeTotals() {
       const vatOn = document.getElementById("vatEnabled").value === "on";
       const vatRate = vatOn ? Math.max(0, Math.min(100, Number(document.getElementById("vatRate").value) || 0)) : 0;
@@ -718,13 +774,13 @@
     }
 
     function renderPreview() {
-      syncDocTypeUI();
+      updateActiveDocIndicator();
       const doc = document.getElementById("invoicePreview");
       doc.className = `doc tpl-${template}`;
       const code = document.getElementById("bizCurrency").value;
       const fmt = document.getElementById("dateFormat").value;
       const docType = document.getElementById("docType").value;
-      const status = document.getElementById("unifiedStatus").value;
+      const status = document.getElementById("unifiedStatus").value || "draft";
       const calc = computeTotals();
 
       document.getElementById("prevDocTitle").textContent = docType === "quotation" ? "QUOTATION" : "INVOICE";
@@ -950,7 +1006,7 @@
             unit: r.unit || "ea",
             rate: Number(r.unit_price) || 0,
             discount: Number(r.discount) || 0,
-            taxType: r.tax_type || "standard"
+            taxType: r.tax_type || r.taxType || "standard"
           }));
         }
       }
@@ -993,7 +1049,7 @@
       const localPays = JSON.parse(localStorage.getItem(localPaysKey()) || "[]");
       if (!payErr && Array.isArray(dbPays)) {
         const byId = new Map(dbPays.map(p => [String(p.id), p]));
-        localPays.forEach(p => { if (!byId.has(String(p.id))) byId.set(String(p.id), p); });
+        localPays.forEach(p => { if (p.id && !byId.has(String(p.id))) byId.set(String(p.id), p); });
         payments = Array.from(byId.values());
         try { localStorage.setItem(localPaysKey(), JSON.stringify(payments)); } catch (_) {}
       } else {
@@ -1094,8 +1150,27 @@
 
         editingDocId = doc.id;
         await sb.from("document_items").delete().eq("document_id", doc.id);
-        const rows = calc.computedRows.map(r => ({ document_id: doc.id, description: r.description, qty: r.qty, unit_price: r.rate, line_total: r.net }));
-        const { error: itemErr } = await sb.from("document_items").insert(rows);
+        const fullRows = calc.computedRows.map(r => ({
+          document_id: doc.id,
+          description: r.description,
+          qty: r.qty,
+          unit: r.unit,
+          unit_price: r.rate,
+          discount: r.lineDisc,
+          tax_type: r.taxType,
+          line_total: r.net
+        }));
+        const coreRows = calc.computedRows.map(r => ({
+          document_id: doc.id,
+          description: r.description,
+          qty: r.qty,
+          unit_price: r.rate,
+          line_total: r.net
+        }));
+        let { error: itemErr } = await sb.from("document_items").insert(fullRows);
+        if (itemErr && /column|schema cache/i.test(itemErr.message || "")) {
+          ({ error: itemErr } = await sb.from("document_items").insert(coreRows));
+        }
         if (itemErr) return toast(friendlyError(itemErr, "Document saved, but line items could not be stored."), "err", true);
 
         const idx = documents.findIndex(x => String(x.id) === String(doc.id));
@@ -1148,31 +1223,77 @@
       if (!JsPdf) return toast("PDF library not loaded.", "err", true);
       const calc = computeTotals();
       const code = document.getElementById("bizCurrency").value;
+      const fmt = document.getElementById("dateFormat").value;
       const docNum = document.getElementById("docNumber").value || "INV-0001";
       const docType = document.getElementById("docType").value.toUpperCase();
+      const status = document.getElementById("unifiedStatus").value;
       const cust = customers.find(c => String(c.id) === String(document.getElementById("customerSelect").value));
+      const bizName = document.getElementById("bizName").value || "Your Business";
 
       const pdf = new JsPdf({ unit: "pt", format: "a4" });
       let y = 48;
       pdf.setFontSize(18);
-      pdf.text(document.getElementById("bizName").value || "Your Business", 40, y);
+      pdf.text(bizName, 40, y);
       pdf.setFontSize(12);
-      pdf.text(`${docType} · ${docNum}`, 420, y);
-      y += 24;
+      pdf.text(`${docType} · ${docNum}`, 555, y, { align: "right" });
+      y += 18;
+      pdf.setFontSize(9);
+      const bizMeta = [
+        document.getElementById("bizEmail").value,
+        document.getElementById("bizPhone").value,
+        document.getElementById("bizVatNo").value ? `VAT: ${document.getElementById("bizVatNo").value}` : ""
+      ].filter(Boolean).join(" · ");
+      if (bizMeta) pdf.text(bizMeta, 40, y);
+      pdf.text(`Issued: ${fmtDate(document.getElementById("issueDate").value, fmt)} · Status: ${status}`, 555, y, { align: "right" });
+      y += 22;
       pdf.setFontSize(10);
       pdf.text(`Bill To: ${cust?.name || "Walk-in Customer"}`, 40, y);
-      pdf.text(`Status: ${document.getElementById("unifiedStatus").value}`, 420, y);
-      y += 24;
+      if (document.getElementById("paymentTerms").value) {
+        pdf.text(`Terms: ${document.getElementById("paymentTerms").value}`, 555, y, { align: "right" });
+      }
+      y += 22;
 
       calc.computedRows.forEach(r => {
-        if (y > 720) { pdf.addPage(); y = 48; }
-        pdf.text(`${r.description || "-"} (${r.qty} ${r.unit})`, 40, y);
-        pdf.text(money(r.net, code), 490, y, { align: "right" });
+        if (y > 700) { pdf.addPage(); y = 48; }
+        pdf.text(`${r.description || "-"} (${r.qty} ${r.unit} @ ${money(r.rate, code)})`, 40, y);
+        pdf.text(money(r.net, code), 555, y, { align: "right" });
         y += 18;
       });
-      y += 12;
-      pdf.setFontSize(12);
-      pdf.text(`Total: ${money(calc.total, code)}`, 490, y, { align: "right" });
+
+      y += 10;
+      const summaryLines = [
+        ["Subtotal", money(calc.subtotal, code)],
+        ...(calc.docDiscount > 0 ? [["Discount", `-${money(calc.docDiscount, code)}`]] : []),
+        ...(document.getElementById("vatEnabled").value === "on" ? [[`VAT (${calc.vatRate}%)`, money(calc.vatAmount, code)]] : []),
+        ...(calc.shipping > 0 ? [["Shipping", money(calc.shipping, code)]] : []),
+        ...(calc.extra > 0 ? [[document.getElementById("extraChargeLabel").value || "Additional Charge", money(calc.extra, code)]] : []),
+        ["Total", money(calc.total, code)]
+      ];
+      summaryLines.forEach(([lbl, val], idx) => {
+        if (y > 730) { pdf.addPage(); y = 48; }
+        pdf.setFontSize(idx === summaryLines.length - 1 ? 12 : 10);
+        pdf.text(lbl, 380, y);
+        pdf.text(val, 555, y, { align: "right" });
+        y += 18;
+      });
+
+      y += 14;
+      pdf.setFontSize(9);
+      const bankLines = [
+        document.getElementById("bizBank").value ? `Bank: ${document.getElementById("bizBank").value}` : "",
+        document.getElementById("bizHolder").value ? `Holder: ${document.getElementById("bizHolder").value}` : "",
+        document.getElementById("bizAcct").value ? `Account: ${document.getElementById("bizAcct").value}` : "",
+        document.getElementById("bizBranch").value ? `Branch/Type: ${document.getElementById("bizBranch").value}` : ""
+      ].filter(Boolean);
+      if (bankLines.length) {
+        pdf.text("Banking Details:", 40, y); y += 14;
+        bankLines.forEach(line => { pdf.text(line, 40, y); y += 13; });
+      }
+      const notes = document.getElementById("docNotes").value.trim();
+      const terms = document.getElementById("docTerms").value.trim();
+      if (notes) { y += 6; pdf.text(`Notes: ${notes}`, 40, y, { maxWidth: 515 }); y += 22; }
+      if (terms) { pdf.text(`Terms: ${terms}`, 40, y, { maxWidth: 515 }); }
+
       pdf.save(`${docNum}.pdf`);
     }
 
@@ -1408,8 +1529,9 @@
       if (!editingDocId) return toast("Save or open an invoice before recording a payment.", "err", true);
       const amount = Number(document.getElementById("payAmount").value) || 0;
       if (amount <= 0) return toast("Enter a payment amount greater than 0.", "err", true);
+      const paymentId = crypto.randomUUID ? crypto.randomUUID() : `pay_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
       const entry = {
-        id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()),
+        id: paymentId,
         document_id: editingDocId,
         payment_date: document.getElementById("payDate").value || new Date().toISOString().slice(0, 10),
         amount,
@@ -1426,11 +1548,22 @@
 
       if (sb && currentUser) {
         try {
-          const { error: payErr } = await sb.from("payments").insert({
-            user_id: currentUser.id, document_id: editingDocId, payment_date: entry.payment_date,
-            amount, method: entry.method, reference: entry.reference
-          });
-          if (payErr) toast(friendlyError(payErr, "Payment saved locally; sync failed."), "warn", true);
+          const { data: savedPay, error: payErr } = await sb.from("payments").insert({
+            id: entry.id,
+            user_id: currentUser.id,
+            document_id: editingDocId,
+            payment_date: entry.payment_date,
+            amount,
+            method: entry.method,
+            reference: entry.reference
+          }).select().maybeSingle();
+          if (payErr) {
+            toast(friendlyError(payErr, "Payment saved locally; sync failed."), "warn", true);
+          } else if (savedPay?.id) {
+            const pIdx = payments.findIndex(p => String(p.id) === String(entry.id));
+            if (pIdx > -1) payments[pIdx] = savedPay;
+            try { localStorage.setItem(localPaysKey(), JSON.stringify(payments)); } catch (_) {}
+          }
           if (document.getElementById("docType").value === "invoice") {
             syncDocTypeUI(nextStatus);
             await sb.from("documents").update({ status: nextStatus }).eq("id", editingDocId).eq("user_id", currentUser.id);
@@ -1459,7 +1592,7 @@
 
     ["filterSearch","filterType","filterStatus"].forEach(id => document.getElementById(id).addEventListener("input", renderDashboard));
     document.querySelectorAll("input,select,textarea").forEach(el => {
-      if (el.id.startsWith("filter") || el.id.startsWith("auth") || el.id.startsWith("pay") || el.id.startsWith("new")) return;
+      if (el.id.startsWith("filter") || el.id.startsWith("auth") || el.id.startsWith("pay") || el.id.startsWith("new") || el.id === "docType") return;
       el.addEventListener("input", renderPreview);
       el.addEventListener("change", renderPreview);
     });
