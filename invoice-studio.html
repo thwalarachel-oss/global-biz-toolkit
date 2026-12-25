@@ -9,49 +9,56 @@
   <meta name="gbk-supabase-anon-key" content="" />
   <link rel="canonical" href="https://www.globalbiztoolkit.com/invoice-studio.html" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
     :root {
       --navy:#0f172a; --slate:#334155; --muted:#64748b; --blue:#2563eb; --blue-dark:#1d4ed8;
-      --bg:#f8fafc; --surface:#ffffff; --border:#e2e8f0;
+      --bg:#f4f7fb; --surface:#ffffff; --border:#dbe3ee;
       --ok:#166534; --ok-bg:#dcfce7; --err:#991b1b; --err-bg:#fee2e2; --warn:#92400e; --warn-bg:#fef3c7;
     }
     * { box-sizing:border-box; }
     body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,Arial,sans-serif; background:var(--bg); color:var(--navy); line-height:1.5; }
-    header { background:var(--surface); border-bottom:1px solid var(--border); padding:12px 20px; position:sticky; top:0; z-index:20; }
-    .nav { max-width:1360px; margin:0 auto; display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
+    header { background:rgba(255,255,255,0.94); backdrop-filter:blur(8px); border-bottom:1px solid var(--border); padding:12px 20px; position:sticky; top:0; z-index:20; }
+    .nav { max-width:1380px; margin:0 auto; display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
     .brand { display:inline-flex; align-items:center; gap:10px; text-decoration:none; color:var(--navy); font-weight:800; font-size:1.08rem; }
     .brand img { width:30px; height:30px; border-radius:6px; object-fit:contain; }
     .nav-links { display:flex; gap:14px; align-items:center; flex-wrap:wrap; }
     .nav-links a { text-decoration:none; color:var(--slate); font-weight:600; font-size:0.9rem; }
-    main { max-width:1360px; margin:0 auto; padding:24px 18px 72px; }
-    .auth-card { max-width:460px; margin:36px auto; background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:28px; }
-    .stepper { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:8px; margin-bottom:18px; }
+    .plan-pill { font-size:0.75rem; font-weight:800; padding:3px 10px; border-radius:999px; background:#eff6ff; color:var(--blue-dark); border:1px solid #bfdbfe; }
+    main { max-width:1380px; margin:0 auto; padding:22px 18px 76px; }
+    .auth-card { max-width:460px; margin:40px auto; background:var(--surface); border:1px solid var(--border); border-radius:18px; padding:28px; box-shadow:0 10px 30px rgba(15,23,42,0.06); }
+    .studio-top { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:14px; }
+    .entitlement-bar { display:flex; align-items:center; gap:10px; flex-wrap:wrap; background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:10px 14px; font-size:0.84rem; color:var(--slate); }
+    .stepper { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:8px; margin-bottom:16px; }
     @media (max-width:900px) { .stepper { grid-template-columns:repeat(3,minmax(0,1fr)); } }
     @media (max-width:540px) { .stepper { grid-template-columns:repeat(2,minmax(0,1fr)); } }
-    .step-chip { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:8px 10px; font-size:0.78rem; font-weight:700; color:var(--slate); text-align:left; cursor:pointer; }
+    .step-chip { background:var(--surface); border:1px solid var(--border); border-radius:11px; padding:9px 11px; font-size:0.8rem; font-weight:700; color:var(--slate); text-align:left; cursor:pointer; transition:border-color .15s, box-shadow .15s; }
+    .step-chip.active { border-color:var(--blue); color:var(--blue-dark); box-shadow:0 0 0 2px rgba(37,99,235,0.14); }
     .step-chip span { display:block; font-size:0.68rem; text-transform:uppercase; color:var(--muted); letter-spacing:0.04em; }
     .kpis { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin-bottom:18px; }
     @media (max-width:900px) { .kpis { grid-template-columns:repeat(2,minmax(0,1fr)); } }
     .kpi { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:14px 16px; }
-    .kpi-label { font-size:0.76rem; font-weight:700; color:var(--muted); text-transform:uppercase; }
-    .kpi-val { font-size:1.3rem; font-weight:800; margin-top:2px; }
+    .kpi-label { font-size:0.75rem; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:0.03em; }
+    .kpi-val { font-size:1.32rem; font-weight:800; margin-top:2px; }
     .kpi-sub { font-size:0.78rem; color:var(--slate); }
     .studio-grid { display:grid; grid-template-columns:minmax(0,1.08fr) minmax(0,0.92fr); gap:20px; align-items:start; }
     @media (max-width:1060px) { .studio-grid { grid-template-columns:1fr; } }
-    .panel { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:20px; margin-bottom:16px; }
+    .panel { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:20px; margin-bottom:16px; box-shadow:0 2px 10px rgba(15,23,42,0.03); }
     details.panel > summary { list-style:none; cursor:pointer; font-weight:800; font-size:1.05rem; display:flex; justify-content:space-between; align-items:center; }
     details.panel > summary::-webkit-details-marker { display:none; }
     details.panel[open] > summary { margin-bottom:14px; }
     h1 { margin:0 0 6px; font-size:1.6rem; }
-    h2 { margin:0 0 12px; font-size:1.08rem; }
+    h2 { margin:0 0 12px; font-size:1.06rem; }
     label { display:block; font-size:0.78rem; font-weight:700; color:var(--slate); margin-bottom:4px; }
-    input, select, textarea { width:100%; padding:9px 11px; border:1px solid #cbd5e1; border-radius:8px; font-size:0.9rem; background:#fff; color:var(--navy); }
+    input, select, textarea { width:100%; padding:9px 11px; border:1px solid #cbd5e1; border-radius:9px; font-size:0.9rem; background:#fff; color:var(--navy); }
+    input:focus, select:focus, textarea:focus { outline:2px solid rgba(37,99,235,0.2); border-color:var(--blue); }
     .row { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin-bottom:12px; }
     .row-3 { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin-bottom:12px; }
     @media (max-width:640px) { .row, .row-3 { grid-template-columns:1fr; } }
     .preset-row { display:flex; gap:6px; flex-wrap:wrap; margin-top:6px; }
-    .item-card { border:1px solid var(--border); border-radius:12px; padding:12px; margin-bottom:10px; background:#fcfcfd; }
-    .item-grid { display:grid; grid-template-columns:2.2fr 0.8fr 0.8fr 1fr 0.9fr 0.9fr; gap:8px; }
+    .item-card { border:1px solid var(--border); border-radius:12px; padding:12px; margin-bottom:10px; background:#f9fbfe; }
+    .item-grid { display:grid; grid-template-columns:2.2fr 0.8fr 0.8fr 1fr 0.9fr 0.95fr; gap:8px; }
     @media (max-width:760px) { .item-grid { grid-template-columns:1fr 1fr; } }
     .item-foot { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-top:8px; font-size:0.84rem; color:var(--slate); }
     .pw-wrap { position:relative; display:flex; align-items:center; }
@@ -59,11 +66,12 @@
     .pw-toggle { position:absolute; right:6px; background:transparent; border:none; color:var(--blue); font-weight:700; font-size:0.78rem; padding:6px 8px; cursor:pointer; }
     .logo-upload-row { display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:12px; padding:10px; border:1px dashed #cbd5e1; border-radius:10px; background:var(--bg); }
     .logo-thumb { width:64px; height:48px; object-fit:contain; border-radius:8px; border:1px solid var(--border); background:#fff; padding:4px; }
-    .btn { display:inline-flex; align-items:center; justify-content:center; min-height:40px; padding:9px 14px; border-radius:8px; font-weight:600; border:1px solid transparent; cursor:pointer; font-size:0.88rem; text-decoration:none; gap:6px; }
-    .btn:disabled { opacity:0.6; cursor:not-allowed; }
+    .btn { display:inline-flex; align-items:center; justify-content:center; min-height:40px; padding:9px 14px; border-radius:9px; font-weight:600; border:1px solid transparent; cursor:pointer; font-size:0.88rem; text-decoration:none; gap:6px; }
+    .btn:disabled { opacity:0.58; cursor:not-allowed; }
     .btn-primary { background:var(--blue); color:#fff; }
     .btn-primary:hover:not(:disabled) { background:var(--blue-dark); }
     .btn-secondary { background:var(--surface); color:var(--navy); border-color:#cbd5e1; }
+    .btn-secondary:hover:not(:disabled) { background:#f1f5f9; }
     .btn-success { background:var(--ok); color:#fff; border-color:var(--ok); }
     .btn-danger { background:#fff; color:var(--err); border-color:#fecaca; padding:6px 10px; min-height:34px; }
     .btn-sm { padding:5px 10px; min-height:32px; font-size:0.8rem; }
@@ -79,7 +87,7 @@
     .tpl-btn strong { display:block; font-size:0.88rem; }
     .tpl-btn span { font-size:0.76rem; color:var(--muted); }
     .preview-wrap { position:sticky; top:76px; }
-    .doc { background:#fff; border:1px solid var(--border); border-radius:14px; padding:32px; color:#0f172a; }
+    .doc { background:#fff; border:1px solid var(--border); border-radius:14px; padding:32px; color:#0f172a; box-shadow:0 8px 24px rgba(15,23,42,0.05); }
     .doc-head { display:flex; justify-content:space-between; gap:20px; padding-bottom:16px; margin-bottom:18px; border-bottom:2px solid var(--navy); }
     .doc-logo { max-height:64px; max-width:190px; width:auto; height:auto; object-fit:contain; margin-bottom:8px; display:block; }
     .doc-title { font-size:1.45rem; font-weight:800; letter-spacing:0.06em; color:var(--navy); }
@@ -112,12 +120,12 @@
     .note-muted { font-size:0.8rem; color:var(--muted); margin:6px 0 0; }
     @page { size:A4 portrait; margin:14mm; }
     @media print {
-      header, .editor-col, .no-print, .stepper, .kpis, .tpl-switcher { display:none !important; }
+      header, .editor-col, .no-print, .stepper, .kpis, .tpl-switcher, .studio-top { display:none !important; }
       body { background:#fff; }
       main { padding:0; max-width:100%; }
       .studio-grid { display:block; }
       .preview-wrap { position:static; }
-      .doc { border:none; border-radius:0; padding:0; }
+      .doc { border:none; border-radius:0; padding:0; box-shadow:none; }
       .doc.tpl-classic .doc-head { margin:0 0 16px; padding:14px 16px; }
       .page-num::after { content:"Page " counter(page); }
     }
@@ -130,6 +138,7 @@
       <div class="nav-links">
         <a href="pricing.html">Pricing</a>
         <a href="shop.html">Shop</a>
+        <span class="plan-pill hidden" id="planBadge">Free Plan</span>
         <span id="userEmail" style="font-size:0.84rem;color:var(--muted);"></span>
         <button class="btn btn-secondary btn-sm hidden" id="signOutBtn" type="button">Sign out</button>
       </div>
@@ -141,7 +150,7 @@
 
     <section id="authSection" class="auth-card">
       <h1>Sign in to Invoice Studio</h1>
-      <p style="color:var(--muted);margin-top:0;">Sync your business profile, customers, catalogue, quotations, payments, and invoices with Supabase.</p>
+      <p style="color:var(--muted);margin-top:0;">Sync your business profile, customers, catalogue, quotations, payments, and invoices with server-verified Supabase auth &amp; RLS.</p>
       <div class="row">
         <div>
           <label for="authEmail">Email</label>
@@ -162,8 +171,18 @@
     </section>
 
     <section id="studioSection" class="hidden">
+      <div class="studio-top no-print">
+        <div class="entitlement-bar">
+          <strong id="activeDocIndicator">New Draft</strong>
+          <span>·</span>
+          <span id="boxEntitlementText">Business-in-a-Box: checking entitlement…</span>
+          <a href="shop.html#business-in-a-box" id="boxActionLink" class="btn btn-secondary btn-sm">View Shop</a>
+        </div>
+        <button class="btn btn-secondary btn-sm" id="importBridgeBtn" type="button">Import Bridge Draft</button>
+      </div>
+
       <div class="stepper no-print" aria-label="Invoice workflow steps">
-        <button class="step-chip" type="button" data-target="secProfile"><span>Step 1</span>Business Profile</button>
+        <button class="step-chip active" type="button" data-target="secProfile"><span>Step 1</span>Business Profile</button>
         <button class="step-chip" type="button" data-target="secCustomers"><span>Step 2</span>Customer</button>
         <button class="step-chip" type="button" data-target="secItems"><span>Step 3</span>Line Items</button>
         <button class="step-chip" type="button" data-target="secDetails"><span>Step 4</span>Dates &amp; Tax</button>
@@ -173,7 +192,7 @@
 
       <div class="kpis no-print">
         <div class="kpi"><div class="kpi-label">Documents</div><div class="kpi-val" id="kpiCount">0</div><div class="kpi-sub" id="kpiDrafts">0 drafts</div></div>
-        <div class="kpi"><div class="kpi-label">Total Invoiced</div><div class="kpi-val" id="kpiInvoiced">0.00</div><div class="kpi-sub">Original currencies</div></div>
+        <div class="kpi"><div class="kpi-label">Total Invoiced</div><div class="kpi-val" id="kpiInvoiced">0.00</div><div class="kpi-sub">Active currency</div></div>
         <div class="kpi"><div class="kpi-label">Recorded Paid</div><div class="kpi-val" id="kpiPaid">0.00</div><div class="kpi-sub">Manual ledger entries</div></div>
         <div class="kpi"><div class="kpi-label">Outstanding</div><div class="kpi-val" id="kpiDue">0.00</div><div class="kpi-sub" id="kpiOverdue">0 overdue</div></div>
       </div>
@@ -236,15 +255,8 @@
                 </div>
               </div>
               <div>
-                <label for="docStatus" id="statusLabel">Invoice Status</label>
-                <select id="docStatus">
-                  <option value="draft">Draft</option><option value="sent">Sent</option><option value="unpaid">Unpaid</option>
-                  <option value="partially_paid">Partially Paid</option><option value="paid">Paid</option><option value="overdue">Overdue</option><option value="cancelled">Cancelled</option>
-                </select>
-                <select id="quoteStatus" class="hidden" aria-label="Quotation Status">
-                  <option value="draft">Draft</option><option value="sent">Sent</option><option value="accepted">Accepted</option>
-                  <option value="declined">Declined</option><option value="expired">Expired</option>
-                </select>
+                <label for="unifiedStatus" id="statusLabel">Invoice Status</label>
+                <select id="unifiedStatus"></select>
               </div>
             </div>
             <div class="row-3">
@@ -340,9 +352,15 @@
             <h2>Save, Convert &amp; Export</h2>
             <div class="actions">
               <button class="btn btn-primary" id="saveInvoiceBtn" type="button">Save Document</button>
+              <button class="btn btn-secondary" id="saveAndNewBtn" type="button">Save &amp; New</button>
+              <button class="btn btn-secondary" id="duplicateDocBtn" type="button">Duplicate</button>
               <button class="btn btn-secondary" id="newDocBtn" type="button">New Blank</button>
               <button class="btn btn-secondary hidden" id="convertQuoteBtn" type="button">Convert Quotation to Invoice</button>
-              <button class="btn btn-secondary" id="printBtn" type="button">Download PDF / Print</button>
+            </div>
+            <div class="actions">
+              <button class="btn btn-secondary" id="exportPdfBtn" type="button">Export PDF</button>
+              <button class="btn btn-secondary" id="exportExcelBtn" type="button">Export Excel (.xlsx)</button>
+              <button class="btn btn-secondary" id="printBtn" type="button">Print</button>
               <button class="btn btn-secondary" id="shareBtn" type="button">Share / Copy Link</button>
             </div>
           </div>
@@ -449,11 +467,19 @@
       ZAR: "R", USD: "$", EUR: "€", GBP: "£", BWP: "P", NAD: "N$",
       KES: "KSh", NGN: "₦", GHS: "GH₵", CAD: "CA$", AUD: "A$", INR: "₹"
     };
+    const INVOICE_STATUSES = [
+      ["draft","Draft"],["sent","Sent"],["unpaid","Unpaid"],
+      ["partially_paid","Partially Paid"],["paid","Paid"],["overdue","Overdue"],["cancelled","Cancelled"]
+    ];
+    const QUOTE_STATUSES = [
+      ["draft","Draft"],["sent","Sent"],["accepted","Accepted"],["declined","Declined"],["expired","Expired"]
+    ];
 
     let sb = null, currentUser = null;
     let customers = [], products = [], documents = [], payments = [];
     let editingDocId = null, editingCustomerId = null;
     let template = "executive", logoData = "";
+    let entitlement = { plan: "free", hasBusinessInABox: false, downloadUrl: "" };
     let items = [{ description: "Consulting / Service", qty: 1, unit: "hr", rate: 0, discount: 0, taxType: "standard" }];
 
     const escapeHtml = (v) => String(v ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
@@ -478,7 +504,7 @@
       const msg = String(err?.message || err || "");
       if (err?.code === "23505" || /duplicate key/i.test(msg)) return dupMsg || "This record already exists. Use a different number or name.";
       if (/not-null constraint|full_name/i.test(msg)) return "Please enter a business or account name before saving your profile.";
-      if (/permission denied|row-level security/i.test(msg)) return "Permission denied for your account. Sign out and back in, or run the setup SQL.";
+      if (/permission denied|row-level security/i.test(msg)) return "Permission denied for your account. Sign out and back in, or verify RLS policies.";
       if (/schema cache|could not find the/i.test(msg)) return "Database column mismatch. Run the setup SQL and click Reload Schema.";
       if (/failed to fetch|network/i.test(msg)) return "Network error. Check your connection and try again.";
       return "Something went wrong. Please try again.";
@@ -492,31 +518,37 @@
       return `${cleanPrefix}${String(Math.max(0, ...nums) + 1).padStart(4, "0")}`;
     };
 
-    const activeStatusSelect = () =>
-      document.getElementById("docType").value === "quotation"
-        ? document.getElementById("quoteStatus")
-        : document.getElementById("docStatus");
+    // User-scoped cache keys (never shared across accounts)
+    const uid = () => currentUser?.id || "guest";
+    const logoCacheKey = () => `gbk_logo_${uid()}`;
+    const localDocsKey = () => `gbk_docs_${uid()}`;
+    const localPaysKey = () => `gbk_pays_${uid()}`;
 
-    function syncDocTypeUI() {
-      const isQuote = document.getElementById("docType").value === "quotation";
-      const statusVal = activeStatusSelect().value;
-      document.getElementById("dueDateLabel").textContent = isQuote ? "Valid Until (Expiry)" : "Due Date";
-      document.getElementById("statusLabel").textContent = isQuote ? "Quotation Status" : "Invoice Status";
-      document.getElementById("quoteStatus").classList.toggle("hidden", !isQuote);
-      document.getElementById("docStatus").classList.toggle("hidden", isQuote);
-
-      const convertBtn = document.getElementById("convertQuoteBtn");
-      convertBtn.classList.toggle("hidden", !isQuote);
-      convertBtn.classList.toggle("btn-success", isQuote && statusVal === "accepted");
-      convertBtn.classList.toggle("btn-secondary", !(isQuote && statusVal === "accepted"));
-      convertBtn.textContent = isQuote && statusVal === "accepted"
-        ? "Accepted — Convert to Invoice"
-        : "Convert Quotation to Invoice";
+    function clearGuestCaches() {
+      ["gbk_hybrid_state_v1"].forEach(k => { try { localStorage.removeItem(k); } catch (_) {} });
     }
 
-    const logoCacheKey = () => `gbk_logo_${currentUser?.id || "anon"}`;
-    const localDocsKey = () => `gbk_docs_${currentUser?.id || "anon"}`;
-    const localPaysKey = () => `gbk_pays_${currentUser?.id || "anon"}`;
+    function syncDocTypeUI(desiredStatus) {
+      const isQuote = document.getElementById("docType").value === "quotation";
+      const sel = document.getElementById("unifiedStatus");
+      const options = isQuote ? QUOTE_STATUSES : INVOICE_STATUSES;
+      const fallback = desiredStatus || sel.value || "draft";
+      sel.innerHTML = options.map(([val, lbl]) => `<option value="${val}">${lbl}</option>`).join("");
+      sel.value = options.some(([val]) => val === fallback) ? fallback : "draft";
+
+      document.getElementById("dueDateLabel").textContent = isQuote ? "Valid Until (Expiry)" : "Due Date";
+      document.getElementById("statusLabel").textContent = isQuote ? "Quotation Status" : "Invoice Status";
+
+      const convertBtn = document.getElementById("convertQuoteBtn");
+      const accepted = isQuote && sel.value === "accepted";
+      convertBtn.classList.toggle("hidden", !isQuote);
+      convertBtn.classList.toggle("btn-success", accepted);
+      convertBtn.classList.toggle("btn-secondary", !accepted);
+      convertBtn.textContent = accepted ? "Accepted — Convert to Invoice" : "Convert Quotation to Invoice";
+
+      const ind = document.getElementById("activeDocIndicator");
+      ind.textContent = editingDocId ? `Editing ${document.getElementById("docNumber").value || "Document"}` : `New ${isQuote ? "Quotation" : "Invoice"} Draft`;
+    }
 
     function updateLogoUI() {
       const hasLogo = Boolean(logoData);
@@ -528,6 +560,53 @@
       document.getElementById("removeLogoBtn").classList.toggle("hidden", !hasLogo);
     }
 
+    function renderEntitlementUI() {
+      const pill = document.getElementById("planBadge");
+      const txt = document.getElementById("boxEntitlementText");
+      const link = document.getElementById("boxActionLink");
+      const planLabel = { free: "Free Plan", pro: "Pro Plan", business: "Business Plan" }[entitlement.plan] || "Free Plan";
+      pill.textContent = planLabel;
+      pill.classList.remove("hidden");
+
+      if (entitlement.hasBusinessInABox) {
+        txt.textContent = "Business-in-a-Box: Verified entitlement active";
+        if (entitlement.downloadUrl) {
+          link.textContent = "Download Kit";
+          link.href = entitlement.downloadUrl;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+        } else {
+          link.textContent = "Open Shop";
+          link.href = "shop.html#business-in-a-box";
+        }
+      } else {
+        txt.textContent = "Business-in-a-Box: One-time R399 (not unlocked)";
+        link.textContent = "Unlock R399";
+        link.href = "shop.html#business-in-a-box";
+      }
+    }
+
+    async function loadEntitlements() {
+      entitlement = { plan: "free", hasBusinessInABox: false, downloadUrl: "" };
+      if (!sb || !currentUser) return renderEntitlementUI();
+      try {
+        const { data, error } = await sb
+          .from("user_entitlements")
+          .select("plan,has_business_in_a_box,signed_download_url")
+          .eq("user_id", currentUser.id)
+          .maybeSingle();
+        if (!error && data) {
+          entitlement = {
+            plan: data.plan || "free",
+            hasBusinessInABox: Boolean(data.has_business_in_a_box),
+            downloadUrl: data.signed_download_url || ""
+          };
+        }
+      } catch (_) {}
+      renderEntitlementUI();
+    }
+
+    // Proportional document-discount allocation across taxable vs non-taxable items
     function computeTotals() {
       const vatOn = document.getElementById("vatEnabled").value === "on";
       const vatRate = vatOn ? Math.max(0, Math.min(100, Number(document.getElementById("vatRate").value) || 0)) : 0;
@@ -537,15 +616,17 @@
       const shipping = Math.max(0, Number(document.getElementById("shippingFee").value) || 0);
       const extra = Math.max(0, Number(document.getElementById("extraChargeVal").value) || 0);
 
-      let grossLines = 0, itemDiscounts = 0, taxableBase = 0;
+      let grossLines = 0, itemDiscounts = 0, taxableNet = 0, nonTaxableNet = 0;
       const computedRows = items.map(it => {
         const qty = Math.max(0, Number(it.qty) || 0);
         const rate = Math.max(0, Number(it.rate) || 0);
         const lineGross = qty * rate;
         const lineDisc = Math.min(lineGross, Math.max(0, Number(it.discount) || 0));
         const net = Math.max(0, lineGross - lineDisc);
-        grossLines += lineGross; itemDiscounts += lineDisc;
-        if (vatOn && it.taxType !== "exempt" && it.taxType !== "zero") taxableBase += net;
+        grossLines += lineGross;
+        itemDiscounts += lineDisc;
+        if (vatOn && it.taxType !== "exempt" && it.taxType !== "zero") taxableNet += net;
+        else nonTaxableNet += net;
         return { ...it, qty, rate, lineDisc, net };
       });
 
@@ -554,17 +635,31 @@
         ? Math.min(subtotalAfterItems, subtotalAfterItems * (Math.min(100, discVal) / 100))
         : discType === "fixed" ? Math.min(subtotalAfterItems, discVal) : 0;
 
-      const taxableAmount = Math.max(0, (vatOn ? taxableBase : subtotalAfterItems) - docDiscount);
-      let vatAmount = 0, finalSubtotal = subtotalAfterItems - docDiscount;
+      const discRatio = subtotalAfterItems > 0 ? docDiscount / subtotalAfterItems : 0;
+      const discountedTaxable = Math.max(0, taxableNet * (1 - discRatio));
+      const discountedNonTaxable = Math.max(0, nonTaxableNet * (1 - discRatio));
+
+      let vatAmount = 0, finalSubtotal = discountedTaxable + discountedNonTaxable;
       if (vatOn && vatRate > 0) {
         if (vatMode === "inclusive") {
-          vatAmount = taxableAmount - (taxableAmount / (1 + vatRate / 100));
-          finalSubtotal = (subtotalAfterItems - docDiscount) - vatAmount;
+          vatAmount = discountedTaxable - (discountedTaxable / (1 + vatRate / 100));
+          finalSubtotal = (discountedTaxable - vatAmount) + discountedNonTaxable;
         } else {
-          vatAmount = taxableAmount * (vatRate / 100);
+          vatAmount = discountedTaxable * (vatRate / 100);
         }
       }
-      return { computedRows, subtotal: subtotalAfterItems, itemDiscounts, docDiscount, taxableAmount, vatRate, vatAmount, shipping, extra, total: finalSubtotal + vatAmount + shipping + extra };
+      return {
+        computedRows,
+        subtotal: subtotalAfterItems,
+        itemDiscounts,
+        docDiscount,
+        taxableAmount: discountedTaxable,
+        vatRate,
+        vatAmount,
+        shipping,
+        extra,
+        total: finalSubtotal + vatAmount + shipping + extra
+      };
     }
 
     function renderItems() {
@@ -629,7 +724,7 @@
       const code = document.getElementById("bizCurrency").value;
       const fmt = document.getElementById("dateFormat").value;
       const docType = document.getElementById("docType").value;
-      const status = activeStatusSelect().value;
+      const status = document.getElementById("unifiedStatus").value;
       const calc = computeTotals();
 
       document.getElementById("prevDocTitle").textContent = docType === "quotation" ? "QUOTATION" : "INVOICE";
@@ -767,6 +862,57 @@
         (rows.map(r => `<div>${escapeHtml(r.payment_date || "")} · ${money(r.amount, code)} · ${escapeHtml(r.method || "EFT")} ${r.reference ? `(${escapeHtml(r.reference)})` : ""}</div>`).join("") || "<div>No payments recorded yet.</div>");
     }
 
+    function applyDraftPayload(draft, sourceLabel = "draft") {
+      if (!draft || typeof draft !== "object") return false;
+      if (draft.doc_type === "quotation" || draft.doc_type === "invoice") {
+        document.getElementById("docType").value = draft.doc_type;
+      }
+      if (draft.doc_number) document.getElementById("docNumber").value = String(draft.doc_number);
+      if (draft.currency && CURRENCY_MAP[draft.currency]) document.getElementById("bizCurrency").value = draft.currency;
+      if (draft.payment_terms) document.getElementById("paymentTerms").value = String(draft.payment_terms);
+      if (draft.notes) document.getElementById("docNotes").value = String(draft.notes);
+      if (draft.terms) document.getElementById("docTerms").value = String(draft.terms);
+      if (typeof draft.vat_enabled === "boolean") document.getElementById("vatEnabled").value = draft.vat_enabled ? "on" : "off";
+      if (draft.vat_rate != null) document.getElementById("vatRate").value = Number(draft.vat_rate) || 0;
+      if (draft.customer_id) document.getElementById("customerSelect").value = String(draft.customer_id);
+      syncDocTypeUI(draft.status || "draft");
+
+      if (Array.isArray(draft.items) && draft.items.length) {
+        items = draft.items.map(r => ({
+          description: r.description || "",
+          qty: Number(r.qty) || 1,
+          unit: r.unit || "ea",
+          rate: Number(r.unit_price ?? r.rate) || 0,
+          discount: Number(r.discount) || 0,
+          taxType: r.tax_type || r.taxType || "standard"
+        }));
+      }
+      renderItems();
+      renderPreview();
+      toast(`Loaded ${sourceLabel} into Invoice Studio.`, "ok", true);
+      return true;
+    }
+
+    function tryHydrateBridgeDraft(manual = false) {
+      const bridge = window.GBKBridge;
+      if (typeof bridge?.getDraft !== "function") {
+        if (manual) toast("GBKBridge.getDraft() is not available on this page.", "warn", true);
+        return false;
+      }
+      try {
+        const draft = bridge.getDraft();
+        if (!draft) {
+          if (manual) toast("No bridge draft found.", "warn", true);
+          return false;
+        }
+        editingDocId = null;
+        return applyDraftPayload(draft, "GBKBridge draft");
+      } catch (_) {
+        if (manual) toast("Could not read draft from GBKBridge.", "err", true);
+        return false;
+      }
+    }
+
     async function loadDocumentIntoEditor(id) {
       const d = documents.find(x => String(x.id) === String(id));
       if (!d) return;
@@ -776,8 +922,7 @@
       document.getElementById("docNumber").value = d.doc_number || "";
       document.getElementById("issueDate").value = d.issue_date || "";
       document.getElementById("dueDate").value = d.due_date || "";
-      syncDocTypeUI();
-      activeStatusSelect().value = d.status || "draft";
+      syncDocTypeUI(d.status || "draft");
       document.getElementById("bizCurrency").value = d.currency || "ZAR";
       document.getElementById("paymentTerms").value = d.payment_terms || "Net 14 days";
       document.getElementById("poNumber").value = d.po_number || "";
@@ -795,6 +940,7 @@
       document.getElementById("docTerms").value = d.terms || "";
       if (d.customer_id) document.getElementById("customerSelect").value = d.customer_id;
 
+      items = [];
       if (sb && currentUser) {
         const { data: dbItems } = await sb.from("document_items").select("*").eq("document_id", d.id);
         if (dbItems?.length) {
@@ -808,11 +954,13 @@
           }));
         }
       }
+      if (!items.length) items = [{ description: "", qty: 1, unit: "ea", rate: 0, discount: 0, taxType: "standard" }];
       renderItems(); renderPreview();
       toast(`Loaded ${d.doc_number}.`, "ok", true);
     }
 
     async function loadWorkspace() {
+      clearGuestCaches();
       const [{ data: profile }, { data: custs }, { data: prods }, { data: docs, error: docErr }, { data: dbPays, error: payErr }] = await Promise.all([
         sb.from("profiles").select("*").eq("id", currentUser.id).maybeSingle(),
         sb.from("customers").select("*").eq("user_id", currentUser.id).order("name"),
@@ -854,7 +1002,9 @@
       if (!editingDocId) {
         document.getElementById("docNumber").value = nextNumber(document.getElementById("docPrefix").value, documents, document.getElementById("docType").value);
       }
+      await loadEntitlements();
       updateLogoUI(); renderSelectors(); renderItems(); renderDashboard(); renderPreview();
+      if (new URLSearchParams(window.location.search).get("bridge") === "1") tryHydrateBridgeDraft(false);
     }
 
     function initSupabase() {
@@ -864,13 +1014,19 @@
       }
       sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
       sb.auth.onAuthStateChange(async (_ev, session) => {
-        currentUser = session?.user || null;
+        const nextUser = session?.user || null;
+        const changed = nextUser?.id !== currentUser?.id;
+        currentUser = nextUser;
         const signedIn = Boolean(currentUser);
         document.getElementById("authSection").classList.toggle("hidden", signedIn);
         document.getElementById("studioSection").classList.toggle("hidden", !signedIn);
         document.getElementById("signOutBtn").classList.toggle("hidden", !signedIn);
         document.getElementById("userEmail").textContent = signedIn ? currentUser.email : "";
-        if (currentUser) await loadWorkspace();
+        if (currentUser && changed) await loadWorkspace();
+        if (!currentUser) {
+          customers = []; products = []; documents = []; payments = []; editingDocId = null;
+          document.getElementById("planBadge").classList.add("hidden");
+        }
       });
       return true;
     }
@@ -882,8 +1038,142 @@
       if (!email || !password) return toast("Please enter both email and password.", "err");
       const res = mode === "signin" ? await sb.auth.signInWithPassword({ email, password }) : await sb.auth.signUp({ email, password });
       if (res.error) return toast(res.error.message, "err");
-      if (res.data?.user) { currentUser = res.data.user; await loadWorkspace(); }
-      else toast("Check your email to confirm your account.", "ok");
+      if (!res.data?.user) toast("Check your email to confirm your account.", "ok");
+    }
+
+    async function saveDocument({ advanceAfterSave = false } = {}) {
+      if (!currentUser?.id) return toast("Sign in first.", "err", true);
+      const docType = document.getElementById("docType").value;
+      const docNumber = document.getElementById("docNumber").value.trim() || nextNumber(document.getElementById("docPrefix").value, documents, docType);
+      const calc = computeTotals();
+      const btn = document.getElementById("saveInvoiceBtn");
+      btn.disabled = true; btn.textContent = "Saving...";
+
+      try {
+        const coreRecord = {
+          user_id: currentUser.id,
+          customer_id: document.getElementById("customerSelect").value || null,
+          doc_type: docType, doc_number: docNumber,
+          issue_date: document.getElementById("issueDate").value || null,
+          due_date: document.getElementById("dueDate").value || null,
+          status: document.getElementById("unifiedStatus").value,
+          currency: document.getElementById("bizCurrency").value,
+          subtotal: calc.subtotal, tax_total: calc.vatAmount, total: calc.total,
+          notes: document.getElementById("docNotes").value
+        };
+        const fullRecord = {
+          ...coreRecord,
+          payment_terms: document.getElementById("paymentTerms").value.trim(),
+          po_number: document.getElementById("poNumber").value.trim(),
+          customer_ref: document.getElementById("custRef").value.trim(),
+          project_ref: document.getElementById("projRef").value.trim(),
+          vat_enabled: document.getElementById("vatEnabled").value === "on",
+          vat_rate: calc.vatRate,
+          vat_mode: document.getElementById("vatMode").value,
+          discount_type: document.getElementById("docDiscountType").value,
+          discount_val: Math.max(0, Number(document.getElementById("docDiscountVal").value) || 0),
+          shipping_fee: calc.shipping,
+          extra_charge_label: document.getElementById("extraChargeLabel").value.trim(),
+          extra_charge_val: calc.extra,
+          terms: document.getElementById("docTerms").value
+        };
+
+        let doc = null, error = null;
+        if (editingDocId) {
+          ({ data: doc, error } = await sb.from("documents").update(fullRecord).eq("id", editingDocId).eq("user_id", currentUser.id).select().single());
+          if (error && /column|schema cache/i.test(error.message || "")) {
+            ({ data: doc, error } = await sb.from("documents").update(coreRecord).eq("id", editingDocId).eq("user_id", currentUser.id).select().single());
+          }
+        } else {
+          ({ data: doc, error } = await sb.from("documents").insert(fullRecord).select().single());
+          if (error && /column|schema cache/i.test(error.message || "")) {
+            ({ data: doc, error } = await sb.from("documents").insert(coreRecord).select().single());
+          }
+        }
+        if (error) return toast(friendlyError(error, `${docType === "quotation" ? "Quotation" : "Invoice"} ${docNumber} already exists. Change the number and try again.`), "err", true);
+
+        editingDocId = doc.id;
+        await sb.from("document_items").delete().eq("document_id", doc.id);
+        const rows = calc.computedRows.map(r => ({ document_id: doc.id, description: r.description, qty: r.qty, unit_price: r.rate, line_total: r.net }));
+        const { error: itemErr } = await sb.from("document_items").insert(rows);
+        if (itemErr) return toast(friendlyError(itemErr, "Document saved, but line items could not be stored."), "err", true);
+
+        const idx = documents.findIndex(x => String(x.id) === String(doc.id));
+        if (idx > -1) documents[idx] = doc; else documents.unshift(doc);
+        try { localStorage.setItem(localDocsKey(), JSON.stringify(documents)); } catch (_) {}
+
+        if (advanceAfterSave) {
+          editingDocId = null;
+          items = [{ description: "", qty: 1, unit: "ea", rate: 0, discount: 0, taxType: "standard" }];
+          document.getElementById("docNumber").value = nextNumber(document.getElementById("docPrefix").value, documents, docType);
+          syncDocTypeUI("draft");
+          renderItems();
+        }
+        renderDashboard(); renderPreview();
+        toast(
+          advanceAfterSave
+            ? `✓ Saved ${doc.doc_number}. Ready for the next document.`
+            : `✓ Saved ${doc.doc_number}. You can record payments right away.`,
+          "ok", true
+        );
+      } finally {
+        btn.disabled = false; btn.textContent = "Save Document";
+      }
+    }
+
+    function exportExcel() {
+      if (!window.XLSX) return toast("Excel library not loaded.", "err", true);
+      const calc = computeTotals();
+      const code = document.getElementById("bizCurrency").value;
+      const docNum = document.getElementById("docNumber").value || "INV-0001";
+      const cust = customers.find(c => String(c.id) === String(document.getElementById("customerSelect").value));
+      const rows = calc.computedRows.map(r => ({
+        Description: r.description, Qty: r.qty, Unit: r.unit, Rate: r.rate,
+        Discount: r.lineDisc, Tax: r.taxType, Total: r.net
+      }));
+      const wb = XLSX.utils.book_new();
+      const ws = XLSX.utils.json_to_sheet(rows);
+      XLSX.utils.sheet_append_sheet(wb, ws, "Line Items");
+      const sumWs = XLSX.utils.json_to_sheet([{
+        Document: docNum, Customer: cust?.name || "Walk-in", Currency: code,
+        Subtotal: calc.subtotal, Discount: calc.docDiscount, VAT: calc.vatAmount,
+        Shipping: calc.shipping, Extra: calc.extra, Total: calc.total
+      }]);
+      XLSX.utils.sheet_append_sheet(wb, sumWs, "Summary");
+      XLSX.writeFile(wb, `${docNum}.xlsx`);
+    }
+
+    function exportPdf() {
+      const JsPdf = window.jspdf?.jsPDF;
+      if (!JsPdf) return toast("PDF library not loaded.", "err", true);
+      const calc = computeTotals();
+      const code = document.getElementById("bizCurrency").value;
+      const docNum = document.getElementById("docNumber").value || "INV-0001";
+      const docType = document.getElementById("docType").value.toUpperCase();
+      const cust = customers.find(c => String(c.id) === String(document.getElementById("customerSelect").value));
+
+      const pdf = new JsPdf({ unit: "pt", format: "a4" });
+      let y = 48;
+      pdf.setFontSize(18);
+      pdf.text(document.getElementById("bizName").value || "Your Business", 40, y);
+      pdf.setFontSize(12);
+      pdf.text(`${docType} · ${docNum}`, 420, y);
+      y += 24;
+      pdf.setFontSize(10);
+      pdf.text(`Bill To: ${cust?.name || "Walk-in Customer"}`, 40, y);
+      pdf.text(`Status: ${document.getElementById("unifiedStatus").value}`, 420, y);
+      y += 24;
+
+      calc.computedRows.forEach(r => {
+        if (y > 720) { pdf.addPage(); y = 48; }
+        pdf.text(`${r.description || "-"} (${r.qty} ${r.unit})`, 40, y);
+        pdf.text(money(r.net, code), 490, y, { align: "right" });
+        y += 18;
+      });
+      y += 12;
+      pdf.setFontSize(12);
+      pdf.text(`Total: ${money(calc.total, code)}`, 490, y, { align: "right" });
+      pdf.save(`${docNum}.pdf`);
     }
 
     document.getElementById("signInBtn").addEventListener("click", () => handleAuth("signin"));
@@ -891,11 +1181,17 @@
     document.getElementById("signOutBtn").addEventListener("click", () => sb?.auth.signOut());
     document.getElementById("togglePwBtn").addEventListener("click", () => {
       const pw = document.getElementById("authPassword");
-      pw.type = pw.type === "password" ? "text" : "password";
+      const btn = document.getElementById("togglePwBtn");
+      const show = pw.type === "password";
+      pw.type = show ? "text" : "password";
+      btn.textContent = show ? "Hide" : "Show";
+      btn.setAttribute("aria-pressed", String(show));
     });
+    document.getElementById("importBridgeBtn").addEventListener("click", () => tryHydrateBridgeDraft(true));
 
     document.querySelectorAll(".step-chip").forEach(chip => {
       chip.addEventListener("click", () => {
+        document.querySelectorAll(".step-chip").forEach(c => c.classList.toggle("active", c === chip));
         const target = document.getElementById(chip.dataset.target);
         if (target?.tagName === "DETAILS") target.open = true;
         target?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -922,20 +1218,14 @@
     });
 
     document.getElementById("docType").addEventListener("change", () => {
-      syncDocTypeUI();
+      syncDocTypeUI("draft");
       if (!editingDocId) {
         const isQuote = document.getElementById("docType").value === "quotation";
         document.getElementById("docPrefix").value = isQuote ? "QUO-" : "INV-";
-        document.getElementById("docNumber").value = nextNumber(
-          document.getElementById("docPrefix").value,
-          documents,
-          document.getElementById("docType").value
-        );
+        document.getElementById("docNumber").value = nextNumber(document.getElementById("docPrefix").value, documents, document.getElementById("docType").value);
       }
       renderPreview();
     });
-
-    document.getElementById("quoteStatus").addEventListener("change", renderPreview);
 
     document.getElementById("bizLogoInput").addEventListener("change", e => {
       const file = e.target.files?.[0];
@@ -955,9 +1245,7 @@
       const bizName = document.getElementById("bizName").value.trim();
       const fullName = bizName || currentUser.user_metadata?.full_name || currentUser.email || "Account Owner";
       const payload = {
-        id: currentUser.id,
-        full_name: fullName,
-        business_name: bizName,
+        id: currentUser.id, full_name: fullName, business_name: bizName,
         business_email: document.getElementById("bizEmail").value.trim(),
         phone: document.getElementById("bizPhone").value.trim(),
         currency: document.getElementById("bizCurrency").value,
@@ -1090,88 +1378,30 @@
       editingDocId = null;
       items = [{ description: "", qty: 1, unit: "ea", rate: 0, discount: 0, taxType: "standard" }];
       document.getElementById("docNumber").value = nextNumber(document.getElementById("docPrefix").value, documents, document.getElementById("docType").value);
-      activeStatusSelect().value = "draft";
+      syncDocTypeUI("draft");
       renderItems(); renderPreview();
     });
 
-    document.getElementById("saveInvoiceBtn").addEventListener("click", async () => {
-      if (!currentUser?.id) return toast("Sign in first.", "err", true);
+    document.getElementById("duplicateDocBtn").addEventListener("click", () => {
+      editingDocId = null;
       const docType = document.getElementById("docType").value;
-      const docNumber = document.getElementById("docNumber").value.trim() || nextNumber(document.getElementById("docPrefix").value, documents, docType);
-      const calc = computeTotals();
-      const btn = document.getElementById("saveInvoiceBtn");
-      btn.disabled = true; btn.textContent = "Saving...";
-
-      try {
-        const coreRecord = {
-          user_id: currentUser.id,
-          customer_id: document.getElementById("customerSelect").value || null,
-          doc_type: docType, doc_number: docNumber,
-          issue_date: document.getElementById("issueDate").value || null,
-          due_date: document.getElementById("dueDate").value || null,
-          status: activeStatusSelect().value,
-          currency: document.getElementById("bizCurrency").value,
-          subtotal: calc.subtotal, tax_total: calc.vatAmount, total: calc.total,
-          notes: document.getElementById("docNotes").value
-        };
-        const fullRecord = {
-          ...coreRecord,
-          payment_terms: document.getElementById("paymentTerms").value.trim(),
-          po_number: document.getElementById("poNumber").value.trim(),
-          customer_ref: document.getElementById("custRef").value.trim(),
-          project_ref: document.getElementById("projRef").value.trim(),
-          vat_enabled: document.getElementById("vatEnabled").value === "on",
-          vat_rate: calc.vatRate,
-          vat_mode: document.getElementById("vatMode").value,
-          discount_type: document.getElementById("docDiscountType").value,
-          discount_val: Math.max(0, Number(document.getElementById("docDiscountVal").value) || 0),
-          shipping_fee: calc.shipping,
-          extra_charge_label: document.getElementById("extraChargeLabel").value.trim(),
-          extra_charge_val: calc.extra,
-          terms: document.getElementById("docTerms").value
-        };
-
-        let doc = null, error = null;
-        if (editingDocId) {
-          ({ data: doc, error } = await sb.from("documents").update(fullRecord).eq("id", editingDocId).eq("user_id", currentUser.id).select().single());
-          if (error && /column|schema cache/i.test(error.message || "")) {
-            ({ data: doc, error } = await sb.from("documents").update(coreRecord).eq("id", editingDocId).eq("user_id", currentUser.id).select().single());
-          }
-        } else {
-          ({ data: doc, error } = await sb.from("documents").insert(fullRecord).select().single());
-          if (error && /column|schema cache/i.test(error.message || "")) {
-            ({ data: doc, error } = await sb.from("documents").insert(coreRecord).select().single());
-          }
-        }
-        if (error) return toast(friendlyError(error, `${docType === "quotation" ? "Quotation" : "Invoice"} ${docNumber} already exists. Change the number and try again.`), "err", true);
-
-        editingDocId = doc.id;
-        await sb.from("document_items").delete().eq("document_id", doc.id);
-        const rows = calc.computedRows.map(r => ({ document_id: doc.id, description: r.description, qty: r.qty, unit_price: r.rate, line_total: r.net }));
-        const { error: itemErr } = await sb.from("document_items").insert(rows);
-        if (itemErr) return toast(friendlyError(itemErr, "Document saved, but line items could not be stored."), "err", true);
-
-        const idx = documents.findIndex(x => String(x.id) === String(doc.id));
-        if (idx > -1) documents[idx] = doc; else documents.unshift(doc);
-        localStorage.setItem(localDocsKey(), JSON.stringify(documents));
-        document.getElementById("docNumber").value = nextNumber(document.getElementById("docPrefix").value, documents, docType);
-        editingDocId = null;
-        renderDashboard(); renderPreview();
-        toast(`✓ ${docType === "quotation" ? "Quotation" : "Invoice"} ${doc.doc_number} saved! Ready for the next one.`, "ok", true);
-      } finally {
-        btn.disabled = false; btn.textContent = "Save Document";
-      }
+      document.getElementById("docNumber").value = nextNumber(document.getElementById("docPrefix").value, documents, docType);
+      syncDocTypeUI("draft");
+      renderPreview();
+      toast("Duplicated as a new draft with the next available number.", "ok", true);
     });
+
+    document.getElementById("saveInvoiceBtn").addEventListener("click", () => saveDocument({ advanceAfterSave: false }));
+    document.getElementById("saveAndNewBtn").addEventListener("click", () => saveDocument({ advanceAfterSave: true }));
 
     document.getElementById("convertQuoteBtn").addEventListener("click", () => {
       editingDocId = null;
       document.getElementById("docType").value = "invoice";
       document.getElementById("docPrefix").value = "INV-";
-      syncDocTypeUI();
-      document.getElementById("docStatus").value = "draft";
       document.getElementById("docNumber").value = nextNumber("INV-", documents, "invoice");
+      syncDocTypeUI("draft");
       renderPreview();
-      toast("Converted to a new invoice draft with a fresh number. Click Save Document to store it.", "ok", true);
+      toast("Converted to a new invoice draft. Click Save Document to store it.", "ok", true);
     });
 
     document.getElementById("recordPaymentBtn").addEventListener("click", async () => {
@@ -1187,22 +1417,37 @@
         reference: document.getElementById("payRef").value.trim()
       };
       payments.push(entry);
-      localStorage.setItem(localPaysKey(), JSON.stringify(payments));
+      try { localStorage.setItem(localPaysKey(), JSON.stringify(payments)); } catch (_) {}
+
       const calc = computeTotals();
       const paid = payments.filter(p => String(p.document_id) === String(editingDocId)).reduce((s, p) => s + Number(p.amount || 0), 0);
-      const nextStatus = paid >= calc.total - 0.005 ? "paid" : (paid > 0 ? "partially_paid" : document.getElementById("docStatus").value);
-      document.getElementById("docStatus").value = nextStatus;
+      const curStatus = document.getElementById("unifiedStatus").value;
+      const nextStatus = paid >= calc.total - 0.005 ? "paid" : (paid > 0 ? "partially_paid" : curStatus);
+
       if (sb && currentUser) {
-        await sb.from("payments").insert({ user_id: currentUser.id, document_id: editingDocId, payment_date: entry.payment_date, amount, method: entry.method, reference: entry.reference }).catch(() => {});
-        await sb.from("documents").update({ status: nextStatus }).eq("id", editingDocId).eq("user_id", currentUser.id);
-        const docIdx = documents.findIndex(d => String(d.id) === String(editingDocId));
-        if (docIdx > -1) documents[docIdx].status = nextStatus;
+        try {
+          const { error: payErr } = await sb.from("payments").insert({
+            user_id: currentUser.id, document_id: editingDocId, payment_date: entry.payment_date,
+            amount, method: entry.method, reference: entry.reference
+          });
+          if (payErr) toast(friendlyError(payErr, "Payment saved locally; sync failed."), "warn", true);
+          if (document.getElementById("docType").value === "invoice") {
+            syncDocTypeUI(nextStatus);
+            await sb.from("documents").update({ status: nextStatus }).eq("id", editingDocId).eq("user_id", currentUser.id);
+            const docIdx = documents.findIndex(d => String(d.id) === String(editingDocId));
+            if (docIdx > -1) documents[docIdx].status = nextStatus;
+          }
+        } catch (_) {
+          toast("Payment saved locally; network sync failed.", "warn", true);
+        }
       }
       document.getElementById("payAmount").value = ""; document.getElementById("payRef").value = "";
       renderDashboard(); renderPreview();
       toast("✓ Payment recorded and balance updated.", "ok", true);
     });
 
+    document.getElementById("exportPdfBtn").addEventListener("click", exportPdf);
+    document.getElementById("exportExcelBtn").addEventListener("click", exportExcel);
     document.getElementById("printBtn").addEventListener("click", () => window.print());
     document.getElementById("shareBtn").addEventListener("click", async () => {
       const url = window.location.href;
@@ -1223,6 +1468,7 @@
     document.getElementById("issueDate").value = today;
     document.getElementById("dueDate").value = today;
     document.getElementById("payDate").value = today;
+    syncDocTypeUI("draft");
     initSupabase();
     renderItems();
     renderPreview();
