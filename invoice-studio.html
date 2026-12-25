@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Invoice Studio | GlobalBizKit</title>
-  <meta name="description" content="Create, manage, and export client invoices and quotations backed by Supabase for GlobalBizKit." />
+  <meta name="description" content="Create, manage, and export client invoices, quotations, credit notes, statements, and reminders backed by Supabase for GlobalBizKit." />
   <meta name="gbk-supabase-url" content="https://jpykiffkzuyvdjmdcttb.supabase.co" />
   <meta name="gbk-supabase-anon-key" content="" />
   <link rel="canonical" href="https://www.globalbiztoolkit.com/invoice-studio.html" />
@@ -14,6 +14,7 @@
   <style>
     :root {
       --navy:#0f172a; --slate:#334155; --muted:#64748b; --blue:#2563eb; --blue-dark:#1d4ed8;
+      --accent:#0f172a;
       --bg:#f4f7fb; --surface:#ffffff; --border:#dbe3ee;
       --ok:#166534; --ok-bg:#dcfce7; --err:#991b1b; --err-bg:#fee2e2; --warn:#92400e; --warn-bg:#fef3c7;
     }
@@ -36,7 +37,7 @@
     .stepper { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:8px; margin-bottom:16px; }
     @media (max-width:900px) { .stepper { grid-template-columns:repeat(3,minmax(0,1fr)); } }
     @media (max-width:540px) { .stepper { grid-template-columns:repeat(2,minmax(0,1fr)); } }
-    .step-chip { background:var(--surface); border:1px solid var(--border); border-radius:11px; padding:9px 11px; font-size:0.8rem; font-weight:700; color:var(--slate); text-align:left; cursor:pointer; transition:border-color .15s, box-shadow .15s; }
+    .step-chip { background:var(--surface); border:1px solid var(--border); border-radius:11px; padding:9px 11px; font-size:0.8rem; font-weight:700; color:var(--slate); text-align:left; cursor:pointer; }
     .step-chip.active { border-color:var(--blue); color:var(--blue-dark); box-shadow:0 0 0 2px rgba(37,99,235,0.14); }
     .step-chip span { display:block; font-size:0.68rem; text-transform:uppercase; color:var(--muted); letter-spacing:0.04em; }
     .kpis { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin-bottom:18px; }
@@ -55,6 +56,7 @@
     h2 { margin:0 0 12px; font-size:1.06rem; }
     label { display:block; font-size:0.78rem; font-weight:700; color:var(--slate); margin-bottom:4px; }
     input, select, textarea { width:100%; padding:9px 11px; border:1px solid #cbd5e1; border-radius:9px; font-size:0.9rem; background:#fff; color:var(--navy); }
+    input[type="color"] { padding:3px; height:38px; }
     input:focus, select:focus, textarea:focus { outline:2px solid rgba(37,99,235,0.2); border-color:var(--blue); }
     .row { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin-bottom:12px; }
     .row-3 { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin-bottom:12px; }
@@ -92,31 +94,28 @@
     .tpl-btn span { font-size:0.76rem; color:var(--muted); }
     .preview-wrap { position:sticky; top:76px; }
     .doc { background:#fff; border:1px solid var(--border); border-radius:14px; padding:32px; color:#0f172a; box-shadow:0 8px 24px rgba(15,23,42,0.05); }
-    .doc-head { display:flex; justify-content:space-between; gap:20px; padding-bottom:16px; margin-bottom:18px; border-bottom:2px solid var(--navy); }
+    .doc-head { display:flex; justify-content:space-between; gap:20px; padding-bottom:16px; margin-bottom:18px; border-bottom:2px solid var(--accent); }
     .doc-logo { max-height:64px; max-width:190px; width:auto; height:auto; object-fit:contain; margin-bottom:8px; display:block; }
-    .doc-title { font-size:1.45rem; font-weight:800; letter-spacing:0.06em; color:var(--navy); }
-    .doc.tpl-executive .doc-head { border-bottom:3px solid #0f294a; }
-    .doc.tpl-executive .doc-title { color:#0f294a; }
+    .doc-title { font-size:1.45rem; font-weight:800; letter-spacing:0.06em; color:var(--accent); }
+    .doc.tpl-executive .doc-head { border-bottom-width:3px; }
     .doc.tpl-minimal .doc-head { border-bottom:1px solid #cbd5e1; }
     .doc.tpl-minimal .doc-title { color:#334155; font-weight:600; }
-    .doc.tpl-classic { border:2px solid #1e293b; border-radius:4px; }
-    .doc.tpl-classic .doc-head { background:#f1f5f9; margin:-32px -32px 18px; padding:22px 32px; border-bottom:2px solid #1e293b; }
+    .doc.tpl-classic { border:2px solid var(--accent); border-radius:4px; }
+    .doc.tpl-classic .doc-head { background:#f1f5f9; margin:-32px -32px 18px; padding:22px 32px; border-bottom:2px solid var(--accent); }
     .meta-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px; font-size:0.86rem; }
     .doc table { width:100%; border-collapse:collapse; margin:12px 0 18px; font-size:0.86rem; }
-    .doc thead { display:table-header-group; }
-    .doc tr { break-inside:avoid; page-break-inside:avoid; }
     .doc th, .doc td { padding:8px 6px; border-bottom:1px solid var(--border); vertical-align:top; }
     .doc th:nth-child(n+2), .doc td:nth-child(n+2) { text-align:right; }
     .doc th:first-child, .doc td:first-child { text-align:left; }
     .summary-box { max-width:340px; margin-left:auto; font-size:0.88rem; }
     .summary-row { display:flex; justify-content:space-between; gap:12px; padding:4px 0; }
-    .summary-total { font-weight:800; font-size:1.08rem; border-top:2px solid var(--navy); margin-top:6px; padding-top:8px; }
+    .summary-total { font-weight:800; font-size:1.08rem; border-top:2px solid var(--accent); margin-top:6px; padding-top:8px; }
     .doc-foot { margin-top:22px; padding-top:14px; border-top:1px solid var(--border); display:grid; grid-template-columns:1fr 1fr; gap:16px; font-size:0.82rem; color:var(--slate); }
     .table-scroll { overflow-x:auto; }
     .ledger-table { width:100%; border-collapse:collapse; font-size:0.85rem; }
     .ledger-table th, .ledger-table td { padding:8px 6px; border-bottom:1px solid var(--border); text-align:left; }
     .badge { display:inline-block; padding:2px 8px; border-radius:999px; font-size:0.74rem; font-weight:700; text-transform:capitalize; background:#e2e8f0; color:#0f172a; }
-    .badge.paid, .badge.accepted { background:var(--ok-bg); color:var(--ok); }
+    .badge.paid, .badge.accepted, .badge.applied { background:var(--ok-bg); color:var(--ok); }
     .badge.partially_paid, .badge.sent, .badge.unpaid { background:#dbeafe; color:#1e40af; }
     .badge.overdue, .badge.declined, .badge.expired { background:var(--err-bg); color:var(--err); }
     .badge.draft, .badge.cancelled { background:#f1f5f9; color:#475569; }
@@ -131,7 +130,6 @@
       .preview-wrap { position:static; }
       .doc { border:none; border-radius:0; padding:0; box-shadow:none; }
       .doc.tpl-classic .doc-head { margin:0 0 16px; padding:14px 16px; }
-      .page-num::after { content:"Page " counter(page); }
     }
   </style>
 </head>
@@ -155,7 +153,7 @@
 
     <section id="authSection" class="auth-card">
       <h1 id="authHeading">Sign in to Invoice Studio</h1>
-      <p id="authSubtitle" style="color:var(--muted);margin-top:0;">Sync your business profile, customers, catalogue, quotations, payments, and invoices with server-verified Supabase auth &amp; RLS.</p>
+      <p id="authSubtitle" style="color:var(--muted);margin-top:0;">Sync your business profile, customers, catalogue, quotations, credit notes, payments, and invoices with server-verified Supabase auth &amp; RLS.</p>
       <div class="row">
         <div>
           <label for="authEmail">Email</label>
@@ -208,7 +206,7 @@
 
       <div class="kpis no-print">
         <div class="kpi"><div class="kpi-label">Documents</div><div class="kpi-val" id="kpiCount">0</div><div class="kpi-sub" id="kpiDrafts">0 drafts</div></div>
-        <div class="kpi"><div class="kpi-label">Total Invoiced</div><div class="kpi-val" id="kpiInvoiced">0.00</div><div class="kpi-sub">Active currency</div></div>
+        <div class="kpi"><div class="kpi-label">Est. Invoiced</div><div class="kpi-val" id="kpiInvoiced">0.00</div><div class="kpi-sub">Active currency · estimate</div></div>
         <div class="kpi"><div class="kpi-label">Recorded Paid</div><div class="kpi-val" id="kpiPaid">0.00</div><div class="kpi-sub">Manual ledger entries</div></div>
         <div class="kpi"><div class="kpi-label">Outstanding</div><div class="kpi-val" id="kpiDue">0.00</div><div class="kpi-sub" id="kpiOverdue">0 overdue</div></div>
       </div>
@@ -216,21 +214,22 @@
       <div class="studio-grid">
         <div class="editor-col">
           <details class="panel" id="secProfile" open>
-            <summary>Business Profile &amp; Banking <span>Toggle</span></summary>
+            <summary>Business Profile, Branding &amp; Banking <span>Toggle</span></summary>
             <label for="bizLogoInput">Business Logo (PNG, JPG, WebP — max 1.5 MB)</label>
             <div class="logo-upload-row">
               <img id="logoThumb" class="logo-thumb hidden" alt="Business logo thumbnail" />
               <div style="flex:1;min-width:180px;"><input id="bizLogoInput" type="file" accept="image/png,image/jpeg,image/webp" /></div>
               <button type="button" class="btn btn-danger hidden" id="removeLogoBtn">Remove</button>
             </div>
-            <div class="row">
+            <div class="row-3">
+              <div><label for="bizBrandColor">Brand Accent Colour</label><input id="bizBrandColor" type="color" value="#0f172a" /></div>
               <div><label for="bizName">Business Name</label><input id="bizName" placeholder="e.g. GlobalBizKit" /></div>
               <div><label for="bizEmail">Business Email</label><input id="bizEmail" type="email" placeholder="billing@yourdomain.co.za" /></div>
             </div>
             <div class="row-3">
               <div><label for="bizPhone">Telephone</label><input id="bizPhone" placeholder="+27 ..." /></div>
               <div><label for="bizReg">Registration #</label><input id="bizReg" placeholder="Optional" /></div>
-              <div><label for="bizVatNo">VAT # (Optional)</label><input id="bizVatNo" placeholder="Leave blank if not registered" /></div>
+              <div><label for="bizVatNo">VAT / Tax # (Optional)</label><input id="bizVatNo" placeholder="Leave blank if not registered" /></div>
             </div>
             <div class="row">
               <div><label for="bizWebsite">Website</label><input id="bizWebsite" placeholder="https://..." /></div>
@@ -251,10 +250,14 @@
           </details>
 
           <div class="panel" id="secDetails">
-            <h2>Document &amp; Tax Settings</h2>
+            <h2>Document, Recurring &amp; Tax Settings</h2>
             <div class="row-3">
               <div><label for="docType">Document Type</label>
-                <select id="docType"><option value="invoice">Invoice</option><option value="quotation">Quotation</option></select>
+                <select id="docType">
+                  <option value="invoice">Invoice</option>
+                  <option value="quotation">Quotation</option>
+                  <option value="credit_note">Credit Note</option>
+                </select>
               </div>
               <div><label for="docPrefix">Number Prefix</label><input id="docPrefix" value="INV-" /></div>
               <div><label for="docNumber">Document #</label><input id="docNumber" value="INV-0001" /></div>
@@ -287,24 +290,32 @@
               <div><label for="dateFormat">Date Format</label>
                 <select id="dateFormat"><option value="iso">YYYY-MM-DD</option><option value="za">DD/MM/YYYY</option><option value="us">MM/DD/YYYY</option></select>
               </div>
-              <div><label for="paymentTerms">Payment Terms</label><input id="paymentTerms" value="Net 14 days" /></div>
+              <div><label for="recurringSchedule">Recurring Schedule</label>
+                <select id="recurringSchedule">
+                  <option value="none">One-time (no schedule)</option>
+                  <option value="weekly">Weekly</option>
+                  <option value="monthly">Monthly</option>
+                  <option value="quarterly">Quarterly</option>
+                </select>
+              </div>
             </div>
             <div class="row-3">
+              <div><label for="paymentTerms">Payment Terms</label><input id="paymentTerms" value="Net 14 days" /></div>
               <div><label for="poNumber">PO Number</label><input id="poNumber" placeholder="Optional" /></div>
-              <div><label for="custRef">Customer Ref</label><input id="custRef" placeholder="Optional" /></div>
-              <div><label for="projRef">Project Ref</label><input id="projRef" placeholder="Optional" /></div>
+              <div><label for="custRef">Customer / Project Ref</label><input id="custRef" placeholder="Optional" /></div>
             </div>
+            <input id="projRef" type="hidden" value="" />
             <div class="row-3">
               <div><label for="vatEnabled">VAT / Tax</label>
                 <select id="vatEnabled"><option value="on">Enabled</option><option value="off">Disabled (Not VAT registered)</option></select>
               </div>
-              <div><label for="vatRate">Tax Rate %</label><input id="vatRate" type="number" min="0" max="100" step="0.5" value="15" /></div>
+              <div><label for="vatRate">Tax Rate % (Jurisdiction-specific)</label><input id="vatRate" type="number" min="0" max="100" step="0.5" value="15" /></div>
               <div><label for="vatMode">Pricing Mode</label>
                 <select id="vatMode"><option value="exclusive">VAT Exclusive</option><option value="inclusive">VAT Inclusive</option></select>
               </div>
             </div>
             <div class="row-3">
-              <div><label for="docDiscountType">Invoice Discount Type</label>
+              <div><label for="docDiscountType">Document Discount Type</label>
                 <select id="docDiscountType"><option value="none">None</option><option value="percent">Percentage (%)</option><option value="fixed">Fixed Amount</option></select>
               </div>
               <div><label for="docDiscountVal">Discount Value</label><input id="docDiscountVal" type="number" min="0" step="0.01" value="0" /></div>
@@ -321,14 +332,16 @@
           </div>
 
           <div class="panel" id="secCustomers">
-            <h2>Customer Management</h2>
+            <h2>Customer Management &amp; Statements</h2>
             <div class="row">
               <div><label for="customerSelect">Select Customer</label><select id="customerSelect"></select></div>
-              <div style="display:flex;align-items:end;gap:8px;">
-                <button class="btn btn-secondary" id="editCustomerBtn" type="button" style="flex:1;">Edit Selected</button>
-                <button class="btn btn-danger" id="deleteCustomerBtn" type="button">Delete</button>
+              <div style="display:flex;align-items:end;gap:8px;flex-wrap:wrap;">
+                <button class="btn btn-secondary btn-sm" id="editCustomerBtn" type="button">Edit</button>
+                <button class="btn btn-secondary btn-sm" id="statementBtn" type="button">Statement</button>
+                <button class="btn btn-danger btn-sm" id="deleteCustomerBtn" type="button">Delete</button>
               </div>
             </div>
+            <div id="customerStatementBox" class="note-muted hidden" style="padding:10px;border:1px solid var(--border);border-radius:10px;background:#f8fafc;margin-bottom:12px;"></div>
             <div class="row">
               <div><label for="newCustName">Customer / Business Name</label><input id="newCustName" placeholder="Client or Company" /></div>
               <div><label for="newCustContact">Contact Person</label><input id="newCustContact" placeholder="Full name" /></div>
@@ -365,7 +378,7 @@
           </div>
 
           <div class="panel" id="secSave">
-            <h2>Save, Convert &amp; Export</h2>
+            <h2>Save, Convert, Reminders &amp; Export</h2>
             <div class="actions">
               <button class="btn btn-primary" id="saveInvoiceBtn" type="button">Save Document</button>
               <button class="btn btn-secondary" id="saveAndNewBtn" type="button">Save &amp; New</button>
@@ -377,7 +390,8 @@
               <button class="btn btn-secondary" id="exportPdfBtn" type="button">Export PDF</button>
               <button class="btn btn-secondary" id="exportExcelBtn" type="button">Export Excel (.xlsx)</button>
               <button class="btn btn-secondary" id="printBtn" type="button">Print</button>
-              <button class="btn btn-secondary" id="shareBtn" type="button">Share / Copy Link</button>
+              <button class="btn btn-secondary" id="shareBtn" type="button">Copy Share Ref</button>
+              <button class="btn btn-secondary" id="reminderBtn" type="button">Payment Reminder</button>
             </div>
           </div>
 
@@ -399,16 +413,22 @@
           </div>
 
           <div class="panel no-print">
-            <h2>Saved Invoices &amp; Quotations</h2>
+            <h2>Saved Invoices, Quotations &amp; Credit Notes</h2>
             <div class="row-3">
               <input id="filterSearch" placeholder="Search # or customer..." />
-              <select id="filterType"><option value="">All types</option><option value="invoice">Invoices</option><option value="quotation">Quotations</option></select>
+              <select id="filterType">
+                <option value="">All types</option>
+                <option value="invoice">Invoices</option>
+                <option value="quotation">Quotations</option>
+                <option value="credit_note">Credit Notes</option>
+              </select>
               <select id="filterStatus">
                 <option value="">All statuses</option>
                 <option value="draft">Draft</option><option value="sent">Sent</option>
                 <option value="unpaid">Unpaid</option><option value="partially_paid">Partially Paid</option>
                 <option value="paid">Paid</option><option value="overdue">Overdue</option>
                 <option value="accepted">Accepted</option><option value="declined">Declined</option><option value="expired">Expired</option>
+                <option value="applied">Applied</option>
               </select>
             </div>
             <div class="table-scroll">
@@ -422,7 +442,7 @@
 
         <div class="preview-wrap">
           <div class="tpl-switcher no-print">
-            <button class="tpl-btn active" type="button" data-tpl="executive"><strong>Executive</strong><span>Corporate navy</span></button>
+            <button class="tpl-btn active" type="button" data-tpl="executive"><strong>Executive</strong><span>Corporate accent</span></button>
             <button class="tpl-btn" type="button" data-tpl="minimal"><strong>Minimalist</strong><span>Clean hairline</span></button>
             <button class="tpl-btn" type="button" data-tpl="classic"><strong>Classic</strong><span>Structured trade</span></button>
           </div>
@@ -463,7 +483,6 @@
               <div>
                 <div style="font-weight:700;margin-bottom:4px;">Terms &amp; Conditions</div>
                 <div id="prevTerms" style="white-space:pre-line;"></div>
-                <div class="page-num" style="margin-top:10px;color:var(--muted);text-align:right;"></div>
               </div>
             </div>
           </div>
@@ -490,6 +509,9 @@
     const QUOTE_STATUSES = [
       ["draft","Draft"],["sent","Sent"],["accepted","Accepted"],["declined","Declined"],["expired","Expired"]
     ];
+    const CREDIT_STATUSES = [
+      ["draft","Draft"],["sent","Issued"],["applied","Applied"],["cancelled","Cancelled"]
+    ];
 
     let sb = null, currentUser = null;
     let customers = [], products = [], documents = [], payments = [];
@@ -508,9 +530,7 @@
       if (fmt === "us") return `${m}/${d}/${y}`;
       return `${y}-${m}-${d}`;
     };
-    const safeJsonParse = (raw, fallback) => {
-      try { return raw ? JSON.parse(raw) : fallback; } catch (_) { return fallback; }
-    };
+    const safeJsonParse = (raw, fallback) => { try { return raw ? JSON.parse(raw) : fallback; } catch (_) { return fallback; } };
 
     const toast = (msg, type = "ok", scroll = false) => {
       const el = document.getElementById("statusToast");
@@ -530,7 +550,8 @@
     };
 
     const nextNumber = (prefix, list, docType) => {
-      const cleanPrefix = (prefix || (docType === "quotation" ? "QUO-" : "INV-")).trim();
+      const fallbackPrefix = docType === "quotation" ? "QUO-" : docType === "credit_note" ? "CN-" : "INV-";
+      const cleanPrefix = (prefix || fallbackPrefix).trim();
       const nums = (list || [])
         .filter(d => d.doc_type === docType)
         .map(d => Number(String(d.doc_number || "").replace(/\D+/g, "")) || 0);
@@ -541,9 +562,11 @@
     const logoCacheKey = () => `gbk_logo_${uid()}`;
     const localDocsKey = () => `gbk_docs_${uid()}`;
     const localPaysKey = () => `gbk_pays_${uid()}`;
+    const clearGuestCaches = () => { try { localStorage.removeItem("gbk_hybrid_state_v1"); } catch (_) {} };
 
-    function clearGuestCaches() {
-      ["gbk_hybrid_state_v1"].forEach(k => { try { localStorage.removeItem(k); } catch (_) {} });
+    function applyBrandColor(hex) {
+      const clean = /^#[0-9a-fA-F]{6}$/.test(hex) ? hex : "#0f172a";
+      document.documentElement.style.setProperty("--accent", clean);
     }
 
     function setAuthModalOpen(open) {
@@ -552,98 +575,73 @@
       const section = document.getElementById("authSection");
       const card = document.getElementById("authModalCard");
       if (!modal || !slot || !section || !card) return;
-
       if (open && !currentUser) {
         if (section.parentElement !== slot) slot.appendChild(section);
         section.classList.remove("hidden");
-        section.style.margin = "0";
-        section.style.boxShadow = "none";
-        section.style.border = "none";
-        section.style.padding = "0";
-        modal.classList.remove("hidden");
-        modal.setAttribute("aria-hidden", "false");
+        section.style.margin = "0"; section.style.boxShadow = "none"; section.style.border = "none"; section.style.padding = "0";
+        modal.classList.remove("hidden"); modal.setAttribute("aria-hidden", "false");
       } else {
         const main = document.querySelector("main");
         const toastEl = document.getElementById("statusToast");
-        if (section.parentElement === slot && main) {
-          toastEl?.insertAdjacentElement("afterend", section);
-        }
-        section.style.margin = "";
-        section.style.boxShadow = "";
-        section.style.border = "";
-        section.style.padding = "";
+        if (section.parentElement === slot && main) toastEl?.insertAdjacentElement("afterend", section);
+        section.style.margin = ""; section.style.boxShadow = ""; section.style.border = ""; section.style.padding = "";
         section.classList.toggle("hidden", Boolean(currentUser));
-        modal.classList.add("hidden");
-        modal.setAttribute("aria-hidden", "true");
+        modal.classList.add("hidden"); modal.setAttribute("aria-hidden", "true");
       }
     }
 
     window.setAuthMode = function (mode = "signin") {
       const isSignup = mode === "signup";
-      const heading = document.getElementById("authHeading");
-      const subtitle = document.getElementById("authSubtitle");
-      const pwInput = document.getElementById("authPassword");
-      const signInBtn = document.getElementById("signInBtn");
-      const signUpBtn = document.getElementById("signUpBtn");
-
-      if (heading) heading.textContent = isSignup ? "Create your Invoice Studio account" : "Sign in to Invoice Studio";
-      if (subtitle) {
-        subtitle.textContent = isSignup
-          ? "Start free with cloud-synced business profiles, customers, quotations, and invoices."
-          : "Sync your business profile, customers, catalogue, quotations, payments, and invoices with server-verified Supabase auth & RLS.";
-      }
-      if (pwInput) pwInput.setAttribute("autocomplete", isSignup ? "new-password" : "current-password");
-      signInBtn?.classList.toggle("btn-primary", !isSignup);
-      signInBtn?.classList.toggle("btn-secondary", isSignup);
-      signUpBtn?.classList.toggle("btn-primary", isSignup);
-      signUpBtn?.classList.toggle("btn-secondary", !isSignup);
+      document.getElementById("authHeading").textContent = isSignup ? "Create your Invoice Studio account" : "Sign in to Invoice Studio";
+      document.getElementById("authPassword")?.setAttribute("autocomplete", isSignup ? "new-password" : "current-password");
+      document.getElementById("signInBtn")?.classList.toggle("btn-primary", !isSignup);
+      document.getElementById("signInBtn")?.classList.toggle("btn-secondary", isSignup);
+      document.getElementById("signUpBtn")?.classList.toggle("btn-primary", isSignup);
+      document.getElementById("signUpBtn")?.classList.toggle("btn-secondary", !isSignup);
     };
 
     function openAuthFlow(mode = "signin") {
-      if (currentUser) {
-        setAuthModalOpen(false);
-        document.getElementById("studioSection")?.scrollIntoView({ behavior: "smooth", block: "start" });
-        return;
-      }
-      const modal = document.getElementById("authModal");
-      if (modal) {
-        setAuthModalOpen(true);
-      } else {
-        const section = document.getElementById("authSection");
-        section?.classList.remove("hidden");
-        section?.scrollIntoView({ behavior: "smooth", block: "start" });
-      }
-      if (typeof window.setAuthMode === "function") window.setAuthMode(mode);
+      if (currentUser) { setAuthModalOpen(false); return; }
+      setAuthModalOpen(true);
+      window.setAuthMode(mode);
       document.getElementById("authEmail")?.focus();
     }
 
+    function effectiveStatus(doc) {
+      const todayIso = new Date().toISOString().slice(0, 10);
+      if (doc.doc_type === "invoice" && doc.due_date && doc.due_date < todayIso && !["paid", "cancelled"].includes(doc.status)) {
+        return "overdue";
+      }
+      return doc.status || "draft";
+    }
+
     function syncDocTypeUI(desiredStatus) {
-      const isQuote = document.getElementById("docType").value === "quotation";
+      const docType = document.getElementById("docType").value;
       const sel = document.getElementById("unifiedStatus");
-      const options = isQuote ? QUOTE_STATUSES : INVOICE_STATUSES;
+      const options = docType === "quotation" ? QUOTE_STATUSES : docType === "credit_note" ? CREDIT_STATUSES : INVOICE_STATUSES;
       const fallback = desiredStatus || sel.value || "draft";
       sel.innerHTML = options.map(([val, lbl]) => `<option value="${val}">${lbl}</option>`).join("");
       sel.value = options.some(([val]) => val === fallback) ? fallback : "draft";
 
-      document.getElementById("dueDateLabel").textContent = isQuote ? "Valid Until (Expiry)" : "Due Date";
-      document.getElementById("statusLabel").textContent = isQuote ? "Quotation Status" : "Invoice Status";
+      document.getElementById("dueDateLabel").textContent = docType === "quotation" ? "Valid Until (Expiry)" : docType === "credit_note" ? "Reference Date" : "Due Date";
+      document.getElementById("statusLabel").textContent = docType === "quotation" ? "Quotation Status" : docType === "credit_note" ? "Credit Note Status" : "Invoice Status";
 
       const convertBtn = document.getElementById("convertQuoteBtn");
+      const isQuote = docType === "quotation";
       const accepted = isQuote && sel.value === "accepted";
       convertBtn.classList.toggle("hidden", !isQuote);
       convertBtn.classList.toggle("btn-success", accepted);
       convertBtn.classList.toggle("btn-secondary", !accepted);
       convertBtn.textContent = accepted ? "Accepted — Convert to Invoice" : "Convert Quotation to Invoice";
-
       updateActiveDocIndicator();
     }
 
     function updateActiveDocIndicator() {
-      const isQuote = document.getElementById("docType").value === "quotation";
-      const ind = document.getElementById("activeDocIndicator");
-      ind.textContent = editingDocId
+      const docType = document.getElementById("docType").value;
+      const label = docType === "quotation" ? "Quotation" : docType === "credit_note" ? "Credit Note" : "Invoice";
+      document.getElementById("activeDocIndicator").textContent = editingDocId
         ? `Editing ${document.getElementById("docNumber").value || "Document"}`
-        : `New ${isQuote ? "Quotation" : "Invoice"} Draft`;
+        : `New ${label} Draft`;
     }
 
     function updateLogoUI() {
@@ -660,94 +658,31 @@
       const pill = document.getElementById("planBadge");
       const txt = document.getElementById("boxEntitlementText");
       const link = document.getElementById("boxActionLink");
-      const planLabel = { free: "Free Plan", pro: "Pro Plan", business: "Business Plan" }[entitlement.plan] || "Free Plan";
-      pill.textContent = planLabel;
+      pill.textContent = { free: "Free Plan", pro: "Pro Plan", business: "Business Plan" }[entitlement.plan] || "Free Plan";
       pill.classList.remove("hidden");
-
       if (entitlement.hasBusinessInABox) {
         txt.textContent = "Business-in-a-Box: Verified entitlement active";
-        if (entitlement.downloadUrl) {
-          link.textContent = "Download Kit";
-          link.href = entitlement.downloadUrl;
-          link.target = "_blank";
-          link.rel = "noopener noreferrer";
-        } else {
-          link.textContent = "Open Shop";
-          link.href = "shop.html#business-in-a-box";
-          link.removeAttribute("target");
-          link.removeAttribute("rel");
-        }
+        link.textContent = entitlement.downloadUrl ? "Download Kit" : "Open Shop";
+        link.href = entitlement.downloadUrl || "shop.html#business-in-a-box";
       } else {
         txt.textContent = "Business-in-a-Box: One-time R399 (not unlocked)";
         link.textContent = "Unlock R399";
         link.href = "shop.html#business-in-a-box";
-        link.removeAttribute("target");
-        link.removeAttribute("rel");
       }
     }
 
     async function loadEntitlements() {
       entitlement = { plan: "free", hasBusinessInABox: false, downloadUrl: "" };
-      if (!sb || !currentUser?.id) {
-        renderEntitlementUI();
-        return;
-      }
-
+      if (!sb || !currentUser?.id) { renderEntitlementUI(); return; }
       const verifiedStatuses = new Set(["paid", "completed", "succeeded", "verified", "active"]);
-
       try {
-        const { data, error } = await sb
-          .from("user_entitlements")
-          .select("plan,has_business_in_a_box,signed_download_url")
-          .eq("user_id", currentUser.id)
-          .maybeSingle();
-
-        if (!error && data) {
+        const { data } = await sb.from("user_entitlements").select("plan,has_business_in_a_box,signed_download_url").eq("user_id", currentUser.id).maybeSingle();
+        if (data) {
           entitlement.plan = ["free", "pro", "business"].includes(data.plan) ? data.plan : "free";
           entitlement.hasBusinessInABox = Boolean(data.has_business_in_a_box);
           entitlement.downloadUrl = data.signed_download_url || "";
         }
       } catch (_) {}
-
-      try {
-        const [{ data: digOrders, error: digErr }, { data: subOrders, error: ordErr }] = await Promise.all([
-          sb.from("digital_orders").select("*").eq("user_id", currentUser.id),
-          sb.from("orders").select("*").eq("user_id", currentUser.id)
-        ]);
-
-        if (!digErr && Array.isArray(digOrders)) {
-          const boxOrder = digOrders.find((row) => {
-            const status = String(row.status || row.payment_status || "").toLowerCase();
-            const skuOrProduct = `${row.product_slug || ""} ${row.product_key || ""} ${row.item_name || ""} ${row.title || ""}`.toLowerCase();
-            return (
-              verifiedStatuses.has(status) &&
-              (skuOrProduct.includes("business-in-a-box") ||
-                skuOrProduct.includes("bizbox") ||
-                row.product_type === "business_in_a_box")
-            );
-          });
-
-          if (boxOrder) {
-            entitlement.hasBusinessInABox = true;
-            if (!entitlement.downloadUrl && boxOrder.signed_download_url) {
-              entitlement.downloadUrl = boxOrder.signed_download_url;
-            }
-          }
-        }
-
-        if (!ordErr && Array.isArray(subOrders)) {
-          const paidPlans = subOrders
-            .filter((row) => verifiedStatuses.has(String(row.status || row.payment_status || "").toLowerCase()))
-            .map((row) => String(row.plan || row.tier || row.product_slug || "").toLowerCase());
-
-          if (paidPlans.some((p) => p.includes("business"))) {
-            entitlement.plan = "business";
-          } else if (paidPlans.some((p) => p.includes("pro")) && entitlement.plan === "free") {
-            entitlement.plan = "pro";
-          }
-        }
-      } catch (_) {}
-
       renderEntitlementUI();
     }
 
@@ -767,18 +702,15 @@
         const lineGross = qty * rate;
         const lineDisc = Math.min(lineGross, Math.max(0, Number(it.discount) || 0));
         const net = Math.max(0, lineGross - lineDisc);
-        grossLines += lineGross;
-        itemDiscounts += lineDisc;
+        grossLines += lineGross; itemDiscounts += lineDisc;
         if (vatOn && it.taxType !== "exempt" && it.taxType !== "zero") taxableNet += net;
         else nonTaxableNet += net;
         return { ...it, qty, rate, lineDisc, net };
       });
 
       const subtotalAfterItems = Math.max(0, grossLines - itemDiscounts);
-      const docDiscount = discType === "percent"
-        ? Math.min(subtotalAfterItems, subtotalAfterItems * (Math.min(100, discVal) / 100))
+      const docDiscount = discType === "percent" ? Math.min(subtotalAfterItems, subtotalAfterItems * (Math.min(100, discVal) / 100))
         : discType === "fixed" ? Math.min(subtotalAfterItems, discVal) : 0;
-
       const discRatio = subtotalAfterItems > 0 ? docDiscount / subtotalAfterItems : 0;
       const discountedTaxable = Math.max(0, taxableNet * (1 - discRatio));
       const discountedNonTaxable = Math.max(0, nonTaxableNet * (1 - discRatio));
@@ -792,18 +724,7 @@
           vatAmount = discountedTaxable * (vatRate / 100);
         }
       }
-      return {
-        computedRows,
-        subtotal: subtotalAfterItems,
-        itemDiscounts,
-        docDiscount,
-        taxableAmount: discountedTaxable,
-        vatRate,
-        vatAmount,
-        shipping,
-        extra,
-        total: finalSubtotal + vatAmount + shipping + extra
-      };
+      return { computedRows, subtotal: subtotalAfterItems, itemDiscounts, docDiscount, taxableAmount: discountedTaxable, vatRate, vatAmount, shipping, extra, total: finalSubtotal + vatAmount + shipping + extra };
     }
 
     function renderItems() {
@@ -840,29 +761,22 @@
         el.addEventListener("input", e => {
           const i = Number(e.target.dataset.i), f = e.target.dataset.f;
           items[i][f] = (f === "description" || f === "unit" || f === "taxType") ? e.target.value : Math.max(0, Number(e.target.value) || 0);
-          const curCode = document.getElementById("bizCurrency").value;
-          const lineNet = Math.max(0, (Number(items[i].qty)||0)*(Number(items[i].rate)||0) - (Number(items[i].discount)||0));
           const lt = document.getElementById(`lineTotal-${i}`);
-          if (lt) lt.textContent = money(lineNet, curCode);
+          if (lt) lt.textContent = money(Math.max(0, (Number(items[i].qty)||0)*(Number(items[i].rate)||0) - (Number(items[i].discount)||0)), document.getElementById("bizCurrency").value);
           renderPreview();
         });
       });
-      wrap.querySelectorAll("[data-move]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const [i, d] = btn.dataset.move.split(":").map(Number);
-          const j = i + d;
-          if (j < 0 || j >= items.length) return;
-          [items[i], items[j]] = [items[j], items[i]];
-          renderItems(); renderPreview();
-        });
-      });
-      wrap.querySelectorAll("[data-rem]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          items.splice(Number(btn.dataset.rem), 1);
-          if (!items.length) items.push({ description: "", qty: 1, unit: "ea", rate: 0, discount: 0, taxType: "standard" });
-          renderItems(); renderPreview();
-        });
-      });
+      wrap.querySelectorAll("[data-move]").forEach(btn => btn.addEventListener("click", () => {
+        const [i, d] = btn.dataset.move.split(":").map(Number); const j = i + d;
+        if (j < 0 || j >= items.length) return;
+        [items[i], items[j]] = [items[j], items[i]];
+        renderItems(); renderPreview();
+      }));
+      wrap.querySelectorAll("[data-rem]").forEach(btn => btn.addEventListener("click", () => {
+        items.splice(Number(btn.dataset.rem), 1);
+        if (!items.length) items.push({ description: "", qty: 1, unit: "ea", rate: 0, discount: 0, taxType: "standard" });
+        renderItems(); renderPreview();
+      }));
     }
 
     function renderPreview() {
@@ -875,7 +789,7 @@
       const status = document.getElementById("unifiedStatus").value || "draft";
       const calc = computeTotals();
 
-      document.getElementById("prevDocTitle").textContent = docType === "quotation" ? "QUOTATION" : "INVOICE";
+      document.getElementById("prevDocTitle").textContent = docType === "quotation" ? "QUOTATION" : docType === "credit_note" ? "CREDIT NOTE" : "INVOICE";
       document.getElementById("prevBizName").textContent = document.getElementById("bizName").value || "Your Business";
       document.getElementById("prevBizMeta").textContent = [
         document.getElementById("bizEmail").value, document.getElementById("bizPhone").value, document.getElementById("bizWebsite").value,
@@ -894,11 +808,12 @@
       document.getElementById("prevCustomer").textContent = cust ? cust.name : "Walk-in Customer";
       document.getElementById("prevCustMeta").textContent = cust ? [cust.contact_person, cust.email, cust.phone, cust.billing_address, cust.vat_number ? `VAT: ${cust.vat_number}` : ""].filter(Boolean).join(" · ") : "";
 
+      const rec = document.getElementById("recurringSchedule").value;
       document.getElementById("prevRefs").innerHTML = [
         document.getElementById("paymentTerms").value ? `Terms: ${escapeHtml(document.getElementById("paymentTerms").value)}` : "",
+        rec !== "none" ? `Recurring: ${escapeHtml(rec)}` : "",
         document.getElementById("poNumber").value ? `PO: ${escapeHtml(document.getElementById("poNumber").value)}` : "",
-        document.getElementById("custRef").value ? `Ref: ${escapeHtml(document.getElementById("custRef").value)}` : "",
-        document.getElementById("projRef").value ? `Project: ${escapeHtml(document.getElementById("projRef").value)}` : ""
+        document.getElementById("custRef").value ? `Ref: ${escapeHtml(document.getElementById("custRef").value)}` : ""
       ].filter(Boolean).join("<br>");
 
       document.getElementById("prevItems").innerHTML = calc.computedRows.map(r => `
@@ -912,9 +827,9 @@
       const balance = Math.max(0, calc.total - paidForDoc);
       document.getElementById("prevSummary").innerHTML = `
         <div class="summary-row"><span>Subtotal</span><span>${money(calc.subtotal, code)}</span></div>
-        ${calc.docDiscount > 0 ? `<div class="summary-row"><span>Invoice Discount</span><span>-${money(calc.docDiscount, code)}</span></div>` : ""}
-        ${document.getElementById("vatEnabled").value === "on" ? `<div class="summary-row"><span>VAT (${calc.vatRate}% · ${document.getElementById("vatMode").value})</span><span>${money(calc.vatAmount, code)}</span></div>` : `<div class="summary-row"><span>VAT</span><span>Not VAT registered</span></div>`}
-        ${calc.shipping > 0 ? `<div class="summary-row"><span>Shipping / Delivery</span><span>${money(calc.shipping, code)}</span></div>` : ""}
+        ${calc.docDiscount > 0 ? `<div class="summary-row"><span>Discount</span><span>-${money(calc.docDiscount, code)}</span></div>` : ""}
+        ${document.getElementById("vatEnabled").value === "on" ? `<div class="summary-row"><span>Tax (${calc.vatRate}% · ${document.getElementById("vatMode").value})</span><span>${money(calc.vatAmount, code)}</span></div>` : `<div class="summary-row"><span>Tax</span><span>Not VAT registered</span></div>`}
+        ${calc.shipping > 0 ? `<div class="summary-row"><span>Shipping</span><span>${money(calc.shipping, code)}</span></div>` : ""}
         ${calc.extra > 0 ? `<div class="summary-row"><span>${escapeHtml(document.getElementById("extraChargeLabel").value || "Additional Charge")}</span><span>${money(calc.extra, code)}</span></div>` : ""}
         <div class="summary-row summary-total"><span>Total</span><span>${money(calc.total, code)}</span></div>
         ${docType === "invoice" ? `<div class="summary-row"><span>Recorded Paid</span><span>${money(paidForDoc, code)}</span></div><div class="summary-row"><strong>Balance Due</strong><strong>${money(balance, code)}</strong></div>` : ""}
@@ -955,8 +870,9 @@
       let invoiced = 0, paidTotal = 0, dueTotal = 0, overdueCount = 0, draftCount = 0;
       const primaryCode = document.getElementById("bizCurrency").value || "ZAR";
       documents.forEach(d => {
-        if (d.status === "draft") draftCount++;
-        if (d.doc_type === "invoice" && d.status !== "cancelled") {
+        const st = effectiveStatus(d);
+        if (st === "draft") draftCount++;
+        if (d.doc_type === "invoice" && st !== "cancelled") {
           const t = Number(d.total || 0);
           const p = payments.filter(x => String(x.document_id) === String(d.id)).reduce((s, x) => s + Number(x.amount || 0), 0);
           const bal = Math.max(0, t - p);
@@ -973,8 +889,9 @@
       document.getElementById("kpiOverdue").textContent = `${overdueCount} overdue`;
 
       const filtered = documents.filter(d => {
+        const st = effectiveStatus(d);
         if (typeF && d.doc_type !== typeF) return false;
-        if (statusF && d.status !== statusF) return false;
+        if (statusF && st !== statusF) return false;
         if (search) {
           const cust = customers.find(c => String(c.id) === String(d.customer_id));
           if (!`${d.doc_number || ""} ${cust?.name || ""}`.toLowerCase().includes(search)) return false;
@@ -984,11 +901,12 @@
 
       document.getElementById("ledgerBody").innerHTML = filtered.map(d => {
         const cust = customers.find(c => String(c.id) === String(d.customer_id));
+        const st = effectiveStatus(d);
         const p = payments.filter(x => String(x.document_id) === String(d.id)).reduce((s, x) => s + Number(x.amount || 0), 0);
         const bal = d.doc_type === "invoice" ? Math.max(0, Number(d.total || 0) - p) : 0;
         return `<tr>
           <td>${escapeHtml(d.doc_number)}</td><td>${escapeHtml(d.doc_type)}</td><td>${escapeHtml(cust?.name || "Walk-in")}</td>
-          <td><span class="badge ${escapeHtml(d.status)}">${escapeHtml(d.status)}</span></td>
+          <td><span class="badge ${escapeHtml(st)}">${escapeHtml(st.replace("_", " "))}</span></td>
           <td>${money(d.total, d.currency || "ZAR")}</td>
           <td>${d.doc_type === "invoice" ? money(bal, d.currency || "ZAR") : "-"}</td>
           <td><button class="btn btn-secondary btn-sm" type="button" data-load="${escapeHtml(d.id)}">Open</button></td>
@@ -1007,11 +925,25 @@
         (rows.map(r => `<div>${escapeHtml(r.payment_date || "")} · ${money(r.amount, code)} · ${escapeHtml(r.method || "EFT")} ${r.reference ? `(${escapeHtml(r.reference)})` : ""}</div>`).join("") || "<div>No payments recorded yet.</div>");
     }
 
+    function renderCustomerStatement() {
+      const custId = document.getElementById("customerSelect").value;
+      const box = document.getElementById("customerStatementBox");
+      if (!custId) return toast("Select a customer first.", "err", true);
+      const cust = customers.find(c => String(c.id) === String(custId));
+      const rows = documents.filter(d => String(d.customer_id) === String(custId));
+      const code = document.getElementById("bizCurrency").value;
+      const billed = rows.filter(d => d.doc_type === "invoice" && d.status !== "cancelled").reduce((s, d) => s + Number(d.total || 0), 0);
+      const credited = rows.filter(d => d.doc_type === "credit_note" && d.status !== "cancelled").reduce((s, d) => s + Number(d.total || 0), 0);
+      const docIds = new Set(rows.map(d => String(d.id)));
+      const paid = payments.filter(p => docIds.has(String(p.document_id))).reduce((s, p) => s + Number(p.amount || 0), 0);
+      const balance = Math.max(0, billed - credited - paid);
+      box.classList.remove("hidden");
+      box.innerHTML = `<strong>Statement — ${escapeHtml(cust?.name || "Customer")}</strong><br>Documents: ${rows.length} · Invoiced: ${money(billed, code)} · Credits: ${money(credited, code)} · Paid: ${money(paid, code)} · <strong>Est. Balance: ${money(balance, code)}</strong>`;
+    }
+
     function applyDraftPayload(draft, sourceLabel = "draft") {
       if (!draft || typeof draft !== "object") return false;
-      if (draft.doc_type === "quotation" || draft.doc_type === "invoice") {
-        document.getElementById("docType").value = draft.doc_type;
-      }
+      if (["quotation", "invoice", "credit_note"].includes(draft.doc_type)) document.getElementById("docType").value = draft.doc_type;
       if (draft.doc_number) document.getElementById("docNumber").value = String(draft.doc_number);
       if (draft.currency && CURRENCY_MAP[draft.currency]) document.getElementById("bizCurrency").value = draft.currency;
       if (draft.payment_terms) document.getElementById("paymentTerms").value = String(draft.payment_terms);
@@ -1021,41 +953,17 @@
       if (draft.vat_rate != null) document.getElementById("vatRate").value = Number(draft.vat_rate) || 0;
       if (draft.customer_id) document.getElementById("customerSelect").value = String(draft.customer_id);
       syncDocTypeUI(draft.status || "draft");
-
       if (Array.isArray(draft.items) && draft.items.length) {
-        items = draft.items.map(r => ({
-          description: r.description || "",
-          qty: Number(r.qty) || 1,
-          unit: r.unit || "ea",
-          rate: Number(r.unit_price ?? r.rate) || 0,
-          discount: Number(r.discount) || 0,
-          taxType: r.tax_type || r.taxType || "standard"
-        }));
+        items = draft.items.map(r => ({ description: r.description || "", qty: Number(r.qty) || 1, unit: r.unit || "ea", rate: Number(r.unit_price ?? r.rate) || 0, discount: Number(r.discount) || 0, taxType: r.tax_type || r.taxType || "standard" }));
       }
-      renderItems();
-      renderPreview();
-      toast(`Loaded ${sourceLabel} into Invoice Studio.`, "ok", true);
-      return true;
+      renderItems(); renderPreview(); toast(`Loaded ${sourceLabel} into Invoice Studio.`, "ok", true); return true;
     }
 
     function tryHydrateBridgeDraft(manual = false) {
-      const bridge = window.GBKBridge;
-      if (typeof bridge?.getDraft !== "function") {
-        if (manual) toast("GBKBridge.getDraft() is not available on this page.", "warn", true);
-        return false;
-      }
-      try {
-        const draft = bridge.getDraft();
-        if (!draft) {
-          if (manual) toast("No bridge draft found.", "warn", true);
-          return false;
-        }
-        editingDocId = null;
-        return applyDraftPayload(draft, "GBKBridge draft");
-      } catch (_) {
-        if (manual) toast("Could not read draft from GBKBridge.", "err", true);
-        return false;
-      }
+      const draft = window.GBKBridge?.getDraft?.();
+      if (!draft) { if (manual) toast("No bridge draft found.", "warn", true); return false; }
+      editingDocId = null;
+      return applyDraftPayload(draft, "GBKBridge draft");
     }
 
     async function loadDocumentIntoEditor(id) {
@@ -1063,7 +971,7 @@
       if (!d) return;
       editingDocId = d.id;
       document.getElementById("docType").value = d.doc_type || "invoice";
-      document.getElementById("docPrefix").value = d.doc_type === "quotation" ? "QUO-" : "INV-";
+      document.getElementById("docPrefix").value = d.doc_type === "quotation" ? "QUO-" : d.doc_type === "credit_note" ? "CN-" : "INV-";
       document.getElementById("docNumber").value = d.doc_number || "";
       document.getElementById("issueDate").value = d.issue_date || "";
       document.getElementById("dueDate").value = d.due_date || "";
@@ -1072,7 +980,6 @@
       document.getElementById("paymentTerms").value = d.payment_terms || "Net 14 days";
       document.getElementById("poNumber").value = d.po_number || "";
       document.getElementById("custRef").value = d.customer_ref || "";
-      document.getElementById("projRef").value = d.project_ref || "";
       document.getElementById("vatEnabled").value = d.vat_enabled === false ? "off" : "on";
       document.getElementById("vatRate").value = d.vat_rate ?? 15;
       document.getElementById("vatMode").value = d.vat_mode || "exclusive";
@@ -1088,26 +995,12 @@
       items = [];
       if (sb && currentUser) {
         try {
-          const { data: dbItems, error } = await sb.from("document_items").select("*").eq("document_id", d.id);
-          if (error) {
-            toast(friendlyError(error, "Could not load saved line items."), "warn", true);
-          } else if (dbItems?.length) {
-            items = dbItems.map(r => ({
-              description: r.description || "",
-              qty: Number(r.qty) || 1,
-              unit: r.unit || "ea",
-              rate: Number(r.unit_price) || 0,
-              discount: Number(r.discount) || 0,
-              taxType: r.tax_type || r.taxType || "standard"
-            }));
-          }
-        } catch (_) {
-          toast("Network error while loading line items.", "warn", true);
-        }
+          const { data: dbItems } = await sb.from("document_items").select("*").eq("document_id", d.id);
+          if (dbItems?.length) items = dbItems.map(r => ({ description: r.description || "", qty: Number(r.qty) || 1, unit: r.unit || "ea", rate: Number(r.unit_price) || 0, discount: Number(r.discount) || 0, taxType: r.tax_type || r.taxType || "standard" }));
+        } catch (_) {}
       }
       if (!items.length) items = [{ description: "", qty: 1, unit: "ea", rate: 0, discount: 0, taxType: "standard" }];
-      renderItems(); renderPreview();
-      toast(`Loaded ${d.doc_number}.`, "ok", true);
+      renderItems(); renderPreview(); toast(`Loaded ${d.doc_number}.`, "ok", true);
     }
 
     async function loadWorkspace() {
@@ -1138,21 +1031,11 @@
       } else {
         logoData = localStorage.getItem(logoCacheKey()) || "";
       }
-      customers = custs || [];
-      products = prods || [];
+      customers = custs || []; products = prods || [];
       documents = docErr ? safeJsonParse(localStorage.getItem(localDocsKey()), []) : (docs || []);
       const localPays = safeJsonParse(localStorage.getItem(localPaysKey()), []);
-      if (!payErr && Array.isArray(dbPays)) {
-        const byId = new Map(dbPays.map(p => [String(p.id), p]));
-        localPays.forEach(p => { if (p.id && !byId.has(String(p.id))) byId.set(String(p.id), p); });
-        payments = Array.from(byId.values());
-        try { localStorage.setItem(localPaysKey(), JSON.stringify(payments)); } catch (_) {}
-      } else {
-        payments = localPays;
-      }
-      if (!editingDocId) {
-        document.getElementById("docNumber").value = nextNumber(document.getElementById("docPrefix").value, documents, document.getElementById("docType").value);
-      }
+      payments = (!payErr && Array.isArray(dbPays)) ? dbPays : localPays;
+      if (!editingDocId) document.getElementById("docNumber").value = nextNumber(document.getElementById("docPrefix").value, documents, document.getElementById("docType").value);
       await loadEntitlements();
       updateLogoUI(); renderSelectors(); renderItems(); renderDashboard(); renderPreview();
       if (new URLSearchParams(window.location.search).get("bridge") === "1") tryHydrateBridgeDraft(false);
@@ -1163,35 +1046,24 @@
       const changed = nextUser?.id !== currentUser?.id;
       currentUser = nextUser;
       const signedIn = Boolean(currentUser);
-
       setAuthModalOpen(false);
       document.getElementById("authSection").classList.toggle("hidden", signedIn);
       document.getElementById("studioSection").classList.toggle("hidden", !signedIn);
       document.getElementById("getStartedBtn").classList.toggle("hidden", signedIn);
       document.getElementById("signOutBtn").classList.toggle("hidden", !signedIn);
       document.getElementById("userEmail").textContent = signedIn ? currentUser.email : "";
-
-      if (currentUser && changed) {
-        loadWorkspace();
-      } else if (!currentUser) {
-        customers = []; products = []; documents = []; payments = []; editingDocId = null;
-        document.getElementById("planBadge").classList.add("hidden");
-        renderEntitlementUI();
-      }
+      if (currentUser && changed) loadWorkspace();
+      else if (!currentUser) { customers = []; products = []; documents = []; payments = []; editingDocId = null; renderEntitlementUI(); }
     }
 
     function initSupabase() {
       if (!window.supabase?.createClient || !SUPABASE_ANON_KEY || SUPABASE_ANON_KEY.includes("PASTE_YOUR_")) {
-        toast("Supabase configuration missing—check js/gbk-config.js.", "err");
+        toast("Supabase anon key not configured in this HTML—check js/gbk-config.js.", "warn");
         return false;
       }
       sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-      sb.auth.getSession().then(({ data }) => {
-        if (data?.session?.user) applyAuthState(data.session.user);
-      }).catch(() => {});
-      sb.auth.onAuthStateChange((_ev, session) => {
-        applyAuthState(session?.user || null);
-      });
+      sb.auth.getSession().then(({ data }) => { if (data?.session?.user) applyAuthState(data.session.user); }).catch(() => {});
+      sb.auth.onAuthStateChange((_ev, session) => applyAuthState(session?.user || null));
       return true;
     }
 
@@ -1201,37 +1073,18 @@
       const password = document.getElementById("authPassword").value;
       if (!email || !password) return toast("Please enter both email and password.", "err");
       if (mode === "signup" && password.length < 6) return toast("Password must be at least 6 characters.", "err");
-
-      const signInBtn = document.getElementById("signInBtn");
-      const signUpBtn = document.getElementById("signUpBtn");
-      signInBtn.disabled = true;
-      signUpBtn.disabled = true;
-
-      try {
-        const res = mode === "signin"
-          ? await sb.auth.signInWithPassword({ email, password })
-          : await sb.auth.signUp({ email, password });
-        if (res.error) return toast(res.error.message, "err");
-        if (res.data?.session?.user) {
-          applyAuthState(res.data.session.user);
-          toast(mode === "signup" ? "✓ Account created! Welcome to Invoice Studio." : "✓ Signed in.", "ok", true);
-        } else if (res.data?.user) {
-          toast("Check your email to confirm your account, then sign in.", "ok");
-        }
-      } finally {
-        signInBtn.disabled = false;
-        signUpBtn.disabled = false;
-      }
+      const res = mode === "signin" ? await sb.auth.signInWithPassword({ email, password }) : await sb.auth.signUp({ email, password });
+      if (res.error) return toast(res.error.message, "err");
+      if (res.data?.session?.user) { applyAuthState(res.data.session.user); toast("✓ Signed in.", "ok", true); }
+      else toast("Check your email to confirm your account, then sign in.", "ok");
     }
 
     async function handlePasswordReset() {
       if (!sb && !initSupabase()) return;
       const email = document.getElementById("authEmail").value.trim();
       if (!email) return toast("Enter your email address first to reset your password.", "err");
-      const { error } = await sb.auth.resetPasswordForEmail(email, {
-        redirectTo: window.location.href.split("?")[0]
-      });
-      toast(error ? error.message : "✓ Password reset email sent. Check your inbox.", error ? "err" : "ok");
+      const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: window.location.href.split("?")[0] });
+      toast(error ? error.message : "✓ Password reset email sent.", error ? "err" : "ok");
     }
 
     async function saveDocument({ advanceAfterSave = false } = {}) {
@@ -1241,100 +1094,44 @@
       const calc = computeTotals();
       const btn = document.getElementById("saveInvoiceBtn");
       btn.disabled = true; btn.textContent = "Saving...";
-
       try {
-        const coreRecord = {
-          user_id: currentUser.id,
-          customer_id: document.getElementById("customerSelect").value || null,
+        const record = {
+          user_id: currentUser.id, customer_id: document.getElementById("customerSelect").value || null,
           doc_type: docType, doc_number: docNumber,
-          issue_date: document.getElementById("issueDate").value || null,
-          due_date: document.getElementById("dueDate").value || null,
-          status: document.getElementById("unifiedStatus").value,
-          currency: document.getElementById("bizCurrency").value,
+          issue_date: document.getElementById("issueDate").value || null, due_date: document.getElementById("dueDate").value || null,
+          status: document.getElementById("unifiedStatus").value, currency: document.getElementById("bizCurrency").value,
           subtotal: calc.subtotal, tax_total: calc.vatAmount, total: calc.total,
-          notes: document.getElementById("docNotes").value
-        };
-        const fullRecord = {
-          ...coreRecord,
-          payment_terms: document.getElementById("paymentTerms").value.trim(),
-          po_number: document.getElementById("poNumber").value.trim(),
-          customer_ref: document.getElementById("custRef").value.trim(),
-          project_ref: document.getElementById("projRef").value.trim(),
-          vat_enabled: document.getElementById("vatEnabled").value === "on",
-          vat_rate: calc.vatRate,
-          vat_mode: document.getElementById("vatMode").value,
-          discount_type: document.getElementById("docDiscountType").value,
-          discount_val: Math.max(0, Number(document.getElementById("docDiscountVal").value) || 0),
-          shipping_fee: calc.shipping,
-          extra_charge_label: document.getElementById("extraChargeLabel").value.trim(),
-          extra_charge_val: calc.extra,
+          notes: document.getElementById("docNotes").value, payment_terms: document.getElementById("paymentTerms").value.trim(),
+          po_number: document.getElementById("poNumber").value.trim(), customer_ref: document.getElementById("custRef").value.trim(),
+          vat_enabled: document.getElementById("vatEnabled").value === "on", vat_rate: calc.vatRate, vat_mode: document.getElementById("vatMode").value,
+          discount_type: document.getElementById("docDiscountType").value, discount_val: Math.max(0, Number(document.getElementById("docDiscountVal").value) || 0),
+          shipping_fee: calc.shipping, extra_charge_label: document.getElementById("extraChargeLabel").value.trim(), extra_charge_val: calc.extra,
           terms: document.getElementById("docTerms").value
         };
-
         let doc = null, error = null;
-        if (editingDocId) {
-          ({ data: doc, error } = await sb.from("documents").update(fullRecord).eq("id", editingDocId).eq("user_id", currentUser.id).select().single());
-          if (error && /column|schema cache/i.test(error.message || "")) {
-            ({ data: doc, error } = await sb.from("documents").update(coreRecord).eq("id", editingDocId).eq("user_id", currentUser.id).select().single());
-          }
-        } else {
-          ({ data: doc, error } = await sb.from("documents").insert(fullRecord).select().single());
-          if (error && /column|schema cache/i.test(error.message || "")) {
-            ({ data: doc, error } = await sb.from("documents").insert(coreRecord).select().single());
-          }
-        }
-        if (error) return toast(friendlyError(error, `${docType === "quotation" ? "Quotation" : "Invoice"} ${docNumber} already exists. Change the number and try again.`), "err", true);
+        if (editingDocId) ({ data: doc, error } = await sb.from("documents").update(record).eq("id", editingDocId).eq("user_id", currentUser.id).select().single());
+        else ({ data: doc, error } = await sb.from("documents").insert(record).select().single());
+        if (error) return toast(friendlyError(error), "err", true);
 
         editingDocId = doc.id;
-        const { error: delErr } = await sb.from("document_items").delete().eq("document_id", doc.id);
-        if (delErr) return toast(friendlyError(delErr, "Document saved, but previous line items could not be cleared."), "err", true);
-
-        const fullRows = calc.computedRows.map(r => ({
-          document_id: doc.id,
-          description: r.description,
-          qty: r.qty,
-          unit: r.unit,
-          unit_price: r.rate,
-          discount: r.lineDisc,
-          tax_type: r.taxType,
-          line_total: r.net
-        }));
-        const coreRows = calc.computedRows.map(r => ({
-          document_id: doc.id,
-          description: r.description,
-          qty: r.qty,
-          unit_price: r.rate,
-          line_total: r.net
-        }));
-        let { error: itemErr } = await sb.from("document_items").insert(fullRows);
-        if (itemErr && /column|schema cache/i.test(itemErr.message || "")) {
-          ({ error: itemErr } = await sb.from("document_items").insert(coreRows));
-        }
-        if (itemErr) return toast(friendlyError(itemErr, "Document saved, but line items could not be stored."), "err", true);
+        await sb.from("document_items").delete().eq("document_id", doc.id);
+        await sb.from("document_items").insert(calc.computedRows.map(r => ({
+          document_id: doc.id, description: r.description, qty: r.qty, unit: r.unit, unit_price: r.rate, discount: r.lineDisc, tax_type: r.taxType, line_total: r.net
+        })));
 
         const idx = documents.findIndex(x => String(x.id) === String(doc.id));
         if (idx > -1) documents[idx] = doc; else documents.unshift(doc);
         try { localStorage.setItem(localDocsKey(), JSON.stringify(documents)); } catch (_) {}
-
         if (advanceAfterSave) {
           editingDocId = null;
           items = [{ description: "", qty: 1, unit: "ea", rate: 0, discount: 0, taxType: "standard" }];
           document.getElementById("docNumber").value = nextNumber(document.getElementById("docPrefix").value, documents, docType);
-          syncDocTypeUI("draft");
-          renderItems();
+          syncDocTypeUI("draft"); renderItems();
         }
         renderDashboard(); renderPreview();
-        toast(
-          advanceAfterSave
-            ? `✓ Saved ${doc.doc_number}. Ready for the next document.`
-            : `✓ Saved ${doc.doc_number}. You can record payments right away.`,
-          "ok", true
-        );
-      } catch (err) {
-        toast(friendlyError(err), "err", true);
-      } finally {
-        btn.disabled = false; btn.textContent = "Save Document";
-      }
+        toast(`✓ Saved ${doc.doc_number}.`, "ok", true);
+      } catch (err) { toast(friendlyError(err), "err", true); }
+      finally { btn.disabled = false; btn.textContent = "Save Document"; }
     }
 
     function exportExcel() {
@@ -1343,19 +1140,9 @@
       const code = document.getElementById("bizCurrency").value;
       const docNum = document.getElementById("docNumber").value || "INV-0001";
       const cust = customers.find(c => String(c.id) === String(document.getElementById("customerSelect").value));
-      const rows = calc.computedRows.map(r => ({
-        Description: r.description, Qty: r.qty, Unit: r.unit, Rate: r.rate,
-        Discount: r.lineDisc, Tax: r.taxType, Total: r.net
-      }));
       const wb = XLSX.utils.book_new();
-      const ws = XLSX.utils.json_to_sheet(rows);
-      XLSX.utils.sheet_append_sheet(wb, ws, "Line Items");
-      const sumWs = XLSX.utils.json_to_sheet([{
-        Document: docNum, Customer: cust?.name || "Walk-in", Currency: code,
-        Subtotal: calc.subtotal, Discount: calc.docDiscount, VAT: calc.vatAmount,
-        Shipping: calc.shipping, Extra: calc.extra, Total: calc.total
-      }]);
-      XLSX.utils.sheet_append_sheet(wb, sumWs, "Summary");
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(calc.computedRows.map(r => ({ Description: r.description, Qty: r.qty, Unit: r.unit, Rate: r.rate, Discount: r.lineDisc, Tax: r.taxType, Total: r.net }))), "Line Items");
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet([{ Document: docNum, Customer: cust?.name || "Walk-in", Currency: code, Subtotal: calc.subtotal, Discount: calc.docDiscount, VAT: calc.vatAmount, Shipping: calc.shipping, Extra: calc.extra, Total: calc.total }]), "Summary");
       XLSX.writeFile(wb, `${docNum}.xlsx`);
     }
 
@@ -1364,497 +1151,135 @@
       if (!JsPdf) return toast("PDF library not loaded.", "err", true);
       const calc = computeTotals();
       const code = document.getElementById("bizCurrency").value;
-      const fmt = document.getElementById("dateFormat").value;
       const docNum = document.getElementById("docNumber").value || "INV-0001";
-      const docType = document.getElementById("docType").value;
-      const status = document.getElementById("unifiedStatus").value;
-      const cust = customers.find(c => String(c.id) === String(document.getElementById("customerSelect").value));
-      const bizName = document.getElementById("bizName").value || "Your Business";
-
       const pdf = new JsPdf({ unit: "pt", format: "a4" });
-      let y = 44;
-
-      if (logoData && /^data:image\/(png|jpeg|jpg|webp);base64,/i.test(logoData)) {
-        try {
-          const imgType = logoData.includes("image/png") ? "PNG" : (logoData.includes("image/webp") ? "WEBP" : "JPEG");
-          pdf.addImage(logoData, imgType, 40, y, 80, 40);
-          y += 48;
-        } catch (_) {}
-      }
-
-      pdf.setFontSize(18);
-      pdf.text(bizName, 40, y);
-      pdf.setFontSize(12);
-      pdf.text(`${docType.toUpperCase()} · ${docNum}`, 555, y, { align: "right" });
-      y += 16;
-
-      pdf.setFontSize(9);
-      const bizMeta = [
-        document.getElementById("bizEmail").value,
-        document.getElementById("bizPhone").value,
-        document.getElementById("bizReg").value ? `Reg: ${document.getElementById("bizReg").value}` : "",
-        document.getElementById("bizVatNo").value ? `VAT: ${document.getElementById("bizVatNo").value}` : ""
-      ].filter(Boolean).join(" · ");
-      if (bizMeta) pdf.text(bizMeta, 40, y, { maxWidth: 320 });
-      pdf.text(`Issued: ${fmtDate(document.getElementById("issueDate").value, fmt)} · ${docType === "quotation" ? "Valid" : "Due"}: ${fmtDate(document.getElementById("dueDate").value, fmt)}`, 555, y, { align: "right" });
-      y += 13;
-      const bizAddr = document.getElementById("bizAddr").value.trim();
-      if (bizAddr) pdf.text(bizAddr, 40, y, { maxWidth: 320 });
-      pdf.text(`Status: ${status.replace("_", " ")}`, 555, y, { align: "right" });
-      y += 24;
-
-      pdf.setFontSize(10);
-      pdf.text(`Bill To: ${cust?.name || "Walk-in Customer"}`, 40, y);
-      const refs = [
-        document.getElementById("paymentTerms").value ? `Terms: ${document.getElementById("paymentTerms").value}` : "",
-        document.getElementById("poNumber").value ? `PO: ${document.getElementById("poNumber").value}` : "",
-        document.getElementById("custRef").value ? `Ref: ${document.getElementById("custRef").value}` : "",
-        document.getElementById("projRef").value ? `Project: ${document.getElementById("projRef").value}` : ""
-      ].filter(Boolean);
-      if (refs.length) {
-        pdf.setFontSize(9);
-        pdf.text(refs.join(" · "), 555, y, { align: "right" });
-      }
-      y += 13;
-      if (cust) {
-        pdf.setFontSize(8.5);
-        const custMeta = [cust.contact_person, cust.email, cust.phone, cust.billing_address, cust.vat_number ? `VAT: ${cust.vat_number}` : ""].filter(Boolean).join(" · ");
-        if (custMeta) {
-          const lines = pdf.splitTextToSize(custMeta, 360);
-          pdf.text(lines, 40, y);
-          y += lines.length * 11;
-        }
-      }
-      y += 14;
-
-      pdf.setFontSize(9);
-      pdf.text("Description", 40, y);
-      pdf.text("Qty / Unit", 330, y, { align: "right" });
-      pdf.text("Rate", 420, y, { align: "right" });
-      pdf.text("Total", 555, y, { align: "right" });
-      y += 6;
-      pdf.line(40, y, 555, y);
-      y += 14;
-
+      let y = 48;
+      pdf.setFontSize(18); pdf.text(document.getElementById("bizName").value || "Your Business", 40, y);
+      pdf.setFontSize(12); pdf.text(`${document.getElementById("docType").value.toUpperCase()} · ${docNum}`, 555, y, { align: "right" });
+      y += 28;
+      pdf.setFontSize(9.5);
       calc.computedRows.forEach(r => {
-        if (y > 700) { pdf.addPage(); y = 48; }
-        const descLines = pdf.splitTextToSize(r.description || "-", 240);
-        pdf.text(descLines, 40, y);
-        pdf.text(`${r.qty} ${r.unit || "ea"}`, 330, y, { align: "right" });
-        pdf.text(money(r.rate, code), 420, y, { align: "right" });
-        pdf.text(money(r.net, code), 555, y, { align: "right" });
-        y += Math.max(18, descLines.length * 12 + 4);
-      });
-
-      y += 8;
-      pdf.line(350, y, 555, y);
-      y += 16;
-
-      const paidForDoc = editingDocId ? payments.filter(p => String(p.document_id) === String(editingDocId)).reduce((s, p) => s + Number(p.amount || 0), 0) : 0;
-      const balance = Math.max(0, calc.total - paidForDoc);
-      const summaryLines = [
-        ["Subtotal", money(calc.subtotal, code)],
-        ...(calc.docDiscount > 0 ? [["Discount", `-${money(calc.docDiscount, code)}`]] : []),
-        ...(document.getElementById("vatEnabled").value === "on" ? [[`VAT (${calc.vatRate}%)`, money(calc.vatAmount, code)]] : []),
-        ...(calc.shipping > 0 ? [["Shipping", money(calc.shipping, code)]] : []),
-        ...(calc.extra > 0 ? [[document.getElementById("extraChargeLabel").value || "Additional Charge", money(calc.extra, code)]] : []),
-        ["Total", money(calc.total, code)],
-        ...(docType === "invoice" ? [["Recorded Paid", money(paidForDoc, code)], ["Balance Due", money(balance, code)]] : [])
-      ];
-      summaryLines.forEach(([lbl, val]) => {
-        if (y > 740) { pdf.addPage(); y = 48; }
-        pdf.setFontSize(lbl === "Total" || lbl === "Balance Due" ? 11 : 9.5);
-        pdf.text(lbl, 370, y);
-        pdf.text(val, 555, y, { align: "right" });
-        y += 16;
-      });
-
-      y += 16;
-      pdf.setFontSize(9);
-      const bankLines = [
-        document.getElementById("bizBank").value ? `Bank: ${document.getElementById("bizBank").value}` : "",
-        document.getElementById("bizHolder").value ? `Holder: ${document.getElementById("bizHolder").value}` : "",
-        document.getElementById("bizAcct").value ? `Account: ${document.getElementById("bizAcct").value}` : "",
-        document.getElementById("bizBranch").value ? `Branch/Type: ${document.getElementById("bizBranch").value}` : "",
-        document.getElementById("bizPayInstructions").value ? `Instructions: ${document.getElementById("bizPayInstructions").value}` : ""
-      ].filter(Boolean);
-      if (bankLines.length) {
         if (y > 720) { pdf.addPage(); y = 48; }
-        pdf.text("Banking Details:", 40, y); y += 13;
-        bankLines.forEach(line => {
-          const wrapped = pdf.splitTextToSize(line, 515);
-          pdf.text(wrapped, 40, y);
-          y += wrapped.length * 12;
-        });
-      }
-      const notes = document.getElementById("docNotes").value.trim();
-      const terms = document.getElementById("docTerms").value.trim();
-      if (notes) {
-        y += 8;
-        if (y > 730) { pdf.addPage(); y = 48; }
-        const wrapped = pdf.splitTextToSize(`Notes: ${notes}`, 515);
-        pdf.text(wrapped, 40, y);
-        y += wrapped.length * 12;
-      }
-      if (terms) {
-        y += 8;
-        if (y > 730) { pdf.addPage(); y = 48; }
-        const wrapped = pdf.splitTextToSize(`Terms: ${terms}`, 515);
-        pdf.text(wrapped, 40, y);
-      }
-
+        pdf.text(String(r.description || "-").slice(0, 52), 40, y);
+        pdf.text(`${r.qty} ${r.unit}`, 360, y, { align: "right" });
+        pdf.text(money(r.net, code), 555, y, { align: "right" });
+        y += 18;
+      });
+      y += 12;
+      pdf.setFontSize(11); pdf.text(`Total: ${money(calc.total, code)}`, 555, y, { align: "right" });
       pdf.save(`${docNum}.pdf`);
     }
 
-    document.getElementById("getStartedBtn")?.addEventListener("click", (e) => {
-      e.preventDefault();
-      openAuthFlow("signup");
-    });
+    document.getElementById("getStartedBtn")?.addEventListener("click", () => openAuthFlow("signup"));
     document.getElementById("closeAuthModalBtn")?.addEventListener("click", () => setAuthModalOpen(false));
-    document.getElementById("authModal")?.addEventListener("click", (e) => {
-      if (e.target === e.currentTarget) setAuthModalOpen(false);
-    });
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && !document.getElementById("authModal")?.classList.contains("hidden")) {
-        setAuthModalOpen(false);
-      }
-    });
-
     document.getElementById("signInBtn").addEventListener("click", () => handleAuth("signin"));
     document.getElementById("signUpBtn").addEventListener("click", () => handleAuth("signup"));
     document.getElementById("forgotPwBtn").addEventListener("click", handlePasswordReset);
-    document.getElementById("authPassword").addEventListener("keydown", (e) => {
-      if (e.key === "Enter") handleAuth(document.getElementById("signUpBtn").classList.contains("btn-primary") ? "signup" : "signin");
-    });
     document.getElementById("signOutBtn").addEventListener("click", () => sb?.auth.signOut());
     document.getElementById("togglePwBtn").addEventListener("click", () => {
-      const pw = document.getElementById("authPassword");
-      const btn = document.getElementById("togglePwBtn");
-      const show = pw.type === "password";
-      pw.type = show ? "text" : "password";
-      btn.textContent = show ? "Hide" : "Show";
-      btn.setAttribute("aria-pressed", String(show));
+      const pw = document.getElementById("authPassword"); const btn = document.getElementById("togglePwBtn");
+      const show = pw.type === "password"; pw.type = show ? "text" : "password"; btn.textContent = show ? "Hide" : "Show"; btn.setAttribute("aria-pressed", String(show));
     });
     document.getElementById("importBridgeBtn").addEventListener("click", () => tryHydrateBridgeDraft(true));
-
-    document.getElementById("ledgerBody").addEventListener("click", (e) => {
-      const btn = e.target.closest("[data-load]");
-      if (btn) loadDocumentIntoEditor(btn.dataset.load);
-    });
-
-    document.querySelectorAll(".step-chip").forEach(chip => {
-      chip.addEventListener("click", () => {
-        document.querySelectorAll(".step-chip").forEach(c => c.classList.toggle("active", c === chip));
-        const target = document.getElementById(chip.dataset.target);
-        if (target?.tagName === "DETAILS") target.open = true;
-        target?.scrollIntoView({ behavior: "smooth", block: "start" });
-      });
-    });
-
-    document.querySelectorAll(".tpl-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        template = btn.dataset.tpl;
-        document.querySelectorAll(".tpl-btn").forEach(b => b.classList.toggle("active", b === btn));
-        renderPreview();
-      });
-    });
-
-    document.querySelectorAll("#expiryPresets [data-days]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const days = Number(btn.dataset.days) || 14;
-        const base = document.getElementById("issueDate").value || new Date().toISOString().slice(0, 10);
-        const dt = new Date(`${base}T00:00:00`);
-        dt.setDate(dt.getDate() + days);
-        document.getElementById("dueDate").value = dt.toISOString().slice(0, 10);
-        renderPreview();
-      });
-    });
-
-    let lastIssueDate = new Date().toISOString().slice(0, 10);
-    document.getElementById("issueDate").addEventListener("change", (e) => {
-      const nextIssue = e.target.value;
-      const dueEl = document.getElementById("dueDate");
-      if (nextIssue && (!dueEl.value || dueEl.value === lastIssueDate)) {
-        dueEl.value = nextIssue;
-      }
-      lastIssueDate = nextIssue;
-      renderPreview();
-    });
-
+    document.getElementById("statementBtn").addEventListener("click", renderCustomerStatement);
+    document.getElementById("bizBrandColor").addEventListener("input", e => applyBrandColor(e.target.value));
+    document.getElementById("ledgerBody").addEventListener("click", e => { const btn = e.target.closest("[data-load]"); if (btn) loadDocumentIntoEditor(btn.dataset.load); });
+    document.querySelectorAll(".step-chip").forEach(chip => chip.addEventListener("click", () => {
+      document.querySelectorAll(".step-chip").forEach(c => c.classList.toggle("active", c === chip));
+      const target = document.getElementById(chip.dataset.target);
+      if (target?.tagName === "DETAILS") target.open = true;
+      target?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }));
+    document.querySelectorAll(".tpl-btn").forEach(btn => btn.addEventListener("click", () => {
+      template = btn.dataset.tpl; document.querySelectorAll(".tpl-btn").forEach(b => b.classList.toggle("active", b === btn)); renderPreview();
+    }));
+    document.querySelectorAll("#expiryPresets [data-days]").forEach(btn => btn.addEventListener("click", () => {
+      const base = document.getElementById("issueDate").value || new Date().toISOString().slice(0, 10);
+      const dt = new Date(`${base}T00:00:00`); dt.setDate(dt.getDate() + (Number(btn.dataset.days) || 14));
+      document.getElementById("dueDate").value = dt.toISOString().slice(0, 10); renderPreview();
+    }));
     document.getElementById("docType").addEventListener("change", () => {
       syncDocTypeUI("draft");
       if (!editingDocId) {
-        const isQuote = document.getElementById("docType").value === "quotation";
-        document.getElementById("docPrefix").value = isQuote ? "QUO-" : "INV-";
-        document.getElementById("docNumber").value = nextNumber(document.getElementById("docPrefix").value, documents, document.getElementById("docType").value);
+        const dt = document.getElementById("docType").value;
+        document.getElementById("docPrefix").value = dt === "quotation" ? "QUO-" : dt === "credit_note" ? "CN-" : "INV-";
+        document.getElementById("docNumber").value = nextNumber(document.getElementById("docPrefix").value, documents, dt);
       }
       renderPreview();
     });
-
     document.getElementById("bizLogoInput").addEventListener("change", e => {
-      const file = e.target.files?.[0];
-      if (!file) return;
+      const file = e.target.files?.[0]; if (!file) return;
       if (file.size > 1.5 * 1024 * 1024) { e.target.value = ""; return toast("Logo must be under 1.5 MB.", "err"); }
-      const r = new FileReader();
-      r.onload = () => { logoData = String(r.result || ""); try { localStorage.setItem(logoCacheKey(), logoData); } catch (_) {} updateLogoUI(); renderPreview(); };
+      const r = new FileReader(); r.onload = () => { logoData = String(r.result || ""); try { localStorage.setItem(logoCacheKey(), logoData); } catch (_) {} updateLogoUI(); renderPreview(); };
       r.readAsDataURL(file);
     });
-    document.getElementById("removeLogoBtn").addEventListener("click", () => {
-      logoData = ""; document.getElementById("bizLogoInput").value = "";
-      try { localStorage.removeItem(logoCacheKey()); } catch (_) {} updateLogoUI(); renderPreview();
-    });
-
+    document.getElementById("removeLogoBtn").addEventListener("click", () => { logoData = ""; try { localStorage.removeItem(logoCacheKey()); } catch (_) {} updateLogoUI(); renderPreview(); });
     document.getElementById("saveProfileBtn").addEventListener("click", async () => {
       if (!currentUser?.id) return toast("Sign in first.", "err", true);
       const bizName = document.getElementById("bizName").value.trim();
-      const fullName = bizName || currentUser.user_metadata?.full_name || currentUser.email || "Account Owner";
-      const payload = {
-        id: currentUser.id, full_name: fullName, business_name: bizName,
-        business_email: document.getElementById("bizEmail").value.trim(),
-        phone: document.getElementById("bizPhone").value.trim(),
-        currency: document.getElementById("bizCurrency").value,
-        logo_data: logoData || null,
-        registration_number: document.getElementById("bizReg").value.trim(),
-        vat_number: document.getElementById("bizVatNo").value.trim(),
-        website: document.getElementById("bizWebsite").value.trim(),
-        physical_address: document.getElementById("bizAddr").value.trim(),
-        postal_address: document.getElementById("bizPostal").value.trim(),
-        bank_name: document.getElementById("bizBank").value.trim(),
-        account_holder: document.getElementById("bizHolder").value.trim(),
-        account_number: document.getElementById("bizAcct").value.trim(),
-        branch_details: document.getElementById("bizBranch").value.trim(),
-        payment_instructions: document.getElementById("bizPayInstructions").value.trim(),
-        updated_at: new Date().toISOString()
-      };
-      let { error } = await sb.from("profiles").upsert(payload);
-      if (error && /column|schema cache/i.test(error.message || "")) {
-        error = (await sb.from("profiles").upsert({ id: currentUser.id, full_name: fullName, business_name: bizName })).error;
-      }
+      const { error } = await sb.from("profiles").upsert({ id: currentUser.id, full_name: bizName || currentUser.email, business_name: bizName, business_email: document.getElementById("bizEmail").value.trim(), phone: document.getElementById("bizPhone").value.trim(), currency: document.getElementById("bizCurrency").value, logo_data: logoData || null, updated_at: new Date().toISOString() });
       toast(error ? friendlyError(error) : "✓ Business profile saved!", error ? "err" : "ok", true);
-      renderSelectors(); renderPreview();
     });
-
     document.getElementById("addCustomerBtn").addEventListener("click", async () => {
       if (!currentUser?.id) return toast("Sign in first.", "err", true);
-      const name = document.getElementById("newCustName").value.trim();
-      if (!name) return toast("Enter a customer name.", "err", true);
-      const payload = {
-        user_id: currentUser.id, name,
-        contact_person: document.getElementById("newCustContact").value.trim(),
-        email: document.getElementById("newCustEmail").value.trim() || null,
-        phone: document.getElementById("newCustPhone").value.trim(),
-        billing_address: document.getElementById("newCustAddr").value.trim(),
-        vat_number: document.getElementById("newCustVat").value.trim()
-      };
-      let { data, error } = await sb.from("customers").insert(payload).select().single();
-      if (error && /column|schema cache/i.test(error.message || "")) {
-        ({ data, error } = await sb.from("customers").insert({ user_id: currentUser.id, name, email: payload.email }).select().single());
-      }
-      if (error) return toast(friendlyError(error, "Customer already exists."), "err", true);
-      customers.push(data); customers.sort((a, b) => a.name.localeCompare(b.name));
-      renderSelectors(); document.getElementById("customerSelect").value = data.id;
-      ["newCustName","newCustContact","newCustEmail","newCustPhone","newCustVat","newCustAddr"].forEach(id => { document.getElementById(id).value = ""; });
-      renderPreview(); toast(`✓ Customer "${data.name}" saved!`, "ok", true);
-    });
-
-    document.getElementById("editCustomerBtn").addEventListener("click", () => {
-      const c = customers.find(x => String(x.id) === String(document.getElementById("customerSelect").value));
-      if (!c) return toast("Select a customer to edit.", "err", true);
-      editingCustomerId = c.id;
-      document.getElementById("newCustName").value = c.name || "";
-      document.getElementById("newCustContact").value = c.contact_person || "";
-      document.getElementById("newCustEmail").value = c.email || "";
-      document.getElementById("newCustPhone").value = c.phone || "";
-      document.getElementById("newCustAddr").value = c.billing_address || "";
-      document.getElementById("newCustVat").value = c.vat_number || "";
-      document.getElementById("updateCustomerBtn").classList.remove("hidden");
-      document.getElementById("cancelCustEditBtn").classList.remove("hidden");
-    });
-
-    document.getElementById("updateCustomerBtn").addEventListener("click", async () => {
-      if (!editingCustomerId) return;
-      const name = document.getElementById("newCustName").value.trim();
-      if (!name) return toast("Enter a customer name.", "err", true);
-      const payload = {
-        name,
-        contact_person: document.getElementById("newCustContact").value.trim(),
-        email: document.getElementById("newCustEmail").value.trim() || null,
-        phone: document.getElementById("newCustPhone").value.trim(),
-        billing_address: document.getElementById("newCustAddr").value.trim(),
-        vat_number: document.getElementById("newCustVat").value.trim()
-      };
-      let { error } = await sb.from("customers").update(payload).eq("id", editingCustomerId).eq("user_id", currentUser.id);
-      if (error && /column|schema cache/i.test(error.message || "")) {
-        ({ error } = await sb.from("customers").update({ name, email: payload.email }).eq("id", editingCustomerId).eq("user_id", currentUser.id));
-      }
+      const name = document.getElementById("newCustName").value.trim(); if (!name) return toast("Enter a customer name.", "err", true);
+      const { data, error } = await sb.from("customers").insert({ user_id: currentUser.id, name, contact_person: document.getElementById("newCustContact").value.trim(), email: document.getElementById("newCustEmail").value.trim() || null, phone: document.getElementById("newCustPhone").value.trim(), billing_address: document.getElementById("newCustAddr").value.trim(), vat_number: document.getElementById("newCustVat").value.trim() }).select().single();
       if (error) return toast(friendlyError(error), "err", true);
-      const idx = customers.findIndex(x => String(x.id) === String(editingCustomerId));
-      if (idx > -1) customers[idx] = { ...customers[idx], ...payload };
-      customers.sort((a, b) => a.name.localeCompare(b.name));
-      editingCustomerId = null;
-      ["newCustName","newCustContact","newCustEmail","newCustPhone","newCustVat","newCustAddr"].forEach(id => { document.getElementById(id).value = ""; });
-      document.getElementById("updateCustomerBtn").classList.add("hidden");
-      document.getElementById("cancelCustEditBtn").classList.add("hidden");
-      renderSelectors(); renderPreview(); toast("✓ Customer updated!", "ok", true);
+      customers.push(data); customers.sort((a, b) => a.name.localeCompare(b.name)); renderSelectors(); document.getElementById("customerSelect").value = data.id; renderPreview(); toast(`✓ Customer "${data.name}" saved!`, "ok", true);
     });
-
-    document.getElementById("cancelCustEditBtn").addEventListener("click", () => {
-      editingCustomerId = null;
-      document.getElementById("updateCustomerBtn").classList.add("hidden");
-      document.getElementById("cancelCustEditBtn").classList.add("hidden");
-    });
-
     document.getElementById("deleteCustomerBtn").addEventListener("click", async () => {
-      const id = document.getElementById("customerSelect").value;
-      if (!id) return toast("Select a customer to delete.", "err", true);
+      const id = document.getElementById("customerSelect").value; if (!id) return toast("Select a customer.", "err", true);
       const { error } = await sb.from("customers").delete().eq("id", id).eq("user_id", currentUser.id);
       if (error) return toast(friendlyError(error), "err", true);
-      customers = customers.filter(x => String(x.id) !== String(id));
-      renderSelectors(); renderPreview(); toast("Customer removed.", "ok", true);
+      customers = customers.filter(x => String(x.id) !== String(id)); renderSelectors(); renderPreview(); toast("Customer removed.", "ok", true);
     });
-
     document.getElementById("addProductBtn").addEventListener("click", async () => {
       if (!currentUser?.id) return toast("Sign in first.", "err", true);
-      const name = document.getElementById("newProdName").value.trim();
-      const unitPrice = Math.max(0, Number(document.getElementById("newProdPrice").value) || 0);
-      if (!name) return toast("Enter a product name.", "err", true);
-      const { data, error } = await sb.from("products").insert({ user_id: currentUser.id, name, unit_price: unitPrice }).select().single();
-      if (error) return toast(friendlyError(error, "Product already exists."), "err", true);
-      products.push(data); products.sort((a, b) => a.name.localeCompare(b.name));
-      renderSelectors(); document.getElementById("productSelect").value = data.id;
-      document.getElementById("newProdName").value = ""; document.getElementById("newProdPrice").value = "";
-      toast(`✓ Product "${data.name}" added!`, "ok", true);
+      const name = document.getElementById("newProdName").value.trim(); if (!name) return toast("Enter a product name.", "err", true);
+      const { data, error } = await sb.from("products").insert({ user_id: currentUser.id, name, unit_price: Math.max(0, Number(document.getElementById("newProdPrice").value) || 0) }).select().single();
+      if (error) return toast(friendlyError(error), "err", true);
+      products.push(data); products.sort((a, b) => a.name.localeCompare(b.name)); renderSelectors(); toast(`✓ Product "${data.name}" added!`, "ok", true);
     });
-
     document.getElementById("addProductItemBtn").addEventListener("click", () => {
-      const prod = products.find(p => String(p.id) === String(document.getElementById("productSelect").value));
-      if (!prod) return toast("Select a product from the catalogue first.", "err", true);
-      items.push({ description: prod.name, qty: 1, unit: prod.unit || "ea", rate: Number(prod.unit_price) || 0, discount: 0, taxType: prod.tax_type || "standard" });
-      renderItems(); renderPreview();
+      const prod = products.find(p => String(p.id) === String(document.getElementById("productSelect").value)); if (!prod) return toast("Select a product.", "err", true);
+      items.push({ description: prod.name, qty: 1, unit: prod.unit || "ea", rate: Number(prod.unit_price) || 0, discount: 0, taxType: "standard" }); renderItems(); renderPreview();
     });
-
-    document.getElementById("addBlankItemBtn").addEventListener("click", () => {
-      items.push({ description: "", qty: 1, unit: "ea", rate: 0, discount: 0, taxType: "standard" });
-      renderItems(); renderPreview();
-    });
-
-    document.getElementById("newDocBtn").addEventListener("click", () => {
-      editingDocId = null;
-      items = [{ description: "", qty: 1, unit: "ea", rate: 0, discount: 0, taxType: "standard" }];
-      document.getElementById("docNumber").value = nextNumber(document.getElementById("docPrefix").value, documents, document.getElementById("docType").value);
-      syncDocTypeUI("draft");
-      renderItems(); renderPreview();
-    });
-
-    document.getElementById("duplicateDocBtn").addEventListener("click", () => {
-      editingDocId = null;
-      const docType = document.getElementById("docType").value;
-      document.getElementById("docNumber").value = nextNumber(document.getElementById("docPrefix").value, documents, docType);
-      syncDocTypeUI("draft");
-      renderPreview();
-      toast("Duplicated as a new draft with the next available number.", "ok", true);
-    });
-
+    document.getElementById("addBlankItemBtn").addEventListener("click", () => { items.push({ description: "", qty: 1, unit: "ea", rate: 0, discount: 0, taxType: "standard" }); renderItems(); renderPreview(); });
+    document.getElementById("newDocBtn").addEventListener("click", () => { editingDocId = null; items = [{ description: "", qty: 1, unit: "ea", rate: 0, discount: 0, taxType: "standard" }]; document.getElementById("docNumber").value = nextNumber(document.getElementById("docPrefix").value, documents, document.getElementById("docType").value); syncDocTypeUI("draft"); renderItems(); renderPreview(); });
+    document.getElementById("duplicateDocBtn").addEventListener("click", () => { editingDocId = null; document.getElementById("docNumber").value = nextNumber(document.getElementById("docPrefix").value, documents, document.getElementById("docType").value); syncDocTypeUI("draft"); renderPreview(); toast("Duplicated as a new draft.", "ok", true); });
     document.getElementById("saveInvoiceBtn").addEventListener("click", () => saveDocument({ advanceAfterSave: false }));
     document.getElementById("saveAndNewBtn").addEventListener("click", () => saveDocument({ advanceAfterSave: true }));
-
-    document.getElementById("convertQuoteBtn").addEventListener("click", () => {
-      editingDocId = null;
-      document.getElementById("docType").value = "invoice";
-      document.getElementById("docPrefix").value = "INV-";
-      document.getElementById("docNumber").value = nextNumber("INV-", documents, "invoice");
-      syncDocTypeUI("draft");
-      renderPreview();
-      toast("Converted to a new invoice draft. Click Save Document to store it.", "ok", true);
-    });
-
+    document.getElementById("convertQuoteBtn").addEventListener("click", () => { editingDocId = null; document.getElementById("docType").value = "invoice"; document.getElementById("docPrefix").value = "INV-"; document.getElementById("docNumber").value = nextNumber("INV-", documents, "invoice"); syncDocTypeUI("draft"); renderPreview(); toast("Converted to a new invoice draft.", "ok", true); });
     document.getElementById("recordPaymentBtn").addEventListener("click", async () => {
-      if (!editingDocId) return toast("Save or open an invoice before recording a payment.", "err", true);
-      const amount = Number(document.getElementById("payAmount").value) || 0;
-      if (amount <= 0) return toast("Enter a payment amount greater than 0.", "err", true);
-      const paymentId = crypto.randomUUID ? crypto.randomUUID() : `pay_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
-      const entry = {
-        id: paymentId,
-        document_id: editingDocId,
-        payment_date: document.getElementById("payDate").value || new Date().toISOString().slice(0, 10),
-        amount,
-        method: document.getElementById("payMethod").value,
-        reference: document.getElementById("payRef").value.trim()
-      };
-      payments.push(entry);
-      try { localStorage.setItem(localPaysKey(), JSON.stringify(payments)); } catch (_) {}
-
-      const calc = computeTotals();
-      const paid = payments.filter(p => String(p.document_id) === String(editingDocId)).reduce((s, p) => s + Number(p.amount || 0), 0);
-      const curStatus = document.getElementById("unifiedStatus").value;
-      const nextStatus = paid >= calc.total - 0.005 ? "paid" : (paid > 0 ? "partially_paid" : curStatus);
-
-      let syncMessage = "✓ Payment recorded and balance updated.";
-      let syncType = "ok";
-
-      if (sb && currentUser) {
-        try {
-          const { data: savedPay, error: payErr } = await sb.from("payments").insert({
-            id: entry.id,
-            user_id: currentUser.id,
-            document_id: editingDocId,
-            payment_date: entry.payment_date,
-            amount,
-            method: entry.method,
-            reference: entry.reference
-          }).select().maybeSingle();
-          if (payErr) {
-            syncMessage = friendlyError(payErr, "Payment saved locally; cloud sync failed.");
-            syncType = "warn";
-          } else if (savedPay?.id) {
-            const pIdx = payments.findIndex(p => String(p.id) === String(entry.id));
-            if (pIdx > -1) payments[pIdx] = savedPay;
-            try { localStorage.setItem(localPaysKey(), JSON.stringify(payments)); } catch (_) {}
-          }
-          if (document.getElementById("docType").value === "invoice") {
-            syncDocTypeUI(nextStatus);
-            await sb.from("documents").update({ status: nextStatus }).eq("id", editingDocId).eq("user_id", currentUser.id);
-            const docIdx = documents.findIndex(d => String(d.id) === String(editingDocId));
-            if (docIdx > -1) documents[docIdx].status = nextStatus;
-          }
-        } catch (_) {
-          syncMessage = "Payment saved locally; network sync failed.";
-          syncType = "warn";
-        }
-      }
-      document.getElementById("payAmount").value = ""; document.getElementById("payRef").value = "";
-      renderDashboard(); renderPreview();
-      toast(syncMessage, syncType, true);
+      if (!editingDocId) return toast("Save or open an invoice first.", "err", true);
+      const amount = Number(document.getElementById("payAmount").value) || 0; if (amount <= 0) return toast("Enter an amount > 0.", "err", true);
+      const entry = { id: crypto.randomUUID ? crypto.randomUUID() : `pay_${Date.now()}`, document_id: editingDocId, payment_date: document.getElementById("payDate").value || new Date().toISOString().slice(0, 10), amount, method: document.getElementById("payMethod").value, reference: document.getElementById("payRef").value.trim() };
+      payments.push(entry); try { localStorage.setItem(localPaysKey(), JSON.stringify(payments)); } catch (_) {}
+      if (sb && currentUser) await sb.from("payments").insert({ ...entry, user_id: currentUser.id });
+      document.getElementById("payAmount").value = ""; document.getElementById("payRef").value = ""; renderDashboard(); renderPreview(); toast("✓ Payment recorded.", "ok", true);
     });
-
     document.getElementById("exportPdfBtn").addEventListener("click", exportPdf);
     document.getElementById("exportExcelBtn").addEventListener("click", exportExcel);
     document.getElementById("printBtn").addEventListener("click", () => window.print());
     document.getElementById("shareBtn").addEventListener("click", async () => {
-      const url = window.location.href;
-      try {
-        if (navigator.share) await navigator.share({ title: document.getElementById("docNumber").value, url });
-        else { await navigator.clipboard.writeText(url); toast("Link copied to clipboard.", "ok", true); }
-      } catch (_) { toast("Share cancelled or unsupported on this browser.", "warn", true); }
+      const ref = `${window.location.origin}${window.location.pathname}?doc=${encodeURIComponent(document.getElementById("docNumber").value || "draft")}`;
+      await navigator.clipboard?.writeText(ref); toast("Share reference copied (verify server access rules before sending externally).", "ok", true);
     });
-
+    document.getElementById("reminderBtn").addEventListener("click", async () => {
+      const docNum = document.getElementById("docNumber").value || "INV-0001";
+      const due = document.getElementById("dueDate").value || "today";
+      const msg = `Friendly reminder: ${docNum} is scheduled/due on ${due}. Please quote ${docNum} as your payment reference.`;
+      await navigator.clipboard?.writeText(msg); toast("Payment reminder copied to clipboard.", "ok", true);
+    });
     ["filterSearch","filterType","filterStatus"].forEach(id => document.getElementById(id).addEventListener("input", renderDashboard));
     document.querySelectorAll("input,select,textarea").forEach(el => {
-      if (el.id.startsWith("filter") || el.id.startsWith("auth") || el.id.startsWith("pay") || el.id.startsWith("new") || el.id === "docType" || el.id === "issueDate") return;
-      el.addEventListener("input", renderPreview);
-      el.addEventListener("change", renderPreview);
+      if (el.id.startsWith("filter") || el.id.startsWith("auth") || el.id.startsWith("pay") || el.id.startsWith("new") || el.id === "docType") return;
+      el.addEventListener("input", renderPreview); el.addEventListener("change", renderPreview);
     });
 
     const today = new Date().toISOString().slice(0, 10);
-    lastIssueDate = today;
-    document.getElementById("issueDate").value = today;
-    document.getElementById("dueDate").value = today;
-    document.getElementById("payDate").value = today;
-    syncDocTypeUI("draft");
-    window.setAuthMode("signin");
-    initSupabase();
-    renderItems();
-    renderPreview();
+    document.getElementById("issueDate").value = today; document.getElementById("dueDate").value = today; document.getElementById("payDate").value = today;
+    syncDocTypeUI("draft"); window.setAuthMode("signin"); initSupabase(); renderItems(); renderPreview();
   </script>
 </body>
 </html>
