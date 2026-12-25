@@ -762,7 +762,7 @@
           <div>
             <strong>Flagship Bundle — Business-in-a-Box (R399 once-off):</strong> 12 editable Excel, Google Sheets, PDF, and document templates (management dashboard, sales &amp; revenue tracker, cash flow planner, forecasting workbook, and manual). <strong>Single payment · No subscription · No auto-renewal.</strong>
           </div>
-          <a class="btn btn-primary btn-sm" href="shop.html">Get Business-in-a-Box →</a>
+          <a class="btn btn-primary btn-sm" href="shop.html#business-in-a-box">Get Business-in-a-Box →</a>
         </div>
 
         <div class="guides-grid" id="marketplaceGrid"></div>
@@ -980,7 +980,15 @@
 
     let currentAuthUser = null;
 
-    // Aligned Pricing Structure
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
     const PLANS_LIST = [
       {
         name: "STARTER",
@@ -1025,18 +1033,18 @@
     ];
 
     const MARKETPLACE_PRODUCTS = [
-      ["Strategy", "Professional Business Plan Toolkit", "Editable plan template, financial model & checklist."],
-      ["Finance", "Complete Small Business Accounting Workbook", "Income, expenses, tax summary & cash tracker."],
-      ["People", "HR & Employee Management Toolkit", "Contracts, onboarding, leave & attendance trackers."],
-      ["Operations", "Inventory & Stock Management System", "Stock movements, reorder alerts & valuation."],
-      ["Procurement", "Tender Preparation Toolkit", "Compliance checklists, pricing schedules & cover sheets."],
-      ["Sales", "Business Proposal Templates", "Client-ready service and project proposal decks."],
-      ["Branding", "Company Profile Templates", "Modern editable company profiles for SMEs."],
-      ["Growth", "Marketing Strategy Toolkit", "Campaign calendar, channel budget & KPI sheet."],
-      ["Planning", "Startup Financial Planning Workbook", "12-month projections, break-even & funding plan."],
-      ["CRM", "Customer & Supplier Management System", "Centralized contacts, balances & follow-up logs."],
-      ["Delivery", "Project Management Toolkit", "Milestones, task owners, timelines & budgets."],
-      ["Systems", "Complete Business Operations Manual", "SOP templates, workflows & quality checklists."]
+      ["Strategy", "Professional Business Plan Toolkit", "Editable plan template, financial model & checklist.", "toolkit-business-plan"],
+      ["Finance", "Complete Small Business Accounting Workbook", "Income, expenses, tax summary & cash tracker.", "toolkit-accounting"],
+      ["People", "HR & Employee Management Toolkit", "Contracts, onboarding, leave & attendance trackers.", "toolkit-hr"],
+      ["Operations", "Inventory & Stock Management System", "Stock movements, reorder alerts & valuation.", "toolkit-inventory"],
+      ["Procurement", "Tender Preparation Toolkit", "Compliance checklists, pricing schedules & cover sheets.", "toolkit-tenders"],
+      ["Sales", "Business Proposal Templates", "Client-ready service and project proposal decks.", "toolkit-proposals"],
+      ["Branding", "Company Profile Templates", "Modern editable company profiles for SMEs.", "toolkit-company-profile"],
+      ["Growth", "Marketing Strategy Toolkit", "Campaign calendar, channel budget & KPI sheet.", "toolkit-marketing"],
+      ["Planning", "Startup Financial Planning Workbook", "12-month projections, break-even & funding plan.", "toolkit-startup-finance"],
+      ["CRM", "Customer & Supplier Management System", "Centralized contacts, balances & follow-up logs.", "toolkit-crm"],
+      ["Delivery", "Project Management Toolkit", "Milestones, task owners, timelines & budgets.", "toolkit-projects"],
+      ["Systems", "Complete Business Operations Manual", "SOP templates, workflows & quality checklists.", "toolkit-operations-manual"]
     ];
 
     const PORTAL_SECTIONS = [
@@ -1126,7 +1134,6 @@
 
     window.GBKBridge = { saveDraft, getDraft: () => { try { return JSON.parse(localStorage.getItem(DRAFT_KEY) || "null"); } catch { return null; } } };
 
-    // Sync authenticated Supabase user workspace
     async function syncWorkspaceFromSupabase(user) {
       if (!user) return;
       currentAuthUser = user;
@@ -1279,7 +1286,7 @@
       });
       const bar = document.getElementById("savedBar"), pills = document.getElementById("savedPills");
       if (!ids.length) return bar.classList.remove("visible");
-      pills.innerHTML = ids.map(id => `<a class="saved-pill" href="${id.startsWith("tool:") ? "#tools" : id}">${favs.includes(id) ? "★ " : "↺ "}${labelMap[id]}</a>`).join("");
+      pills.innerHTML = ids.map(id => `<a class="saved-pill" href="${escapeHtml(id.startsWith("tool:") ? "#tools" : id)}">${favs.includes(id) ? "★ " : "↺ "}${escapeHtml(labelMap[id])}</a>`).join("");
       bar.classList.add("visible");
     }
     document.querySelectorAll(".fav-btn").forEach(btn => btn.addEventListener("click", () => {
@@ -1319,8 +1326,8 @@
     resourcesGrid.innerHTML = RESOURCES.map(([title, desc], idx) => `
       <div class="guide-card">
         <span class="badge">Free · CSV</span>
-        <h3>${title}</h3>
-        <p style="margin-bottom:14px;">${desc}</p>
+        <h3>${escapeHtml(title)}</h3>
+        <p style="margin-bottom:14px;">${escapeHtml(desc)}</p>
         <button class="btn btn-secondary btn-sm" type="button" data-res-idx="${idx}">Download CSV</button>
       </div>
     `).join("");
@@ -1338,11 +1345,11 @@
     });
 
     // Marketplace Grid (12 Toolkits)
-    document.getElementById("marketplaceGrid").innerHTML = MARKETPLACE_PRODUCTS.map(([cat, title, desc]) => `
-      <a class="guide-card" href="shop.html">
-        <span class="badge badge-once">${cat} · Once-Off</span>
-        <h3>${title}</h3>
-        <p>${desc}</p>
+    document.getElementById("marketplaceGrid").innerHTML = MARKETPLACE_PRODUCTS.map(([cat, title, desc, slug]) => `
+      <a class="guide-card" href="shop.html#${escapeHtml(slug)}">
+        <span class="badge badge-once">${escapeHtml(cat)} · Once-Off</span>
+        <h3>${escapeHtml(title)}</h3>
+        <p>${escapeHtml(desc)}</p>
       </a>
     `).join("");
 
@@ -1351,12 +1358,12 @@
     pricingGrid.innerHTML = PLANS_LIST.map(p => `
       <article class="price-card ${p.featured ? "featured" : ""}">
         <div>
-          <span class="badge ${p.badgeClass}">${p.name}</span>
-          <div class="price-num">${p.price}</div>
-          <p class="fx-meta" style="margin:0 0 14px;">${p.note}</p>
-          <ul>${p.items.map(i => `<li>${i}</li>`).join("")}</ul>
+          <span class="badge ${p.badgeClass}">${escapeHtml(p.name)}</span>
+          <div class="price-num">${escapeHtml(p.price)}</div>
+          <p class="fx-meta" style="margin:0 0 14px;">${escapeHtml(p.note)}</p>
+          <ul>${p.items.map(i => `<li>${escapeHtml(i)}</li>`).join("")}</ul>
         </div>
-        <button class="btn ${p.featured ? "btn-primary" : "btn-secondary"}" type="button" data-plan-action="${p.action}">${p.cta}</button>
+        <button class="btn ${p.featured ? "btn-primary" : "btn-secondary"}" type="button" data-plan-action="${escapeHtml(p.action)}">${escapeHtml(p.cta)}</button>
       </article>
     `).join("");
     pricingGrid.addEventListener("click", e => {
@@ -1374,7 +1381,7 @@
     document.getElementById("affiliateGrid").innerHTML = affiliates.map(partner => {
       const hasUrl = typeof partner?.url === "string" && /^https:\/\//i.test(partner.url.trim());
       const active = partner?.status === "approved" && hasUrl;
-      return `<article class="card"><div><div class="partner-meta"><span class="badge" style="margin:0;">${partner?.category || "Partner"}</span><span class="partner-status ${active ? "active" : ""}">${active ? "Active Link" : "Pending Approval"}</span></div><h3>${partner?.name || "Partner"}</h3><p>${active ? "Verified affiliate partner link ready." : "Inactive until partner approval and tracking URL are saved in config."}</p></div>${active ? `<a class="btn btn-secondary" href="${partner.url}" target="_blank" rel="noopener noreferrer sponsored" data-aff-id="${partner.id || ""}">Visit Partner</a>` : `<button class="btn btn-secondary" type="button" disabled>Link Pending</button>`}</article>`;
+      return `<article class="card"><div><div class="partner-meta"><span class="badge" style="margin:0;">${escapeHtml(partner?.category || "Partner")}</span><span class="partner-status ${active ? "active" : ""}">${active ? "Active Link" : "Pending Approval"}</span></div><h3>${escapeHtml(partner?.name || "Partner")}</h3><p>${active ? "Verified affiliate partner link ready." : "Inactive until partner approval and tracking URL are saved in config."}</p></div>${active ? `<a class="btn btn-secondary" href="${escapeHtml(partner.url)}" target="_blank" rel="noopener noreferrer sponsored" data-aff-id="${escapeHtml(partner.id || "")}">Visit Partner</a>` : `<button class="btn btn-secondary" type="button" disabled>Link Pending</button>`}</article>`;
     }).join("");
 
     const GUIDES = [
@@ -1389,7 +1396,7 @@
       ["Business Operations", "SME Operations Guide", "guides/sme-operations-guide.html"],
       ["International", "Growth & Expansion Guide", "guides/growth-expansion-guide.html"]
     ];
-    document.getElementById("guidesGrid").innerHTML = GUIDES.map(([tag, title, href]) => `<a class="guide-card" href="${href}"><span class="badge">${tag}</span><h3>${title}</h3><p>Step-by-step framework, formulas, linked tools, and regional checklists.</p></a>`).join("");
+    document.getElementById("guidesGrid").innerHTML = GUIDES.map(([tag, title, href]) => `<a class="guide-card" href="${escapeHtml(href)}"><span class="badge">${escapeHtml(tag)}</span><h3>${escapeHtml(title)}</h3><p>Step-by-step framework, formulas, linked tools, and regional checklists.</p></a>`).join("");
 
     // Modal Calculators
     const modal = document.getElementById("toolModal");
@@ -1411,7 +1418,7 @@
 
     function renderToolModal(key) {
       currentToolKey = key; const spec = TOOL_SPECS[key]; modalTitle.textContent = spec.title;
-      modalBody.innerHTML = `<div class="modal-grid">${spec.fields.map(([id,label,type,def]) => type==="select" ? `<div class="field"><label for="m_${id}">${label}</label><select id="m_${id}">${def.split(",").map(p=>{const[v,t]=p.split("|");return`<option value="${v}">${t}</option>`;}).join("")}</select></div>` : `<div class="field"><label for="m_${id}">${label}</label><input id="m_${id}" type="${type}" value="${def}" /></div>`).join("")}</div><div class="modal-error" id="modalError"></div><div class="modal-result" id="modalResult"></div><p class="fx-meta" style="margin:0;">${spec.note}</p>`;
+      modalBody.innerHTML = `<div class="modal-grid">${spec.fields.map(([id,label,type,def]) => type==="select" ? `<div class="field"><label for="m_${escapeHtml(id)}">${escapeHtml(label)}</label><select id="m_${escapeHtml(id)}">${def.split(",").map(p=>{const[v,t]=p.split("|");return`<option value="${escapeHtml(v)}">${escapeHtml(t)}</option>`;}).join("")}</select></div>` : `<div class="field"><label for="m_${escapeHtml(id)}">${escapeHtml(label)}</label><input id="m_${escapeHtml(id)}" type="${escapeHtml(type)}" value="${escapeHtml(def)}" /></div>`).join("")}</div><div class="modal-error" id="modalError"></div><div class="modal-result" id="modalResult"></div><p class="fx-meta" style="margin:0;">${escapeHtml(spec.note)}</p>`;
       modalBody.querySelectorAll("input,select").forEach(el => el.addEventListener("input", runModalCalc));
       runModalCalc(); if (!modal.open) modal.showModal();
     }
@@ -1501,7 +1508,7 @@
       if (!info.valid) { fxOutput.textContent = "Rates unavailable"; fxStatusMeta.innerHTML = '<span class="fx-stale">Unavailable</span>'; return; }
       fxOutput.textContent = `${info.converted.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${info.to}`;
       fxRateText.textContent = `1 ${info.from} = ${info.rate.toFixed(4)} ${info.to} • Updated: ${info.stamp}`;
-      fxStatusMeta.innerHTML = fxIsStale ? `<span class="fx-stale">${fxSourceLabel}</span>` : `Source: ${fxSourceLabel}`;
+      fxStatusMeta.innerHTML = fxIsStale ? `<span class="fx-stale">${escapeHtml(fxSourceLabel)}</span>` : `Source: ${escapeHtml(fxSourceLabel)}`;
     }
     [fxAmount, fxFrom, fxTo].forEach(el => { el.addEventListener("input", renderConversion); el.addEventListener("change", renderConversion); });
     document.getElementById("fxSwapBtn").addEventListener("click", () => { const temp = fxFrom.value; fxFrom.value = fxTo.value; fxTo.value = temp; renderConversion(); });
@@ -1611,11 +1618,11 @@
       const biz = activeBiz();
       document.getElementById("portalBizName").textContent = biz.name;
       document.getElementById("portalBizMeta").textContent = `${portalState.userEmail || "Guest"} · ${biz.country} (${biz.currency} · ${biz.tax})${currentAuthUser ? " · Synced to Supabase" : ""}`;
-      bizSwitcher.innerHTML = portalState.businesses.map(b => `<option value="${b.id}" ${b.id===biz.id?"selected":""}>${b.name}</option>`).join("");
+      bizSwitcher.innerHTML = portalState.businesses.map(b => `<option value="${escapeHtml(b.id)}" ${b.id===biz.id?"selected":""}>${escapeHtml(b.name)}</option>`).join("");
       portalNavContainer.innerHTML = PORTAL_SECTIONS.map(sec => `
         <div class="portal-nav-group">
-          <div class="portal-nav-label">${sec.group}</div>
-          ${sec.items.map(it => `<button class="portal-nav-btn ${portalState.activeSection===it.id?"active":""}" type="button" data-portal-nav="${it.id}"><span>•</span><span class="nav-text">${it.label}</span>${it.planned?'<span class="badge-planned">Planned</span>':""}</button>`).join("")}
+          <div class="portal-nav-label">${escapeHtml(sec.group)}</div>
+          ${sec.items.map(it => `<button class="portal-nav-btn ${portalState.activeSection===it.id?"active":""}" type="button" data-portal-nav="${escapeHtml(it.id)}"><span>•</span><span class="nav-text">${escapeHtml(it.label)}</span>${it.planned?'<span class="badge-planned">Planned</span>':""}</button>`).join("")}
         </div>
       `).join("");
       portalNavContainer.querySelectorAll("[data-portal-nav]").forEach(btn => btn.addEventListener("click", () => {
@@ -1634,7 +1641,7 @@
         portalStage.innerHTML = `
           <div class="portal-panel">
             <div class="section-head" style="margin-bottom:10px;">
-              <div><h2>Welcome, ${biz.name}</h2><p>Reporting period: Current · Live Supabase workspace synced.</p></div>
+              <div><h2>Welcome, ${escapeHtml(biz.name)}</h2><p>Reporting period: Current · Live Supabase workspace synced.</p></div>
               <div class="action-bar" style="margin-top:0;">
                 <a class="btn btn-primary btn-sm" href="invoice-studio.html">Create Invoice</a>
                 <button class="btn btn-secondary btn-sm" type="button" data-quick-nav="doc-quote">Create Quotation</button>
@@ -1650,13 +1657,13 @@
             </div>
           </div>
           ${portalState.widgets.kpis ? `<div class="kpi-grid">
-            <div class="kpi-card"><div class="kpi-label">Total Income</div><div class="kpi-value">${biz.currency} ${income.toFixed(2)}</div></div>
-            <div class="kpi-card"><div class="kpi-label">Total Expenses</div><div class="kpi-value">${biz.currency} ${expense.toFixed(2)}</div></div>
-            <div class="kpi-card"><div class="kpi-label">Estimated Profit</div><div class="kpi-value">${biz.currency} ${(income-expense).toFixed(2)}</div></div>
-            <div class="kpi-card"><div class="kpi-label">Outstanding Invoices</div><div class="kpi-value">${biz.currency} ${outstanding.toFixed(2)}</div></div>
+            <div class="kpi-card"><div class="kpi-label">Total Income</div><div class="kpi-value">${escapeHtml(biz.currency)} ${income.toFixed(2)}</div></div>
+            <div class="kpi-card"><div class="kpi-label">Total Expenses</div><div class="kpi-value">${escapeHtml(biz.currency)} ${expense.toFixed(2)}</div></div>
+            <div class="kpi-card"><div class="kpi-label">Estimated Profit</div><div class="kpi-value">${escapeHtml(biz.currency)} ${(income-expense).toFixed(2)}</div></div>
+            <div class="kpi-card"><div class="kpi-label">Outstanding Invoices</div><div class="kpi-value">${escapeHtml(biz.currency)} ${outstanding.toFixed(2)}</div></div>
           </div>` : ""}
-          ${portalState.widgets.docs ? `<div class="portal-panel"><h3>Recent Documents</h3>${portalState.documents.length ? `<table class="portal-table"><thead><tr><th>Title</th><th>Type</th><th>Status</th></tr></thead><tbody>${portalState.documents.map(d=>`<tr><td>${d.title}</td><td>${d.type}</td><td>${d.status}</td></tr>`).join("")}</tbody></table>` : `<p class="fx-meta">No documents saved yet. Create one in Invoice Studio or save a draft from a public tool.</p>`}</div>` : ""}
-          ${portalState.widgets.tx ? `<div class="portal-panel"><h3>Recent Transactions</h3>${portalState.transactions.length ? `<table class="portal-table"><thead><tr><th>Type</th><th>Note</th><th>Amount</th></tr></thead><tbody>${portalState.transactions.map(t=>`<tr><td>${t.kind}</td><td>${t.note}</td><td>${biz.currency} ${Number(t.amount).toFixed(2)}</td></tr>`).join("")}</tbody></table>` : `<p class="fx-meta">No income or expense transactions recorded yet.</p>`}</div>` : ""}
+          ${portalState.widgets.docs ? `<div class="portal-panel"><h3>Recent Documents</h3>${portalState.documents.length ? `<table class="portal-table"><thead><tr><th>Title</th><th>Type</th><th>Status</th></tr></thead><tbody>${portalState.documents.map(d=>`<tr><td>${escapeHtml(d.title)}</td><td>${escapeHtml(d.type)}</td><td>${escapeHtml(d.status)}</td></tr>`).join("")}</tbody></table>` : `<p class="fx-meta">No documents saved yet. Create one in Invoice Studio or save a draft from a public tool.</p>`}</div>` : ""}
+          ${portalState.widgets.tx ? `<div class="portal-panel"><h3>Recent Transactions</h3>${portalState.transactions.length ? `<table class="portal-table"><thead><tr><th>Type</th><th>Note</th><th>Amount</th></tr></thead><tbody>${portalState.transactions.map(t=>`<tr><td>${escapeHtml(t.kind)}</td><td>${escapeHtml(t.note)}</td><td>${escapeHtml(biz.currency)} ${Number(t.amount).toFixed(2)}</td></tr>`).join("")}</tbody></table>` : `<p class="fx-meta">No income or expense transactions recorded yet.</p>`}</div>` : ""}
         `;
         portalStage.querySelectorAll("[data-quick-nav]").forEach(b => b.addEventListener("click", () => enterPortal(b.dataset.quickNav)));
         ["wKpi","wDocs","wTx"].forEach((id, idx) => { const key = ["kpis","docs","tx"][idx]; document.getElementById(id)?.addEventListener("change", e => { portalState.widgets[key] = e.target.checked; savePortalState(); renderPortalSection(); }); });
@@ -1664,30 +1671,38 @@
       }
 
       if (s === "profile") {
-        portalStage.innerHTML = `<div class="portal-panel"><h2>Business Profile</h2><div class="modal-grid"><div class="field"><label>Business Name</label><input id="pName" value="${biz.name}" /></div><div class="field"><label>Currency</label><input id="pCurr" value="${biz.currency}" /></div><div class="field"><label>Country</label><input id="pCountry" value="${biz.country}" /></div><div class="field"><label>Tax Setting</label><input id="pTax" value="${biz.tax}" /></div></div><div class="action-bar"><button class="btn btn-primary btn-sm" id="saveProfileBtn">Save Profile</button></div></div>`;
-        document.getElementById("saveProfileBtn").addEventListener("click", () => { biz.name = document.getElementById("pName").value.trim() || biz.name; biz.currency = document.getElementById("pCurr").value.trim() || biz.currency; biz.country = document.getElementById("pCountry").value.trim() || biz.country; biz.tax = document.getElementById("pTax").value.trim() || biz.tax; savePortalState(); renderPortalChrome(); alert("Business profile updated locally."); });
+        portalStage.innerHTML = `<div class="portal-panel"><h2>Business Profile</h2><div class="modal-grid"><div class="field"><label>Business Name</label><input id="pName" value="${escapeHtml(biz.name)}" /></div><div class="field"><label>Currency</label><input id="pCurr" value="${escapeHtml(biz.currency)}" /></div><div class="field"><label>Country</label><input id="pCountry" value="${escapeHtml(biz.country)}" /></div><div class="field"><label>Tax Setting</label><input id="pTax" value="${escapeHtml(biz.tax)}" /></div></div><div class="action-bar"><button class="btn btn-primary btn-sm" id="saveProfileBtn">Save Profile</button></div><div id="profileSaveMsg" class="fx-meta" style="margin-top:8px;"></div></div>`;
+        document.getElementById("saveProfileBtn").addEventListener("click", () => {
+          biz.name = document.getElementById("pName").value.trim() || biz.name;
+          biz.currency = document.getElementById("pCurr").value.trim() || biz.currency;
+          biz.country = document.getElementById("pCountry").value.trim() || biz.country;
+          biz.tax = document.getElementById("pTax").value.trim() || biz.tax;
+          savePortalState(); renderPortalChrome();
+          const msg = document.getElementById("profileSaveMsg");
+          if (msg) msg.textContent = currentAuthUser ? "Saved locally (Supabase business-update helper not yet wired)." : "Saved to local browser workspace.";
+        });
         return;
       }
 
       if (["doc-invoice","doc-quote","doc-receipt"].includes(s)) {
         const docLabel = s === "doc-invoice" ? "Invoice" : s === "doc-quote" ? "Quotation" : "Receipt";
-        portalStage.innerHTML = `<div class="portal-panel"><h2>Create ${docLabel}</h2><p class="fx-meta">Launch the full Invoice Studio to build, customize, and export your ${docLabel.toLowerCase()} as PDF.</p><div class="action-bar"><a class="btn btn-primary btn-sm" href="invoice-studio.html">Open Invoice Studio →</a></div></div>`;
+        portalStage.innerHTML = `<div class="portal-panel"><h2>Create ${escapeHtml(docLabel)}</h2><p class="fx-meta">Launch the full Invoice Studio to build, customize, and export your ${escapeHtml(docLabel.toLowerCase())} as PDF.</p><div class="action-bar"><a class="btn btn-primary btn-sm" href="invoice-studio.html">Open Invoice Studio →</a></div></div>`;
         return;
       }
 
       if (["doc-invoices","doc-quotes","outstanding"].includes(s)) {
         const heading = s === "doc-invoices" ? "Manage Invoices" : s === "doc-quotes" ? "Manage Quotations" : "Outstanding Payments";
         const docs = portalState.documents.filter(d => s === "doc-invoices" ? d.type === "invoice" : s === "doc-quotes" ? d.type === "quotation" : ["Draft","Sent","Partially Paid","Overdue"].includes(d.status));
-        portalStage.innerHTML = `<div class="portal-panel"><div class="section-head" style="margin-bottom:12px;"><h2>${heading}</h2><a class="btn btn-primary btn-sm" href="invoice-studio.html">+ New Document</a></div>${docs.length ? `<table class="portal-table"><thead><tr><th>Title</th><th>Type</th><th>Status</th><th>Amount</th></tr></thead><tbody>${docs.map(d => `<tr><td>${d.title}</td><td>${d.type}</td><td>${d.status}</td><td>${biz.currency} ${Number(d.amount || 0).toFixed(2)}</td></tr>`).join("")}</tbody></table>` : `<p class="fx-meta">No matching documents yet.</p>`}</div>`;
+        portalStage.innerHTML = `<div class="portal-panel"><div class="section-head" style="margin-bottom:12px;"><h2>${escapeHtml(heading)}</h2><a class="btn btn-primary btn-sm" href="invoice-studio.html">+ New Document</a></div>${docs.length ? `<table class="portal-table"><thead><tr><th>Title</th><th>Type</th><th>Status</th><th>Amount</th></tr></thead><tbody>${docs.map(d => `<tr><td>${escapeHtml(d.title)}</td><td>${escapeHtml(d.type)}</td><td>${escapeHtml(d.status)}</td><td>${escapeHtml(biz.currency)} ${Number(d.amount || 0).toFixed(2)}</td></tr>`).join("")}</tbody></table>` : `<p class="fx-meta">No matching documents yet.</p>`}</div>`;
         return;
       }
 
       if (["cashflow","pnl","reports"].includes(s)) {
         const net = income - expense, margin = income > 0 ? ((net / income) * 100).toFixed(1) : "0.0";
         const heading = s === "cashflow" ? "Cash Flow Summary" : s === "pnl" ? "Profit and Loss Statement" : "Financial Reports";
-        portalStage.innerHTML = `<div class="portal-panel"><h2>${heading}</h2><p class="fx-meta">Calculated estimates from your recorded Income and Expense transactions (${biz.currency}).</p><div class="kpi-grid" style="margin-top:16px;"><div class="kpi-card"><div class="kpi-label">Total Inflow / Income</div><div class="kpi-value">${biz.currency} ${income.toFixed(2)}</div></div><div class="kpi-card"><div class="kpi-label">Total Outflow / Expenses</div><div class="kpi-value">${biz.currency} ${expense.toFixed(2)}</div></div><div class="kpi-card"><div class="kpi-label">Net Cash / Profit</div><div class="kpi-value">${biz.currency} ${net.toFixed(2)}</div></div><div class="kpi-card"><div class="kpi-label">Profit Margin</div><div class="kpi-value">${margin}%</div></div></div><div class="action-bar"><button class="btn btn-secondary btn-sm" id="exportReportCsvBtn">Export Transactions CSV</button></div></div>`;
+        portalStage.innerHTML = `<div class="portal-panel"><h2>${escapeHtml(heading)}</h2><p class="fx-meta">Calculated estimates from your recorded Income and Expense transactions (${escapeHtml(biz.currency)}).</p><div class="kpi-grid" style="margin-top:16px;"><div class="kpi-card"><div class="kpi-label">Total Inflow / Income</div><div class="kpi-value">${escapeHtml(biz.currency)} ${income.toFixed(2)}</div></div><div class="kpi-card"><div class="kpi-label">Total Outflow / Expenses</div><div class="kpi-value">${escapeHtml(biz.currency)} ${expense.toFixed(2)}</div></div><div class="kpi-card"><div class="kpi-label">Net Cash / Profit</div><div class="kpi-value">${escapeHtml(biz.currency)} ${net.toFixed(2)}</div></div><div class="kpi-card"><div class="kpi-label">Profit Margin</div><div class="kpi-value">${margin}%</div></div></div><div class="action-bar"><button class="btn btn-secondary btn-sm" id="exportReportCsvBtn">Export Transactions CSV</button></div></div>`;
         document.getElementById("exportReportCsvBtn")?.addEventListener("click", () => {
-          const rows = ["Type,Description,Amount", ...portalState.transactions.map(t => `${t.kind},"${(t.note || "").replace(/"/g, '""')}",${Number(t.amount || 0).toFixed(2)}`)];
+          const rows = ["Type,Description,Amount", ...portalState.transactions.map(t => `${t.kind},"${String(t.note || "").replace(/"/g, '""')}",${Number(t.amount || 0).toFixed(2)}`)];
           downloadCsvFile("globalbizkit-financial-report.csv", rows.join("\n"));
         });
         return;
@@ -1695,7 +1710,7 @@
 
       if (["income","expenses"].includes(s)) {
         const kind = s === "income" ? "income" : "expense", rows = portalState.transactions.filter(t => t.kind === kind);
-        portalStage.innerHTML = `<div class="portal-panel"><h2>${kind === "income" ? "Income" : "Expenses"}</h2><div class="modal-grid"><div class="field"><label>Description</label><input id="txNote" placeholder="e.g. Client retainer or hosting" /></div><div class="field"><label>Amount (${biz.currency})</label><input id="txAmt" type="number" step="0.01" min="0" /></div></div><div class="action-bar"><button class="btn btn-primary btn-sm" id="addTxBtn">Record ${kind}</button></div><table class="portal-table" style="margin-top:16px;"><thead><tr><th>Description</th><th>Amount</th></tr></thead><tbody>${rows.length?rows.map(r=>`<tr><td>${r.note}</td><td>${biz.currency} ${Number(r.amount).toFixed(2)}</td></tr>`).join(""):`<tr><td colspan="2" class="fx-meta">No ${kind} entries yet.</td></tr>`}</tbody></table></div>`;
+        portalStage.innerHTML = `<div class="portal-panel"><h2>${kind === "income" ? "Income" : "Expenses"}</h2><div class="modal-grid"><div class="field"><label>Description</label><input id="txNote" placeholder="e.g. Client retainer or hosting" /></div><div class="field"><label>Amount (${escapeHtml(biz.currency)})</label><input id="txAmt" type="number" step="0.01" min="0" /></div></div><div class="action-bar"><button class="btn btn-primary btn-sm" id="addTxBtn">Record ${escapeHtml(kind)}</button></div><table class="portal-table" style="margin-top:16px;"><thead><tr><th>Description</th><th>Amount</th></tr></thead><tbody>${rows.length?rows.map(r=>`<tr><td>${escapeHtml(r.note)}</td><td>${escapeHtml(biz.currency)} ${Number(r.amount).toFixed(2)}</td></tr>`).join(""):`<tr><td colspan="2" class="fx-meta">No ${escapeHtml(kind)} entries yet.</td></tr>`}</tbody></table></div>`;
         document.getElementById("addTxBtn").addEventListener("click", async () => {
           const note = document.getElementById("txNote").value.trim() || kind, amount = Number(document.getElementById("txAmt").value || 0);
           if (amount <= 0) return;
@@ -1709,8 +1724,21 @@
         return;
       }
 
+      if (s === "products") {
+        portalState.products = Array.isArray(portalState.products) ? portalState.products : [];
+        portalStage.innerHTML = `<div class="portal-panel"><h2>Products and Services</h2><div class="modal-grid"><div class="field"><label>Name</label><input id="prodName" placeholder="e.g. Website Maintenance Retainer" /></div><div class="field"><label>Price (${escapeHtml(biz.currency)})</label><input id="prodPrice" type="number" step="0.01" min="0" /></div><div class="field"><label>Cost (${escapeHtml(biz.currency)})</label><input id="prodCost" type="number" step="0.01" min="0" /></div></div><div class="action-bar"><button class="btn btn-primary btn-sm" id="addProdBtn">Add Item</button></div><table class="portal-table" style="margin-top:16px;"><thead><tr><th>Item</th><th>Selling Price</th><th>Cost</th><th>Margin</th></tr></thead><tbody>${portalState.products.length?portalState.products.map(p=>{const pr=Number(p.price||0),co=Number(p.cost||0),m=pr>0?(((pr-co)/pr)*100).toFixed(1)+"%":"0.0%";return`<tr><td>${escapeHtml(p.name)}</td><td>${escapeHtml(biz.currency)} ${pr.toFixed(2)}</td><td>${escapeHtml(biz.currency)} ${co.toFixed(2)}</td><td>${m}</td></tr>`;}).join(""):`<tr><td colspan="4" class="fx-meta">No products or services saved yet.</td></tr>`}</tbody></table></div>`;
+        document.getElementById("addProdBtn").addEventListener("click", () => {
+          const name = document.getElementById("prodName").value.trim(); if (!name) return;
+          const price = Number(document.getElementById("prodPrice").value || 0);
+          const cost = Number(document.getElementById("prodCost").value || 0);
+          portalState.products.unshift({ name, price, cost });
+          savePortalState(); renderPortalSection();
+        });
+        return;
+      }
+
       if (s === "customers") {
-        portalStage.innerHTML = `<div class="portal-panel"><h2>Customer Directory</h2><div class="modal-grid"><div class="field"><label>Name</label><input id="cName" /></div><div class="field"><label>Email</label><input id="cEmail" /></div></div><div class="action-bar"><button class="btn btn-primary btn-sm" id="addCustBtn">Add Customer</button></div><table class="portal-table" style="margin-top:16px;"><thead><tr><th>Name</th><th>Email</th></tr></thead><tbody>${portalState.customers.length?portalState.customers.map(c=>`<tr><td>${c.name}</td><td>${c.email || ""}</td></tr>`).join(""):`<tr><td colspan="2" class="fx-meta">No customers yet.</td></tr>`}</tbody></table></div>`;
+        portalStage.innerHTML = `<div class="portal-panel"><h2>Customer Directory</h2><div class="modal-grid"><div class="field"><label>Name</label><input id="cName" /></div><div class="field"><label>Email</label><input id="cEmail" /></div></div><div class="action-bar"><button class="btn btn-primary btn-sm" id="addCustBtn">Add Customer</button></div><table class="portal-table" style="margin-top:16px;"><thead><tr><th>Name</th><th>Email</th></tr></thead><tbody>${portalState.customers.length?portalState.customers.map(c=>`<tr><td>${escapeHtml(c.name)}</td><td>${escapeHtml(c.email || "")}</td></tr>`).join(""):`<tr><td colspan="2" class="fx-meta">No customers yet.</td></tr>`}</tbody></table></div>`;
         document.getElementById("addCustBtn").addEventListener("click", async () => {
           const name = document.getElementById("cName").value.trim(); if (!name) return;
           const email = document.getElementById("cEmail").value.trim();
@@ -1725,11 +1753,11 @@
       }
 
       if (["team","inventory","suppliers","pos"].includes(s)) {
-        portalStage.innerHTML = `<div class="portal-panel"><h2>${s.toUpperCase()} <span class="badge-planned">Planned</span></h2><p class="fx-meta">Requires dedicated Supabase tables and Row Level Security (RLS) policies before enabling in production.</p></div>`;
+        portalStage.innerHTML = `<div class="portal-panel"><h2>${escapeHtml(s.toUpperCase())} <span class="badge-planned">Planned</span></h2><p class="fx-meta">Requires dedicated Supabase tables and Row Level Security (RLS) policies before enabling in production.</p></div>`;
         return;
       }
 
-      portalStage.innerHTML = `<div class="portal-panel"><h2>Workspace Module: ${s}</h2><p class="fx-meta">Connected to your GlobalBizKit workspace state. Use <a href="invoice-studio.html">Invoice Studio</a> for full documents, or export a JSON backup below.</p><div class="action-bar"><button class="btn btn-secondary btn-sm" id="exportStateBtn">Export Workspace JSON</button></div></div>`;
+      portalStage.innerHTML = `<div class="portal-panel"><h2>Workspace Module: ${escapeHtml(s)}</h2><p class="fx-meta">Connected to your GlobalBizKit workspace state. Use <a href="invoice-studio.html">Invoice Studio</a> for full documents, or export a JSON backup below.</p><div class="action-bar"><button class="btn btn-secondary btn-sm" id="exportStateBtn">Export Workspace JSON</button></div></div>`;
       document.getElementById("exportStateBtn")?.addEventListener("click", () => {
         const blob = new Blob([JSON.stringify(portalState, null, 2)], { type: "application/json" });
         const url = URL.createObjectURL(blob); const a = document.createElement("a");
@@ -1760,26 +1788,31 @@
   <script type="module">
     import * as THREE from 'three';
     const canvas = document.getElementById('heroSwarmCanvas');
-    try {
-      const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
-      const scene = new THREE.Scene();
-      const camera = new THREE.PerspectiveCamera(55, canvas.clientWidth / Math.max(1, canvas.clientHeight), 0.1, 500);
-      camera.position.z = 95;
-      const count = window.innerWidth < 768 ? 800 : 2400;
-      const geo = new THREE.BufferGeometry(), positions = new Float32Array(count * 3);
-      for (let i = 0; i < count; i++) {
-        const r = 18 + Math.random() * 42, theta = Math.random() * Math.PI * 2, phi = Math.acos(2 * Math.random() - 1);
-        positions[i*3] = r*Math.sin(phi)*Math.cos(theta); positions[i*3+1] = r*Math.sin(phi)*Math.sin(theta)*0.55; positions[i*3+2] = r*Math.cos(phi);
-      }
-      geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-      const points = new THREE.Points(geo, new THREE.PointsMaterial({ color: 0x2563eb, size: 1.15, transparent: true, opacity: 0.75 }));
-      scene.add(points);
-      const resize = () => { const w=canvas.parentElement.clientWidth,h=canvas.parentElement.clientHeight; renderer.setSize(w,h,false); camera.aspect=w/Math.max(1,h); camera.updateProjectionMatrix(); };
-      resize(); window.addEventListener('resize', resize);
-      let t = 0;
-      const tick = () => { requestAnimationFrame(tick); t += 0.012; points.rotation.y = t*0.35; points.rotation.x = Math.sin(t*0.5)*0.18; renderer.render(scene, camera); };
-      tick();
-    } catch { if (canvas) canvas.style.display = 'none'; }
+    const prefersReducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion) {
+      if (canvas) canvas.style.display = 'none';
+    } else {
+      try {
+        const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(55, canvas.clientWidth / Math.max(1, canvas.clientHeight), 0.1, 500);
+        camera.position.z = 95;
+        const count = window.innerWidth < 768 ? 800 : 2400;
+        const geo = new THREE.BufferGeometry(), positions = new Float32Array(count * 3);
+        for (let i = 0; i < count; i++) {
+          const r = 18 + Math.random() * 42, theta = Math.random() * Math.PI * 2, phi = Math.acos(2 * Math.random() - 1);
+          positions[i*3] = r*Math.sin(phi)*Math.cos(theta); positions[i*3+1] = r*Math.sin(phi)*Math.sin(theta)*0.55; positions[i*3+2] = r*Math.cos(phi);
+        }
+        geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+        const points = new THREE.Points(geo, new THREE.PointsMaterial({ color: 0x2563eb, size: 1.15, transparent: true, opacity: 0.75 }));
+        scene.add(points);
+        const resize = () => { const w=canvas.parentElement.clientWidth,h=canvas.parentElement.clientHeight; renderer.setSize(w,h,false); camera.aspect=w/Math.max(1,h); camera.updateProjectionMatrix(); };
+        resize(); window.addEventListener('resize', resize);
+        let t = 0;
+        const tick = () => { requestAnimationFrame(tick); t += 0.012; points.rotation.y = t*0.35; points.rotation.x = Math.sin(t*0.5)*0.18; renderer.render(scene, camera); };
+        tick();
+      } catch { if (canvas) canvas.style.display = 'none'; }
+    }
   </script>
 </body>
 </html>
