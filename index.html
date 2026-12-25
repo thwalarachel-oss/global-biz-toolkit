@@ -7,6 +7,7 @@
   <meta name="description" content="Practical business tools, professional documents and intelligent resources to help entrepreneurs and businesses work smarter and grow confidently." />
   <link rel="canonical" href="https://www.globalbiztoolkit.com/" />
   <link rel="icon" href="logo.png" type="image/png" />
+  <link rel="shortcut icon" href="logo.png" type="image/png" />
   <script type="importmap">
     {
       "imports": {
@@ -641,7 +642,7 @@
           <div>
             <span class="badge">Live FX Tool</span>
             <h2 id="fxHeading">Live Currency Converter</h2>
-            <p>Searchable 18-currency converter defaulting to ZAR with cached FX rates and export/share actions.</p>
+            <p>Select currencies from the dropdowns (defaults to ZAR → USD) with live rates, fallback caching, and export/share actions.</p>
           </div>
           <div class="action-bar" style="margin-top:0;">
             <button class="btn btn-secondary btn-sm" type="button" id="fxRefreshBtn">↻ Refresh Rate</button>
@@ -649,16 +650,11 @@
           </div>
         </div>
 
-        <div class="field" style="max-width:340px; margin-top:14px;">
-          <label for="fxSearch">Search currency by code or name</label>
-          <input id="fxSearch" type="search" placeholder="e.g. ZAR, Pula, GBP, Yen..." />
-        </div>
-
         <div class="fx-grid">
           <div class="field"><label for="fxAmount">Amount</label><input id="fxAmount" type="number" min="0" step="0.01" value="1000" /></div>
-          <div class="field"><label for="fxFrom">From</label><select id="fxFrom"></select></div>
+          <div class="field"><label for="fxFrom">From</label><select id="fxFrom" aria-label="Convert from currency"></select></div>
           <button class="btn btn-secondary" type="button" id="fxSwapBtn" aria-label="Swap currencies">⇄ Swap</button>
-          <div class="field"><label for="fxTo">To</label><select id="fxTo"></select></div>
+          <div class="field"><label for="fxTo">To</label><select id="fxTo" aria-label="Convert to currency"></select></div>
         </div>
 
         <div class="fx-result-box" aria-live="polite">
@@ -666,7 +662,7 @@
             <div class="fx-amount" id="fxOutput">Calculating...</div>
             <div class="fx-meta" id="fxRateText"></div>
           </div>
-          <div class="fx-meta" id="fxStatusMeta">Source: open.er-api.com</div>
+          <div class="fx-meta" id="fxStatusMeta">Source: Live / Cached</div>
         </div>
 
         <div class="action-bar" id="gbkActionBar">
@@ -1340,59 +1336,235 @@
     document.getElementById("modalPdfBtn").addEventListener("click", () => { const C=window.jspdf?.jsPDF; if(!C) return; const d=new C(); d.text("GlobalBizKit Tool Summary",14,20); d.text(lastModalSummary||"",14,34,{maxWidth:180}); d.save("globalbizkit-tool-result.pdf"); });
     document.getElementById("modalSaveWsBtn").addEventListener("click", () => handleWorkspaceHandoff("calculator", { tool: currentToolKey, summary: lastModalSummary }));
 
-    // FX Converter (ZAR default)
-    const CURRENCIES = [["ZAR","South African Rand"],["USD","US Dollar"],["GBP","British Pound"],["EUR","Euro"],["BWP","Botswana Pula"],["NAD","Namibian Dollar"],["KES","Kenyan Shilling"],["NGN","Nigerian Naira"],["GHS","Ghanaian Cedi"],["ZMW","Zambian Kwacha"],["INR","Indian Rupee"],["CNY","Chinese Yuan"],["AED","UAE Dirham"],["CAD","Canadian Dollar"],["AUD","Australian Dollar"],["JPY","Japanese Yen"],["CHF","Swiss Franc"],["NZD","New Zealand Dollar"]];
-    const FX_CACHE_KEY = "gbk_fx_cache_v1", FX_TTL_MS = 3600000;
-    let fxRates = null, fxUpdatedAt = null, fxIsStale = false;
-    const fxSearch = document.getElementById("fxSearch"), fxAmount = document.getElementById("fxAmount"), fxFrom = document.getElementById("fxFrom"), fxTo = document.getElementById("fxTo"), fxOutput = document.getElementById("fxOutput"), fxRateText = document.getElementById("fxRateText"), fxStatusMeta = document.getElementById("fxStatusMeta"), feedbackEl = document.getElementById("actionFeedback");
-    function populateCurrencySelects(filter = "") {
-      const q = filter.trim().toLowerCase(), prevFrom = fxFrom.value || "ZAR", prevTo = fxTo.value || "USD";
-      const list = CURRENCIES.filter(([c,n]) => !q || c.toLowerCase().includes(q) || n.toLowerCase().includes(q));
-      const items = list.length ? list : CURRENCIES;
-      const html = items.map(([c,n]) => `<option value="${c}">${c} — ${n}</option>`).join("");
-      fxFrom.innerHTML = html; fxTo.innerHTML = html;
-      fxFrom.value = items.some(([c])=>c===prevFrom) ? prevFrom : items[0][0];
-      fxTo.value = items.some(([c])=>c===prevTo) ? prevTo : (items[1]?.[0] || items[0][0]);
+    // FX Converter (Dropdowns only, ZAR default, multi-source + fallback)
+    const CURRENCIES = [
+      ["ZAR", "South African Rand (R)"],
+      ["USD", "US Dollar ($)"],
+      ["GBP", "British Pound (£)"],
+      ["EUR", "Euro (€)"],
+      ["BWP", "Botswana Pula (P)"],
+      ["NAD", "Namibian Dollar (N$)"],
+      ["KES", "Kenyan Shilling (KSh)"],
+      ["NGN", "Nigerian Naira (₦)"],
+      ["GHS", "Ghanaian Cedi (₵)"],
+      ["ZMW", "Zambian Kwacha (ZK)"],
+      ["INR", "Indian Rupee (₹)"],
+      ["CNY", "Chinese Yuan (¥)"],
+      ["AED", "UAE Dirham (AED)"],
+      ["CAD", "Canadian Dollar (CA$)"],
+      ["AUD", "Australian Dollar (A$)"],
+      ["JPY", "Japanese Yen (¥)"],
+      ["CHF", "Swiss Franc (CHF)"],
+      ["NZD", "New Zealand Dollar (NZ$)"]
+    ];
+
+    const FALLBACK_USD_RATES = {
+      USD: 1, ZAR: 18.2, GBP: 0.79, EUR: 0.92, BWP: 13.6, NAD: 18.2,
+      KES: 129, NGN: 1550, GHS: 15.8, ZMW: 27.2, INR: 85.5, CNY: 7.28,
+      AED: 3.67, CAD: 1.44, AUD: 1.6, JPY: 157, CHF: 0.89, NZD: 1.77
+    };
+
+    const FX_CACHE_KEY = "gbk_fx_cache_v2";
+    const FX_TTL_MS = 3600000;
+
+    let fxRates = { ...FALLBACK_USD_RATES };
+    let fxUpdatedAt = null;
+    let fxSourceLabel = "Fallback reference rates";
+    let fxIsStale = true;
+
+    const fxAmount = document.getElementById("fxAmount");
+    const fxFrom = document.getElementById("fxFrom");
+    const fxTo = document.getElementById("fxTo");
+    const fxOutput = document.getElementById("fxOutput");
+    const fxRateText = document.getElementById("fxRateText");
+    const fxStatusMeta = document.getElementById("fxStatusMeta");
+    const feedbackEl = document.getElementById("actionFeedback");
+
+    function populateCurrencyDropdowns() {
+      const optionsHtml = CURRENCIES
+        .map(([code, label]) => `<option value="${code}">${code} — ${label}</option>`)
+        .join("");
+      fxFrom.innerHTML = optionsHtml;
+      fxTo.innerHTML = optionsHtml;
+      fxFrom.value = "ZAR";
+      fxTo.value = "USD";
     }
+
+    async function fetchFromErApi() {
+      const res = await fetch("https://open.er-api.com/v6/latest/USD", { cache: "no-store" });
+      if (!res.ok) throw new Error("ER-API HTTP " + res.status);
+      const data = await res.json();
+      if (!data?.rates?.ZAR) throw new Error("ER-API missing rates");
+      return { rates: data.rates, source: "open.er-api.com" };
+    }
+
+    async function fetchFromFrankfurter() {
+      const codes = CURRENCIES.map(([c]) => c).filter(c => c !== "USD").join(",");
+      const res = await fetch(`https://api.frankfurter.app/latest?from=USD&to=${codes}`, { cache: "no-store" });
+      if (!res.ok) throw new Error("Frankfurter HTTP " + res.status);
+      const data = await res.json();
+      if (!data?.rates) throw new Error("Frankfurter missing rates");
+      return { rates: { USD: 1, ...data.rates }, source: "api.frankfurter.app" };
+    }
+
     async function loadFxRates(force = false) {
-      let cached = null; try { cached = JSON.parse(localStorage.getItem(FX_CACHE_KEY)||"null"); } catch {}
-      if (!force && cached?.rates && (Date.now()-cached.fetchedAt) < FX_TTL_MS) { fxRates=cached.rates; fxUpdatedAt=cached.fetchedAt; fxIsStale=false; renderConversion(); return; }
-      try { const res = await fetch("https://open.er-api.com/v6/latest/USD"); if(!res.ok) throw new Error(); const data = await res.json(); fxRates=data.rates; fxUpdatedAt=Date.now(); fxIsStale=false; localStorage.setItem(FX_CACHE_KEY,JSON.stringify({rates:fxRates,fetchedAt:fxUpdatedAt})); }
-      catch { fxRates=cached?.rates||null; fxUpdatedAt=cached?.fetchedAt||null; fxIsStale=true; }
+      let cached = null;
+      try { cached = JSON.parse(localStorage.getItem(FX_CACHE_KEY) || "null"); } catch {}
+
+      if (!force && cached?.rates && (Date.now() - cached.fetchedAt) < FX_TTL_MS) {
+        fxRates = { ...FALLBACK_USD_RATES, ...cached.rates };
+        fxUpdatedAt = cached.fetchedAt;
+        fxSourceLabel = cached.source || "Cached live rate";
+        fxIsStale = false;
+        renderConversion();
+        return;
+      }
+
+      fxStatusMeta.textContent = "Updating rates...";
+      try {
+        let live;
+        try {
+          live = await fetchFromErApi();
+        } catch {
+          live = await fetchFromFrankfurter();
+        }
+        fxRates = { ...FALLBACK_USD_RATES, ...live.rates };
+        fxUpdatedAt = Date.now();
+        fxSourceLabel = live.source;
+        fxIsStale = false;
+        try {
+          localStorage.setItem(FX_CACHE_KEY, JSON.stringify({
+            rates: fxRates,
+            fetchedAt: fxUpdatedAt,
+            source: fxSourceLabel
+          }));
+        } catch {}
+      } catch {
+        if (cached?.rates) {
+          fxRates = { ...FALLBACK_USD_RATES, ...cached.rates };
+          fxUpdatedAt = cached.fetchedAt;
+          fxSourceLabel = (cached.source || "Cache") + " (cached)";
+          fxIsStale = true;
+        } else {
+          fxRates = { ...FALLBACK_USD_RATES };
+          fxUpdatedAt = null;
+          fxSourceLabel = "Offline fallback rates";
+          fxIsStale = true;
+        }
+      }
       renderConversion();
     }
+
     function getConversionSummary() {
-      const amt = Math.max(0, Number(fxAmount.value)||0), from = fxFrom.value, to = fxTo.value;
-      if (!fxRates?.[from]||!fxRates?.[to]) return { valid:false, amt, from, to, rate:0, converted:0, summary:"Live FX unavailable." };
-      const rate = fxRates[to]/fxRates[from], converted = amt*rate, stamp = fxUpdatedAt?new Date(fxUpdatedAt).toLocaleString():"Unknown", label = fxIsStale?"Outdated cached rate":"Live rate";
-      return { valid:true, amt, from, to, rate, converted, stamp, label, summary:`GlobalBizKit FX: ${amt.toLocaleString()} ${from} = ${converted.toLocaleString(undefined,{maximumFractionDigits:2})} ${to} (${label})` };
+      const rawAmt = Number(fxAmount.value);
+      const amt = Number.isFinite(rawAmt) && rawAmt >= 0 ? rawAmt : 0;
+      const from = fxFrom.value || "ZAR";
+      const to = fxTo.value || "USD";
+      const fromRate = fxRates[from];
+      const toRate = fxRates[to];
+
+      if (!fromRate || !toRate) {
+        return { valid: false, amt, from, to, rate: 0, converted: 0, summary: "Rate unavailable." };
+      }
+
+      const rate = toRate / fromRate;
+      const converted = amt * rate;
+      const stamp = fxUpdatedAt ? new Date(fxUpdatedAt).toLocaleString() : "Offline estimate";
+      const label = fxIsStale ? "Cached / fallback rate" : "Live rate";
+
+      return {
+        valid: true,
+        amt,
+        from,
+        to,
+        rate,
+        converted,
+        stamp,
+        label,
+        summary: `GlobalBizKit FX: ${amt.toLocaleString()} ${from} = ${converted.toLocaleString(undefined, { maximumFractionDigits: 2 })} ${to} (${label})`
+      };
     }
+
     function renderConversion() {
       const info = getConversionSummary();
-      if (!info.valid) { fxOutput.textContent="Rates temporarily unavailable"; fxStatusMeta.innerHTML='<span class="fx-stale">Unavailable</span>'; return; }
-      fxOutput.textContent = `${info.converted.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})} ${info.to}`;
+      if (!info.valid) {
+        fxOutput.textContent = "Rates unavailable";
+        fxStatusMeta.innerHTML = '<span class="fx-stale">Unavailable</span>';
+        return;
+      }
+      fxOutput.textContent = `${info.converted.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${info.to}`;
       fxRateText.textContent = `1 ${info.from} = ${info.rate.toFixed(4)} ${info.to} • Updated: ${info.stamp}`;
-      fxStatusMeta.innerHTML = info.label==="Outdated cached rate" ? '<span class="fx-stale">Outdated cached rate</span>' : "Source: open.er-api.com";
+      fxStatusMeta.innerHTML = fxIsStale
+        ? `<span class="fx-stale">${fxSourceLabel}</span>`
+        : `Source: ${fxSourceLabel}`;
     }
-    fxSearch.addEventListener("input", () => populateCurrencySelects(fxSearch.value));
-    [fxAmount,fxFrom,fxTo].forEach(el => el.addEventListener("input", renderConversion));
-    document.getElementById("fxSwapBtn").addEventListener("click", () => { const t=fxFrom.value; fxFrom.value=fxTo.value; fxTo.value=t; renderConversion(); });
+
+    [fxAmount, fxFrom, fxTo].forEach(el => {
+      el.addEventListener("input", renderConversion);
+      el.addEventListener("change", renderConversion);
+    });
+    document.getElementById("fxSwapBtn").addEventListener("click", () => {
+      const temp = fxFrom.value;
+      fxFrom.value = fxTo.value;
+      fxTo.value = temp;
+      renderConversion();
+    });
     document.getElementById("fxRefreshBtn").addEventListener("click", () => loadFxRates(true));
-    document.getElementById("saveFxWorkspaceBtn").addEventListener("click", () => handleWorkspaceHandoff("currency", getConversionSummary()));
+    document.getElementById("saveFxWorkspaceBtn").addEventListener("click", () =>
+      handleWorkspaceHandoff("currency", getConversionSummary())
+    );
     const SITE_URL = "https://www.globalbiztoolkit.com/";
-    const setFeedback = m => { feedbackEl.textContent=m; setTimeout(()=>{if(feedbackEl.textContent===m)feedbackEl.textContent="";},4000); };
-    document.getElementById("copyResultBtn").addEventListener("click", async () => { try{await navigator.clipboard.writeText(getConversionSummary().summary);setFeedback("Copied.");}catch{setFeedback("Clipboard blocked.");} });
-    document.getElementById("shareWhatsAppBtn").addEventListener("click", () => window.open("https://wa.me/?text="+encodeURIComponent(getConversionSummary().summary),"_blank","noopener,noreferrer"));
-    document.getElementById("shareFacebookBtn").addEventListener("click", () => window.open("https://www.facebook.com/sharer/sharer.php?u="+encodeURIComponent(SITE_URL),"_blank","noopener,noreferrer"));
-    document.getElementById("shareLinkedInBtn").addEventListener("click", () => window.open("https://www.linkedin.com/sharing/share-offsite/?url="+encodeURIComponent(SITE_URL),"_blank","noopener,noreferrer"));
-    document.getElementById("shareXBtn").addEventListener("click", () => window.open("https://twitter.com/intent/tweet?text="+encodeURIComponent(getConversionSummary().summary),"_blank","noopener,noreferrer"));
-    document.getElementById("shareEmailBtn").addEventListener("click", () => { window.location.href="mailto:?subject="+encodeURIComponent("GlobalBizKit FX")+"&body="+encodeURIComponent(getConversionSummary().summary); });
-    document.getElementById("shareNativeBtn").addEventListener("click", async () => { if(navigator.share){try{await navigator.share({title:"GlobalBizKit",text:getConversionSummary().summary,url:SITE_URL});}catch{}} });
-    document.getElementById("downloadCsvBtn").addEventListener("click", () => { const i=getConversionSummary(); downloadCsvFile("globalbizkit-conversion.csv",`Amount,From,To,Rate,Converted\n${i.amt},${i.from},${i.to},${i.rate},${i.converted.toFixed(2)}`); setFeedback("Downloaded CSV."); });
-    document.getElementById("downloadXlsxBtn").addEventListener("click", () => { if(!window.XLSX) return; const i=getConversionSummary(); const ws=XLSX.utils.aoa_to_sheet([["Amount","From","To","Rate","Converted"],[i.amt,i.from,i.to,i.rate,Number(i.converted.toFixed(2))]]); const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,"FX"); XLSX.writeFile(wb,"globalbizkit-conversion.xlsx"); setFeedback("Downloaded Excel."); });
-    document.getElementById("downloadPdfBtn").addEventListener("click", () => { const C=window.jspdf?.jsPDF; if(!C) return; const i=getConversionSummary(); const d=new C(); d.text("GlobalBizKit FX",14,20); d.text(i.summary,14,32,{maxWidth:180}); d.save("globalbizkit-conversion.pdf"); setFeedback("Downloaded PDF."); });
+    const setFeedback = m => {
+      feedbackEl.textContent = m;
+      setTimeout(() => { if (feedbackEl.textContent === m) feedbackEl.textContent = ""; }, 4000);
+    };
+    document.getElementById("copyResultBtn").addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(getConversionSummary().summary); setFeedback("Copied."); }
+      catch { setFeedback("Clipboard blocked."); }
+    });
+    document.getElementById("shareWhatsAppBtn").addEventListener("click", () =>
+      window.open("https://wa.me/?text=" + encodeURIComponent(getConversionSummary().summary), "_blank", "noopener,noreferrer"));
+    document.getElementById("shareFacebookBtn").addEventListener("click", () =>
+      window.open("https://www.facebook.com/sharer/sharer.php?u=" + encodeURIComponent(SITE_URL), "_blank", "noopener,noreferrer"));
+    document.getElementById("shareLinkedInBtn").addEventListener("click", () =>
+      window.open("https://www.linkedin.com/sharing/share-offsite/?url=" + encodeURIComponent(SITE_URL), "_blank", "noopener,noreferrer"));
+    document.getElementById("shareXBtn").addEventListener("click", () =>
+      window.open("https://twitter.com/intent/tweet?text=" + encodeURIComponent(getConversionSummary().summary), "_blank", "noopener,noreferrer"));
+    document.getElementById("shareEmailBtn").addEventListener("click", () => {
+      window.location.href = "mailto:?subject=" + encodeURIComponent("GlobalBizKit FX") + "&body=" + encodeURIComponent(getConversionSummary().summary);
+    });
+    document.getElementById("shareNativeBtn").addEventListener("click", async () => {
+      if (navigator.share) { try { await navigator.share({ title: "GlobalBizKit", text: getConversionSummary().summary, url: SITE_URL }); } catch {} }
+    });
+    document.getElementById("downloadCsvBtn").addEventListener("click", () => {
+      const i = getConversionSummary();
+      downloadCsvFile("globalbizkit-conversion.csv", `Amount,From,To,Rate,Converted\n${i.amt},${i.from},${i.to},${i.rate},${i.converted.toFixed(2)}`);
+      setFeedback("Downloaded CSV.");
+    });
+    document.getElementById("downloadXlsxBtn").addEventListener("click", () => {
+      if (!window.XLSX) return;
+      const i = getConversionSummary();
+      const ws = XLSX.utils.aoa_to_sheet([["Amount", "From", "To", "Rate", "Converted"], [i.amt, i.from, i.to, i.rate, Number(i.converted.toFixed(2))]]);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "FX");
+      XLSX.writeFile(wb, "globalbizkit-conversion.xlsx");
+      setFeedback("Downloaded Excel.");
+    });
+    document.getElementById("downloadPdfBtn").addEventListener("click", () => {
+      const C = window.jspdf?.jsPDF;
+      if (!C) return;
+      const i = getConversionSummary();
+      const d = new C();
+      d.text("GlobalBizKit FX", 14, 20);
+      d.text(i.summary, 14, 32, { maxWidth: 180 });
+      d.save("globalbizkit-conversion.pdf");
+      setFeedback("Downloaded PDF.");
+    });
     document.getElementById("printPageBtn").addEventListener("click", () => window.print());
-    populateCurrencySelects(""); fxFrom.value="ZAR"; fxTo.value="USD"; loadFxRates(false);
+
+    populateCurrencyDropdowns();
+    renderConversion();
+    loadFxRates(false);
 
     // Newsletter
     document.getElementById("newsletterForm").addEventListener("submit", async e => {
