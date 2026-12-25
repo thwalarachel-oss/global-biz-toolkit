@@ -23,11 +23,14 @@
     .nav { max-width:1380px; margin:0 auto; display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
     .brand { display:inline-flex; align-items:center; gap:10px; text-decoration:none; color:var(--navy); font-weight:800; font-size:1.08rem; }
     .brand img { width:30px; height:30px; border-radius:6px; object-fit:contain; }
-    .nav-links { display:flex; gap:14px; align-items:center; flex-wrap:wrap; }
+    .nav-links { display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
     .nav-links a { text-decoration:none; color:var(--slate); font-weight:600; font-size:0.9rem; }
     .plan-pill { font-size:0.75rem; font-weight:800; padding:3px 10px; border-radius:999px; background:#eff6ff; color:var(--blue-dark); border:1px solid #bfdbfe; }
     main { max-width:1380px; margin:0 auto; padding:22px 18px 76px; }
     .auth-card { max-width:460px; margin:40px auto; background:var(--surface); border:1px solid var(--border); border-radius:18px; padding:28px; box-shadow:0 10px 30px rgba(15,23,42,0.06); }
+    .modal-backdrop { position:fixed; inset:0; background:rgba(15,23,42,0.55); backdrop-filter:blur(3px); display:flex; align-items:center; justify-content:center; padding:18px; z-index:50; }
+    .modal-card { position:relative; width:100%; max-width:460px; background:var(--surface); border:1px solid var(--border); border-radius:18px; padding:28px; box-shadow:0 20px 50px rgba(15,23,42,0.22); }
+    .modal-close { position:absolute; top:14px; right:14px; width:34px; height:34px; border-radius:8px; border:1px solid var(--border); background:#fff; color:var(--slate); font-weight:700; cursor:pointer; }
     .studio-top { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:14px; }
     .entitlement-bar { display:flex; align-items:center; gap:10px; flex-wrap:wrap; background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:10px 14px; font-size:0.84rem; color:var(--slate); }
     .stepper { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:8px; margin-bottom:16px; }
@@ -75,6 +78,7 @@
     .btn-success { background:var(--ok); color:#fff; border-color:var(--ok); }
     .btn-danger { background:#fff; color:var(--err); border-color:#fecaca; padding:6px 10px; min-height:34px; }
     .btn-sm { padding:5px 10px; min-height:32px; font-size:0.8rem; }
+    .link-btn { background:none; border:none; color:var(--blue); font-weight:600; font-size:0.82rem; cursor:pointer; padding:0; text-decoration:underline; }
     .actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
     .toast { padding:12px 16px; border-radius:10px; font-size:0.9rem; font-weight:600; margin-bottom:14px; display:none; }
     .toast.ok { display:block; background:var(--ok-bg); color:var(--ok); border:1px solid #86efac; }
@@ -120,7 +124,7 @@
     .note-muted { font-size:0.8rem; color:var(--muted); margin:6px 0 0; }
     @page { size:A4 portrait; margin:14mm; }
     @media print {
-      header, .editor-col, .no-print, .stepper, .kpis, .tpl-switcher, .studio-top { display:none !important; }
+      header, .editor-col, .no-print, .stepper, .kpis, .tpl-switcher, .studio-top, .modal-backdrop { display:none !important; }
       body { background:#fff; }
       main { padding:0; max-width:100%; }
       .studio-grid { display:block; }
@@ -140,6 +144,7 @@
         <a href="shop.html">Shop</a>
         <span class="plan-pill hidden" id="planBadge">Free Plan</span>
         <span id="userEmail" style="font-size:0.84rem;color:var(--muted);"></span>
+        <button class="btn btn-primary btn-sm" id="getStartedBtn" type="button">Get Started</button>
         <button class="btn btn-secondary btn-sm hidden" id="signOutBtn" type="button">Sign out</button>
       </div>
     </div>
@@ -149,8 +154,8 @@
     <div id="statusToast" class="toast" role="status" aria-live="polite"></div>
 
     <section id="authSection" class="auth-card">
-      <h1>Sign in to Invoice Studio</h1>
-      <p style="color:var(--muted);margin-top:0;">Sync your business profile, customers, catalogue, quotations, payments, and invoices with server-verified Supabase auth &amp; RLS.</p>
+      <h1 id="authHeading">Sign in to Invoice Studio</h1>
+      <p id="authSubtitle" style="color:var(--muted);margin-top:0;">Sync your business profile, customers, catalogue, quotations, payments, and invoices with server-verified Supabase auth &amp; RLS.</p>
       <div class="row">
         <div>
           <label for="authEmail">Email</label>
@@ -168,7 +173,18 @@
         <button class="btn btn-primary" id="signInBtn" type="button" style="flex:1;">Sign In</button>
         <button class="btn btn-secondary" id="signUpBtn" type="button" style="flex:1;">Create Account</button>
       </div>
+      <div style="margin-top:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="link-btn" id="forgotPwBtn">Forgot password?</button>
+        <span class="note-muted" style="margin:0;">Min. 6 characters for new accounts</span>
+      </div>
     </section>
+
+    <div id="authModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="authHeading" aria-hidden="true">
+      <div class="modal-card" id="authModalCard">
+        <button type="button" class="modal-close" id="closeAuthModalBtn" aria-label="Close sign in dialog">✕</button>
+        <div id="authModalSlot"></div>
+      </div>
+    </div>
 
     <section id="studioSection" class="hidden">
       <div class="studio-top no-print">
@@ -492,6 +508,9 @@
       if (fmt === "us") return `${m}/${d}/${y}`;
       return `${y}-${m}-${d}`;
     };
+    const safeJsonParse = (raw, fallback) => {
+      try { return raw ? JSON.parse(raw) : fallback; } catch (_) { return fallback; }
+    };
 
     const toast = (msg, type = "ok", scroll = false) => {
       const el = document.getElementById("statusToast");
@@ -525,6 +544,77 @@
 
     function clearGuestCaches() {
       ["gbk_hybrid_state_v1"].forEach(k => { try { localStorage.removeItem(k); } catch (_) {} });
+    }
+
+    function setAuthModalOpen(open) {
+      const modal = document.getElementById("authModal");
+      const slot = document.getElementById("authModalSlot");
+      const section = document.getElementById("authSection");
+      const card = document.getElementById("authModalCard");
+      if (!modal || !slot || !section || !card) return;
+
+      if (open && !currentUser) {
+        if (section.parentElement !== slot) slot.appendChild(section);
+        section.classList.remove("hidden");
+        section.style.margin = "0";
+        section.style.boxShadow = "none";
+        section.style.border = "none";
+        section.style.padding = "0";
+        modal.classList.remove("hidden");
+        modal.setAttribute("aria-hidden", "false");
+      } else {
+        const main = document.querySelector("main");
+        const toastEl = document.getElementById("statusToast");
+        if (section.parentElement === slot && main) {
+          toastEl?.insertAdjacentElement("afterend", section);
+        }
+        section.style.margin = "";
+        section.style.boxShadow = "";
+        section.style.border = "";
+        section.style.padding = "";
+        section.classList.toggle("hidden", Boolean(currentUser));
+        modal.classList.add("hidden");
+        modal.setAttribute("aria-hidden", "true");
+      }
+    }
+
+    window.setAuthMode = function (mode = "signin") {
+      const isSignup = mode === "signup";
+      const heading = document.getElementById("authHeading");
+      const subtitle = document.getElementById("authSubtitle");
+      const pwInput = document.getElementById("authPassword");
+      const signInBtn = document.getElementById("signInBtn");
+      const signUpBtn = document.getElementById("signUpBtn");
+
+      if (heading) heading.textContent = isSignup ? "Create your Invoice Studio account" : "Sign in to Invoice Studio";
+      if (subtitle) {
+        subtitle.textContent = isSignup
+          ? "Start free with cloud-synced business profiles, customers, quotations, and invoices."
+          : "Sync your business profile, customers, catalogue, quotations, payments, and invoices with server-verified Supabase auth & RLS.";
+      }
+      if (pwInput) pwInput.setAttribute("autocomplete", isSignup ? "new-password" : "current-password");
+      signInBtn?.classList.toggle("btn-primary", !isSignup);
+      signInBtn?.classList.toggle("btn-secondary", isSignup);
+      signUpBtn?.classList.toggle("btn-primary", isSignup);
+      signUpBtn?.classList.toggle("btn-secondary", !isSignup);
+    };
+
+    function openAuthFlow(mode = "signin") {
+      if (currentUser) {
+        setAuthModalOpen(false);
+        document.getElementById("studioSection")?.scrollIntoView({ behavior: "smooth", block: "start" });
+        return;
+      }
+      const modal = document.getElementById("authModal");
+      if (modal) {
+        setAuthModalOpen(true);
+      } else {
+        const section = document.getElementById("authSection");
+        section?.classList.remove("hidden");
+        section?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+      if (typeof window.setAuthMode === "function") window.setAuthMode(mode);
+      document.getElementById("authEmail")?.focus();
     }
 
     function syncDocTypeUI(desiredStatus) {
@@ -605,7 +695,6 @@
 
       const verifiedStatuses = new Set(["paid", "completed", "succeeded", "verified", "active"]);
 
-      // 1. Primary source: server-maintained user_entitlements table
       try {
         const { data, error } = await sb
           .from("user_entitlements")
@@ -620,7 +709,6 @@
         }
       } catch (_) {}
 
-      // 2. Fallback / verification from existing digital_orders & orders tables
       try {
         const [{ data: digOrders, error: digErr }, { data: subOrders, error: ordErr }] = await Promise.all([
           sb.from("digital_orders").select("*").eq("user_id", currentUser.id),
@@ -738,7 +826,7 @@
             </select>
           </div>
           <div class="item-foot">
-            <span>Line total: <strong>${money(Math.max(0, (Number(it.qty)||0)*(Number(it.rate)||0) - (Number(it.discount)||0)), code)}</strong></span>
+            <span>Line total: <strong id="lineTotal-${i}">${money(Math.max(0, (Number(it.qty)||0)*(Number(it.rate)||0) - (Number(it.discount)||0)), code)}</strong></span>
             <div>
               <button class="btn btn-secondary btn-sm" type="button" data-move="${i}:-1">↑</button>
               <button class="btn btn-secondary btn-sm" type="button" data-move="${i}:1">↓</button>
@@ -752,6 +840,10 @@
         el.addEventListener("input", e => {
           const i = Number(e.target.dataset.i), f = e.target.dataset.f;
           items[i][f] = (f === "description" || f === "unit" || f === "taxType") ? e.target.value : Math.max(0, Number(e.target.value) || 0);
+          const curCode = document.getElementById("bizCurrency").value;
+          const lineNet = Math.max(0, (Number(items[i].qty)||0)*(Number(items[i].rate)||0) - (Number(items[i].discount)||0));
+          const lt = document.getElementById(`lineTotal-${i}`);
+          if (lt) lt.textContent = money(lineNet, curCode);
           renderPreview();
         });
       });
@@ -796,7 +888,7 @@
       document.getElementById("prevDates").textContent = `Issued: ${fmtDate(document.getElementById("issueDate").value, fmt)} · ${docType === "quotation" ? "Valid Until" : "Due"}: ${fmtDate(document.getElementById("dueDate").value, fmt)}`;
       const badge = document.getElementById("prevStatusBadge");
       badge.textContent = status.replace("_", " ");
-      badge.className = `badge ${status}`;
+      badge.className = `badge ${escapeHtml(status)}`;
 
       const cust = customers.find(c => String(c.id) === String(document.getElementById("customerSelect").value));
       document.getElementById("prevCustomer").textContent = cust ? cust.name : "Walk-in Customer";
@@ -848,8 +940,9 @@
       if (curCust) document.getElementById("customerSelect").value = curCust;
 
       const curProd = document.getElementById("productSelect").value;
+      const code = document.getElementById("bizCurrency").value;
       document.getElementById("productSelect").innerHTML = '<option value="">-- Select product --</option>' +
-        products.map(p => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)} (${escapeHtml(p.unit_price || 0)})</option>`).join("");
+        products.map(p => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)} (${escapeHtml(money(p.unit_price || 0, code))})</option>`).join("");
       if (curProd) document.getElementById("productSelect").value = curProd;
     }
 
@@ -901,10 +994,6 @@
           <td><button class="btn btn-secondary btn-sm" type="button" data-load="${escapeHtml(d.id)}">Open</button></td>
         </tr>`;
       }).join("") || `<tr><td colspan="7" style="color:var(--muted);">No saved documents match your filter.</td></tr>`;
-
-      document.querySelectorAll("[data-load]").forEach(btn => {
-        btn.addEventListener("click", () => loadDocumentIntoEditor(btn.dataset.load));
-      });
     }
 
     function renderPaymentsUI(docTotal) {
@@ -994,20 +1083,26 @@
       document.getElementById("extraChargeVal").value = d.extra_charge_val ?? 0;
       document.getElementById("docNotes").value = d.notes || "";
       document.getElementById("docTerms").value = d.terms || "";
-      if (d.customer_id) document.getElementById("customerSelect").value = d.customer_id;
+      document.getElementById("customerSelect").value = d.customer_id ? String(d.customer_id) : "";
 
       items = [];
       if (sb && currentUser) {
-        const { data: dbItems } = await sb.from("document_items").select("*").eq("document_id", d.id);
-        if (dbItems?.length) {
-          items = dbItems.map(r => ({
-            description: r.description || "",
-            qty: Number(r.qty) || 1,
-            unit: r.unit || "ea",
-            rate: Number(r.unit_price) || 0,
-            discount: Number(r.discount) || 0,
-            taxType: r.tax_type || r.taxType || "standard"
-          }));
+        try {
+          const { data: dbItems, error } = await sb.from("document_items").select("*").eq("document_id", d.id);
+          if (error) {
+            toast(friendlyError(error, "Could not load saved line items."), "warn", true);
+          } else if (dbItems?.length) {
+            items = dbItems.map(r => ({
+              description: r.description || "",
+              qty: Number(r.qty) || 1,
+              unit: r.unit || "ea",
+              rate: Number(r.unit_price) || 0,
+              discount: Number(r.discount) || 0,
+              taxType: r.tax_type || r.taxType || "standard"
+            }));
+          }
+        } catch (_) {
+          toast("Network error while loading line items.", "warn", true);
         }
       }
       if (!items.length) items = [{ description: "", qty: 1, unit: "ea", rate: 0, discount: 0, taxType: "standard" }];
@@ -1045,8 +1140,8 @@
       }
       customers = custs || [];
       products = prods || [];
-      documents = docErr ? JSON.parse(localStorage.getItem(localDocsKey()) || "[]") : (docs || []);
-      const localPays = JSON.parse(localStorage.getItem(localPaysKey()) || "[]");
+      documents = docErr ? safeJsonParse(localStorage.getItem(localDocsKey()), []) : (docs || []);
+      const localPays = safeJsonParse(localStorage.getItem(localPaysKey()), []);
       if (!payErr && Array.isArray(dbPays)) {
         const byId = new Map(dbPays.map(p => [String(p.id), p]));
         localPays.forEach(p => { if (p.id && !byId.has(String(p.id))) byId.set(String(p.id), p); });
@@ -1063,26 +1158,39 @@
       if (new URLSearchParams(window.location.search).get("bridge") === "1") tryHydrateBridgeDraft(false);
     }
 
+    function applyAuthState(user) {
+      const nextUser = user || null;
+      const changed = nextUser?.id !== currentUser?.id;
+      currentUser = nextUser;
+      const signedIn = Boolean(currentUser);
+
+      setAuthModalOpen(false);
+      document.getElementById("authSection").classList.toggle("hidden", signedIn);
+      document.getElementById("studioSection").classList.toggle("hidden", !signedIn);
+      document.getElementById("getStartedBtn").classList.toggle("hidden", signedIn);
+      document.getElementById("signOutBtn").classList.toggle("hidden", !signedIn);
+      document.getElementById("userEmail").textContent = signedIn ? currentUser.email : "";
+
+      if (currentUser && changed) {
+        loadWorkspace();
+      } else if (!currentUser) {
+        customers = []; products = []; documents = []; payments = []; editingDocId = null;
+        document.getElementById("planBadge").classList.add("hidden");
+        renderEntitlementUI();
+      }
+    }
+
     function initSupabase() {
       if (!window.supabase?.createClient || !SUPABASE_ANON_KEY || SUPABASE_ANON_KEY.includes("PASTE_YOUR_")) {
         toast("Supabase configuration missing—check js/gbk-config.js.", "err");
         return false;
       }
       sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-      sb.auth.onAuthStateChange(async (_ev, session) => {
-        const nextUser = session?.user || null;
-        const changed = nextUser?.id !== currentUser?.id;
-        currentUser = nextUser;
-        const signedIn = Boolean(currentUser);
-        document.getElementById("authSection").classList.toggle("hidden", signedIn);
-        document.getElementById("studioSection").classList.toggle("hidden", !signedIn);
-        document.getElementById("signOutBtn").classList.toggle("hidden", !signedIn);
-        document.getElementById("userEmail").textContent = signedIn ? currentUser.email : "";
-        if (currentUser && changed) await loadWorkspace();
-        if (!currentUser) {
-          customers = []; products = []; documents = []; payments = []; editingDocId = null;
-          document.getElementById("planBadge").classList.add("hidden");
-        }
+      sb.auth.getSession().then(({ data }) => {
+        if (data?.session?.user) applyAuthState(data.session.user);
+      }).catch(() => {});
+      sb.auth.onAuthStateChange((_ev, session) => {
+        applyAuthState(session?.user || null);
       });
       return true;
     }
@@ -1092,9 +1200,38 @@
       const email = document.getElementById("authEmail").value.trim();
       const password = document.getElementById("authPassword").value;
       if (!email || !password) return toast("Please enter both email and password.", "err");
-      const res = mode === "signin" ? await sb.auth.signInWithPassword({ email, password }) : await sb.auth.signUp({ email, password });
-      if (res.error) return toast(res.error.message, "err");
-      if (!res.data?.user) toast("Check your email to confirm your account.", "ok");
+      if (mode === "signup" && password.length < 6) return toast("Password must be at least 6 characters.", "err");
+
+      const signInBtn = document.getElementById("signInBtn");
+      const signUpBtn = document.getElementById("signUpBtn");
+      signInBtn.disabled = true;
+      signUpBtn.disabled = true;
+
+      try {
+        const res = mode === "signin"
+          ? await sb.auth.signInWithPassword({ email, password })
+          : await sb.auth.signUp({ email, password });
+        if (res.error) return toast(res.error.message, "err");
+        if (res.data?.session?.user) {
+          applyAuthState(res.data.session.user);
+          toast(mode === "signup" ? "✓ Account created! Welcome to Invoice Studio." : "✓ Signed in.", "ok", true);
+        } else if (res.data?.user) {
+          toast("Check your email to confirm your account, then sign in.", "ok");
+        }
+      } finally {
+        signInBtn.disabled = false;
+        signUpBtn.disabled = false;
+      }
+    }
+
+    async function handlePasswordReset() {
+      if (!sb && !initSupabase()) return;
+      const email = document.getElementById("authEmail").value.trim();
+      if (!email) return toast("Enter your email address first to reset your password.", "err");
+      const { error } = await sb.auth.resetPasswordForEmail(email, {
+        redirectTo: window.location.href.split("?")[0]
+      });
+      toast(error ? error.message : "✓ Password reset email sent. Check your inbox.", error ? "err" : "ok");
     }
 
     async function saveDocument({ advanceAfterSave = false } = {}) {
@@ -1149,7 +1286,9 @@
         if (error) return toast(friendlyError(error, `${docType === "quotation" ? "Quotation" : "Invoice"} ${docNumber} already exists. Change the number and try again.`), "err", true);
 
         editingDocId = doc.id;
-        await sb.from("document_items").delete().eq("document_id", doc.id);
+        const { error: delErr } = await sb.from("document_items").delete().eq("document_id", doc.id);
+        if (delErr) return toast(friendlyError(delErr, "Document saved, but previous line items could not be cleared."), "err", true);
+
         const fullRows = calc.computedRows.map(r => ({
           document_id: doc.id,
           description: r.description,
@@ -1191,6 +1330,8 @@
             : `✓ Saved ${doc.doc_number}. You can record payments right away.`,
           "ok", true
         );
+      } catch (err) {
+        toast(friendlyError(err), "err", true);
       } finally {
         btn.disabled = false; btn.textContent = "Save Document";
       }
@@ -1225,80 +1366,166 @@
       const code = document.getElementById("bizCurrency").value;
       const fmt = document.getElementById("dateFormat").value;
       const docNum = document.getElementById("docNumber").value || "INV-0001";
-      const docType = document.getElementById("docType").value.toUpperCase();
+      const docType = document.getElementById("docType").value;
       const status = document.getElementById("unifiedStatus").value;
       const cust = customers.find(c => String(c.id) === String(document.getElementById("customerSelect").value));
       const bizName = document.getElementById("bizName").value || "Your Business";
 
       const pdf = new JsPdf({ unit: "pt", format: "a4" });
-      let y = 48;
+      let y = 44;
+
+      if (logoData && /^data:image\/(png|jpeg|jpg|webp);base64,/i.test(logoData)) {
+        try {
+          const imgType = logoData.includes("image/png") ? "PNG" : (logoData.includes("image/webp") ? "WEBP" : "JPEG");
+          pdf.addImage(logoData, imgType, 40, y, 80, 40);
+          y += 48;
+        } catch (_) {}
+      }
+
       pdf.setFontSize(18);
       pdf.text(bizName, 40, y);
       pdf.setFontSize(12);
-      pdf.text(`${docType} · ${docNum}`, 555, y, { align: "right" });
-      y += 18;
+      pdf.text(`${docType.toUpperCase()} · ${docNum}`, 555, y, { align: "right" });
+      y += 16;
+
       pdf.setFontSize(9);
       const bizMeta = [
         document.getElementById("bizEmail").value,
         document.getElementById("bizPhone").value,
+        document.getElementById("bizReg").value ? `Reg: ${document.getElementById("bizReg").value}` : "",
         document.getElementById("bizVatNo").value ? `VAT: ${document.getElementById("bizVatNo").value}` : ""
       ].filter(Boolean).join(" · ");
-      if (bizMeta) pdf.text(bizMeta, 40, y);
-      pdf.text(`Issued: ${fmtDate(document.getElementById("issueDate").value, fmt)} · Status: ${status}`, 555, y, { align: "right" });
-      y += 22;
+      if (bizMeta) pdf.text(bizMeta, 40, y, { maxWidth: 320 });
+      pdf.text(`Issued: ${fmtDate(document.getElementById("issueDate").value, fmt)} · ${docType === "quotation" ? "Valid" : "Due"}: ${fmtDate(document.getElementById("dueDate").value, fmt)}`, 555, y, { align: "right" });
+      y += 13;
+      const bizAddr = document.getElementById("bizAddr").value.trim();
+      if (bizAddr) pdf.text(bizAddr, 40, y, { maxWidth: 320 });
+      pdf.text(`Status: ${status.replace("_", " ")}`, 555, y, { align: "right" });
+      y += 24;
+
       pdf.setFontSize(10);
       pdf.text(`Bill To: ${cust?.name || "Walk-in Customer"}`, 40, y);
-      if (document.getElementById("paymentTerms").value) {
-        pdf.text(`Terms: ${document.getElementById("paymentTerms").value}`, 555, y, { align: "right" });
+      const refs = [
+        document.getElementById("paymentTerms").value ? `Terms: ${document.getElementById("paymentTerms").value}` : "",
+        document.getElementById("poNumber").value ? `PO: ${document.getElementById("poNumber").value}` : "",
+        document.getElementById("custRef").value ? `Ref: ${document.getElementById("custRef").value}` : "",
+        document.getElementById("projRef").value ? `Project: ${document.getElementById("projRef").value}` : ""
+      ].filter(Boolean);
+      if (refs.length) {
+        pdf.setFontSize(9);
+        pdf.text(refs.join(" · "), 555, y, { align: "right" });
       }
-      y += 22;
+      y += 13;
+      if (cust) {
+        pdf.setFontSize(8.5);
+        const custMeta = [cust.contact_person, cust.email, cust.phone, cust.billing_address, cust.vat_number ? `VAT: ${cust.vat_number}` : ""].filter(Boolean).join(" · ");
+        if (custMeta) {
+          const lines = pdf.splitTextToSize(custMeta, 360);
+          pdf.text(lines, 40, y);
+          y += lines.length * 11;
+        }
+      }
+      y += 14;
+
+      pdf.setFontSize(9);
+      pdf.text("Description", 40, y);
+      pdf.text("Qty / Unit", 330, y, { align: "right" });
+      pdf.text("Rate", 420, y, { align: "right" });
+      pdf.text("Total", 555, y, { align: "right" });
+      y += 6;
+      pdf.line(40, y, 555, y);
+      y += 14;
 
       calc.computedRows.forEach(r => {
         if (y > 700) { pdf.addPage(); y = 48; }
-        pdf.text(`${r.description || "-"} (${r.qty} ${r.unit} @ ${money(r.rate, code)})`, 40, y);
+        const descLines = pdf.splitTextToSize(r.description || "-", 240);
+        pdf.text(descLines, 40, y);
+        pdf.text(`${r.qty} ${r.unit || "ea"}`, 330, y, { align: "right" });
+        pdf.text(money(r.rate, code), 420, y, { align: "right" });
         pdf.text(money(r.net, code), 555, y, { align: "right" });
-        y += 18;
+        y += Math.max(18, descLines.length * 12 + 4);
       });
 
-      y += 10;
+      y += 8;
+      pdf.line(350, y, 555, y);
+      y += 16;
+
+      const paidForDoc = editingDocId ? payments.filter(p => String(p.document_id) === String(editingDocId)).reduce((s, p) => s + Number(p.amount || 0), 0) : 0;
+      const balance = Math.max(0, calc.total - paidForDoc);
       const summaryLines = [
         ["Subtotal", money(calc.subtotal, code)],
         ...(calc.docDiscount > 0 ? [["Discount", `-${money(calc.docDiscount, code)}`]] : []),
         ...(document.getElementById("vatEnabled").value === "on" ? [[`VAT (${calc.vatRate}%)`, money(calc.vatAmount, code)]] : []),
         ...(calc.shipping > 0 ? [["Shipping", money(calc.shipping, code)]] : []),
         ...(calc.extra > 0 ? [[document.getElementById("extraChargeLabel").value || "Additional Charge", money(calc.extra, code)]] : []),
-        ["Total", money(calc.total, code)]
+        ["Total", money(calc.total, code)],
+        ...(docType === "invoice" ? [["Recorded Paid", money(paidForDoc, code)], ["Balance Due", money(balance, code)]] : [])
       ];
-      summaryLines.forEach(([lbl, val], idx) => {
-        if (y > 730) { pdf.addPage(); y = 48; }
-        pdf.setFontSize(idx === summaryLines.length - 1 ? 12 : 10);
-        pdf.text(lbl, 380, y);
+      summaryLines.forEach(([lbl, val]) => {
+        if (y > 740) { pdf.addPage(); y = 48; }
+        pdf.setFontSize(lbl === "Total" || lbl === "Balance Due" ? 11 : 9.5);
+        pdf.text(lbl, 370, y);
         pdf.text(val, 555, y, { align: "right" });
-        y += 18;
+        y += 16;
       });
 
-      y += 14;
+      y += 16;
       pdf.setFontSize(9);
       const bankLines = [
         document.getElementById("bizBank").value ? `Bank: ${document.getElementById("bizBank").value}` : "",
         document.getElementById("bizHolder").value ? `Holder: ${document.getElementById("bizHolder").value}` : "",
         document.getElementById("bizAcct").value ? `Account: ${document.getElementById("bizAcct").value}` : "",
-        document.getElementById("bizBranch").value ? `Branch/Type: ${document.getElementById("bizBranch").value}` : ""
+        document.getElementById("bizBranch").value ? `Branch/Type: ${document.getElementById("bizBranch").value}` : "",
+        document.getElementById("bizPayInstructions").value ? `Instructions: ${document.getElementById("bizPayInstructions").value}` : ""
       ].filter(Boolean);
       if (bankLines.length) {
-        pdf.text("Banking Details:", 40, y); y += 14;
-        bankLines.forEach(line => { pdf.text(line, 40, y); y += 13; });
+        if (y > 720) { pdf.addPage(); y = 48; }
+        pdf.text("Banking Details:", 40, y); y += 13;
+        bankLines.forEach(line => {
+          const wrapped = pdf.splitTextToSize(line, 515);
+          pdf.text(wrapped, 40, y);
+          y += wrapped.length * 12;
+        });
       }
       const notes = document.getElementById("docNotes").value.trim();
       const terms = document.getElementById("docTerms").value.trim();
-      if (notes) { y += 6; pdf.text(`Notes: ${notes}`, 40, y, { maxWidth: 515 }); y += 22; }
-      if (terms) { pdf.text(`Terms: ${terms}`, 40, y, { maxWidth: 515 }); }
+      if (notes) {
+        y += 8;
+        if (y > 730) { pdf.addPage(); y = 48; }
+        const wrapped = pdf.splitTextToSize(`Notes: ${notes}`, 515);
+        pdf.text(wrapped, 40, y);
+        y += wrapped.length * 12;
+      }
+      if (terms) {
+        y += 8;
+        if (y > 730) { pdf.addPage(); y = 48; }
+        const wrapped = pdf.splitTextToSize(`Terms: ${terms}`, 515);
+        pdf.text(wrapped, 40, y);
+      }
 
       pdf.save(`${docNum}.pdf`);
     }
 
+    document.getElementById("getStartedBtn")?.addEventListener("click", (e) => {
+      e.preventDefault();
+      openAuthFlow("signup");
+    });
+    document.getElementById("closeAuthModalBtn")?.addEventListener("click", () => setAuthModalOpen(false));
+    document.getElementById("authModal")?.addEventListener("click", (e) => {
+      if (e.target === e.currentTarget) setAuthModalOpen(false);
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !document.getElementById("authModal")?.classList.contains("hidden")) {
+        setAuthModalOpen(false);
+      }
+    });
+
     document.getElementById("signInBtn").addEventListener("click", () => handleAuth("signin"));
     document.getElementById("signUpBtn").addEventListener("click", () => handleAuth("signup"));
+    document.getElementById("forgotPwBtn").addEventListener("click", handlePasswordReset);
+    document.getElementById("authPassword").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") handleAuth(document.getElementById("signUpBtn").classList.contains("btn-primary") ? "signup" : "signin");
+    });
     document.getElementById("signOutBtn").addEventListener("click", () => sb?.auth.signOut());
     document.getElementById("togglePwBtn").addEventListener("click", () => {
       const pw = document.getElementById("authPassword");
@@ -1309,6 +1536,11 @@
       btn.setAttribute("aria-pressed", String(show));
     });
     document.getElementById("importBridgeBtn").addEventListener("click", () => tryHydrateBridgeDraft(true));
+
+    document.getElementById("ledgerBody").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-load]");
+      if (btn) loadDocumentIntoEditor(btn.dataset.load);
+    });
 
     document.querySelectorAll(".step-chip").forEach(chip => {
       chip.addEventListener("click", () => {
@@ -1336,6 +1568,17 @@
         document.getElementById("dueDate").value = dt.toISOString().slice(0, 10);
         renderPreview();
       });
+    });
+
+    let lastIssueDate = new Date().toISOString().slice(0, 10);
+    document.getElementById("issueDate").addEventListener("change", (e) => {
+      const nextIssue = e.target.value;
+      const dueEl = document.getElementById("dueDate");
+      if (nextIssue && (!dueEl.value || dueEl.value === lastIssueDate)) {
+        dueEl.value = nextIssue;
+      }
+      lastIssueDate = nextIssue;
+      renderPreview();
     });
 
     document.getElementById("docType").addEventListener("change", () => {
@@ -1388,7 +1631,7 @@
         error = (await sb.from("profiles").upsert({ id: currentUser.id, full_name: fullName, business_name: bizName })).error;
       }
       toast(error ? friendlyError(error) : "✓ Business profile saved!", error ? "err" : "ok", true);
-      renderPreview();
+      renderSelectors(); renderPreview();
     });
 
     document.getElementById("addCustomerBtn").addEventListener("click", async () => {
@@ -1546,6 +1789,9 @@
       const curStatus = document.getElementById("unifiedStatus").value;
       const nextStatus = paid >= calc.total - 0.005 ? "paid" : (paid > 0 ? "partially_paid" : curStatus);
 
+      let syncMessage = "✓ Payment recorded and balance updated.";
+      let syncType = "ok";
+
       if (sb && currentUser) {
         try {
           const { data: savedPay, error: payErr } = await sb.from("payments").insert({
@@ -1558,7 +1804,8 @@
             reference: entry.reference
           }).select().maybeSingle();
           if (payErr) {
-            toast(friendlyError(payErr, "Payment saved locally; sync failed."), "warn", true);
+            syncMessage = friendlyError(payErr, "Payment saved locally; cloud sync failed.");
+            syncType = "warn";
           } else if (savedPay?.id) {
             const pIdx = payments.findIndex(p => String(p.id) === String(entry.id));
             if (pIdx > -1) payments[pIdx] = savedPay;
@@ -1571,12 +1818,13 @@
             if (docIdx > -1) documents[docIdx].status = nextStatus;
           }
         } catch (_) {
-          toast("Payment saved locally; network sync failed.", "warn", true);
+          syncMessage = "Payment saved locally; network sync failed.";
+          syncType = "warn";
         }
       }
       document.getElementById("payAmount").value = ""; document.getElementById("payRef").value = "";
       renderDashboard(); renderPreview();
-      toast("✓ Payment recorded and balance updated.", "ok", true);
+      toast(syncMessage, syncType, true);
     });
 
     document.getElementById("exportPdfBtn").addEventListener("click", exportPdf);
@@ -1592,16 +1840,18 @@
 
     ["filterSearch","filterType","filterStatus"].forEach(id => document.getElementById(id).addEventListener("input", renderDashboard));
     document.querySelectorAll("input,select,textarea").forEach(el => {
-      if (el.id.startsWith("filter") || el.id.startsWith("auth") || el.id.startsWith("pay") || el.id.startsWith("new") || el.id === "docType") return;
+      if (el.id.startsWith("filter") || el.id.startsWith("auth") || el.id.startsWith("pay") || el.id.startsWith("new") || el.id === "docType" || el.id === "issueDate") return;
       el.addEventListener("input", renderPreview);
       el.addEventListener("change", renderPreview);
     });
 
     const today = new Date().toISOString().slice(0, 10);
+    lastIssueDate = today;
     document.getElementById("issueDate").value = today;
     document.getElementById("dueDate").value = today;
     document.getElementById("payDate").value = today;
     syncDocTypeUI("draft");
+    window.setAuthMode("signin");
     initSupabase();
     renderItems();
     renderPreview();
