@@ -6,6 +6,7 @@
   <title>GlobalBizKit — Your Business. Your Numbers. Your Growth.</title>
   <meta name="description" content="Practical business tools, professional documents and intelligent resources to help entrepreneurs and businesses work smarter and grow confidently." />
   <link rel="canonical" href="https://www.globalbiztoolkit.com/" />
+  <link rel="icon" href="logo.png" type="image/png" />
   <script type="importmap">
     {
       "imports": {
@@ -1305,24 +1306,38 @@
       } catch { msgEl.textContent = "Could not reach /api/subscribe. Check deployment logs."; }
     });
 
-    // Auth, Onboarding & Hybrid Handoff
-    const authModal = document.getElementById("authModal");
-    const authMode = document.getElementById("authMode");
-    const onboardingFields = document.getElementById("onboardingFields");
+    // Auth, Onboarding & Hybrid Handoff (TDZ-safe DOM lookup)
     let pendingHandoff = null;
 
+    function getAuthEls() {
+      return {
+        authModal: document.getElementById("authModal"),
+        authMode: document.getElementById("authMode"),
+        onboardingFields: document.getElementById("onboardingFields"),
+        authModalTitle: document.getElementById("authModalTitle"),
+        authError: document.getElementById("authError")
+      };
+    }
+
     function openAuthModal(mode = "signin") {
+      const { authModal, authMode, onboardingFields, authModalTitle, authError } = getAuthEls();
+      if (!authModal || !authMode || !onboardingFields) return;
       authMode.value = mode;
       onboardingFields.classList.toggle("hidden", mode !== "register");
-      document.getElementById("authModalTitle").textContent = mode === "register" ? "Get Started — Account & Business Onboarding" : "Sign In to GlobalBizKit Workspace";
-      document.getElementById("authError").textContent = "";
+      if (authModalTitle) {
+        authModalTitle.textContent = mode === "register"
+          ? "Get Started — Account & Business Onboarding"
+          : "Sign In to GlobalBizKit Workspace";
+      }
+      if (authError) authError.textContent = "";
       if (!authModal.open) authModal.showModal();
     }
-    authMode.addEventListener("change", () => openAuthModal(authMode.value));
-    document.getElementById("authCloseBtn").addEventListener("click", () => authModal.close());
-    document.getElementById("openSignInBtn").addEventListener("click", () => portalState.userEmail ? enterPortal() : openAuthModal("signin"));
-    document.getElementById("openGetStartedBtn").addEventListener("click", () => openAuthModal("register"));
-    document.getElementById("heroWorkspaceBtn").addEventListener("click", () => portalState.userEmail ? enterPortal() : openAuthModal("signin"));
+
+    document.getElementById("authMode")?.addEventListener("change", e => openAuthModal(e.target.value));
+    document.getElementById("authCloseBtn")?.addEventListener("click", () => document.getElementById("authModal")?.close());
+    document.getElementById("openSignInBtn")?.addEventListener("click", () => portalState.userEmail ? enterPortal() : openAuthModal("signin"));
+    document.getElementById("openGetStartedBtn")?.addEventListener("click", () => openAuthModal("register"));
+    document.getElementById("heroWorkspaceBtn")?.addEventListener("click", () => portalState.userEmail ? enterPortal() : openAuthModal("signin"));
 
     function handleWorkspaceHandoff(type, payload) {
       const draft = saveDraft(type, payload);
@@ -1350,28 +1365,32 @@
       savePortalState();
     }
 
-    document.getElementById("authSubmitBtn").addEventListener("click", () => {
-      const email = document.getElementById("authEmail").value.trim();
-      if (!email) { document.getElementById("authError").textContent = "Enter an email address to continue."; return; }
+    document.getElementById("authSubmitBtn")?.addEventListener("click", () => {
+      const { authModal, authMode, authError } = getAuthEls();
+      const email = document.getElementById("authEmail")?.value.trim() || "";
+      if (!email) {
+        if (authError) authError.textContent = "Enter an email address to continue.";
+        return;
+      }
       portalState.userEmail = email;
-      if (authMode.value === "register") {
-        const bizName = document.getElementById("obBizName").value.trim() || "My Business";
+      if (authMode?.value === "register") {
+        const bizName = document.getElementById("obBizName")?.value.trim() || "My Business";
         const newBiz = {
           id: "biz_" + Date.now(),
           name: bizName,
-          type: document.getElementById("obBizType").value,
-          country: document.getElementById("obCountry").value,
-          currency: (document.getElementById("obCurrency").value || "ZAR").toUpperCase(),
-          email: document.getElementById("obEmail").value.trim() || email,
-          phone: document.getElementById("obPhone").value.trim(),
-          tax: document.getElementById("obTax").value
+          type: document.getElementById("obBizType")?.value || "Freelancer / Sole Proprietor",
+          country: document.getElementById("obCountry")?.value || "South Africa",
+          currency: (document.getElementById("obCurrency")?.value || "ZAR").toUpperCase(),
+          email: document.getElementById("obEmail")?.value.trim() || email,
+          phone: document.getElementById("obPhone")?.value.trim() || "",
+          tax: document.getElementById("obTax")?.value || "VAT"
         };
         portalState.businesses.push(newBiz);
         portalState.activeBizId = newBiz.id;
       }
       if (pendingHandoff) { importDraftToPortal(pendingHandoff); pendingHandoff = null; }
       savePortalState();
-      authModal.close();
+      authModal?.close();
       enterPortal("dashboard");
     });
 
