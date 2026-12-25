@@ -5,9 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Pricing &amp; Business Toolkits | GlobalBizKit</title>
   <meta name="description" content="Compare GlobalBizKit Starter (Free), Growing Business Pro (monthly or annual), and Business Essentials one-time digital toolkits." />
+  <meta name="gbk-supabase-url" content="https://jpykiffkzuyvdjmdcttb.supabase.co" />
+  <meta name="gbk-supabase-anon-key" content="" />
   <link rel="canonical" href="https://global-biz-toolkit-zmn6.vercel.app/pricing.html" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    :root { --navy:#0f172a; --slate:#334155; --muted:#64748b; --blue:#2563eb; --blue-dark:#1d4ed8; --blue-soft:#eff6ff; --bg:#f8fafc; --surface:#fff; --border:#e2e8f0; --ok:#166534; --ok-bg:#dcfce7; --wa:#16a34a; --wa-dark:#15803d; --radius:16px; }
+    :root {
+      --navy:#0f172a; --slate:#334155; --muted:#64748b; --blue:#2563eb; --blue-dark:#1d4ed8;
+      --blue-soft:#eff6ff; --bg:#f8fafc; --surface:#fff; --border:#e2e8f0;
+      --ok:#166534; --ok-bg:#dcfce7; --err:#991b1b; --err-bg:#fee2e2;
+      --wa:#16a34a; --wa-dark:#15803d; --radius:16px;
+    }
     * { box-sizing:border-box; }
     body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,Arial,sans-serif; background:var(--bg); color:var(--navy); line-height:1.6; }
     header { position:sticky; top:0; z-index:40; background:rgba(255,255,255,0.96); border-bottom:1px solid var(--border); backdrop-filter:blur(8px); }
@@ -18,6 +26,8 @@
     .links { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
     .links a { text-decoration:none; color:var(--slate); font-weight:600; padding:8px 10px; border-radius:8px; font-size:0.9rem; }
     .links a:hover, .links a.active { background:var(--blue-soft); color:var(--blue); }
+    .auth-actions { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+    .user-chip { font-size:0.84rem; color:var(--slate); font-weight:600; padding:4px 8px; }
     main { max-width:1200px; margin:0 auto; padding:36px 20px 80px; }
     .hero { text-align:center; max-width:780px; margin:0 auto 28px; }
     .eyebrow { display:inline-block; background:var(--blue-soft); color:var(--blue-dark); border:1px solid #bfdbfe; padding:4px 12px; border-radius:999px; font-size:0.78rem; font-weight:700; text-transform:uppercase; letter-spacing:0.04em; }
@@ -49,9 +59,11 @@
     th, td { padding:12px 14px; border-bottom:1px solid var(--border); text-align:left; }
     th { background:var(--bg); font-weight:800; }
     .btn { display:inline-flex; align-items:center; justify-content:center; min-height:42px; padding:10px 16px; border-radius:10px; font-weight:700; text-decoration:none; border:1px solid transparent; cursor:pointer; font-size:0.92rem; }
+    .btn-sm { min-height:34px; padding:6px 12px; font-size:0.84rem; border-radius:8px; }
     .btn-primary { background:var(--blue); color:#fff; }
     .btn-primary:hover { background:var(--blue-dark); }
     .btn-secondary { background:var(--surface); color:var(--navy); border-color:#cbd5e1; }
+    .btn-secondary:hover { background:#f1f5f9; }
     .btn-wa { background:var(--wa); color:#fff; }
     .btn-wa:hover { background:var(--wa-dark); }
     .trust-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:16px; margin-top:16px; }
@@ -60,6 +72,18 @@
     .faq-item strong { display:block; margin-bottom:4px; }
     .banner { margin-top:26px; background:var(--blue-soft); border:1px solid #bfdbfe; border-radius:14px; padding:16px 20px; display:flex; justify-content:space-between; align-items:center; gap:14px; flex-wrap:wrap; }
     footer { text-align:center; padding:26px 20px; border-top:1px solid var(--border); background:var(--surface); color:var(--muted); font-size:0.86rem; }
+    .hidden { display:none !important; }
+    .modal-backdrop { position:fixed; inset:0; background:rgba(15,23,42,0.58); backdrop-filter:blur(3px); display:flex; align-items:center; justify-content:center; padding:18px; z-index:100; }
+    .modal-card { position:relative; width:100%; max-width:440px; background:var(--surface); border:1px solid var(--border); border-radius:18px; padding:26px; box-shadow:0 24px 60px rgba(15,23,42,0.28); }
+    .modal-close { position:absolute; top:14px; right:14px; width:34px; height:34px; border-radius:8px; border:1px solid #cbd5e1; background:#fff; color:var(--slate); font-weight:700; cursor:pointer; }
+    .field { margin-bottom:12px; }
+    .field label { display:block; font-size:0.82rem; font-weight:700; color:var(--slate); margin-bottom:4px; }
+    .field input { width:100%; padding:10px 12px; border:1px solid #cbd5e1; border-radius:9px; font-size:0.94rem; }
+    .field input:focus { outline:2px solid rgba(37,99,235,0.22); border-color:var(--blue); }
+    .auth-msg { margin-top:10px; padding:10px 12px; border-radius:9px; font-size:0.86rem; font-weight:600; display:none; }
+    .auth-msg.ok { display:block; background:var(--ok-bg); color:var(--ok); }
+    .auth-msg.err { display:block; background:var(--err-bg); color:var(--err); }
+    .link-btn { background:none; border:none; color:var(--blue); font-weight:700; font-size:0.84rem; cursor:pointer; padding:0; text-decoration:underline; }
   </style>
 </head>
 <body>
@@ -73,6 +97,12 @@
         <a href="shop.html">Shop</a>
         <a href="contact.html">Contact</a>
       </nav>
+      <div class="auth-actions">
+        <span class="user-chip hidden" id="navUserEmail"></span>
+        <button type="button" class="btn btn-secondary btn-sm" id="navSignInBtn">Sign In</button>
+        <button type="button" class="btn btn-primary btn-sm" id="navGetStartedBtn">Get Started</button>
+        <button type="button" class="btn btn-secondary btn-sm hidden" id="navSignOutBtn">Sign Out</button>
+      </div>
     </div>
   </header>
 
@@ -120,7 +150,7 @@
             <li>All 19 free business calculators, currency converter &amp; planning tools</li>
           </ul>
         </div>
-        <a class="btn btn-secondary" href="invoice-studio.html">Start Free</a>
+        <a class="btn btn-secondary" data-auth-cta="signup" href="invoice-studio.html">Start Free</a>
       </article>
 
       <article class="card featured">
@@ -199,7 +229,7 @@
       <div class="trust-grid">
         <div class="trust-box">
           <strong>Tax &amp; Compliance Disclosure</strong><br />
-          Supports configurable tax rates (including South Africa 15% VAT fields) and international formats. Does not provide automated SARS filing or legal/tax advice.
+          <span id="taxDisclosureText">Supports configurable tax rates (including South Africa 15% VAT fields) and international formats. Does not provide automated SARS filing or legal/tax advice.</span>
         </div>
         <div class="trust-box">
           <strong>Refunds &amp; Digital Downloads</strong><br />
@@ -229,11 +259,34 @@
     </section>
   </main>
 
+  <div id="authModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+    <div class="modal-card">
+      <button type="button" class="modal-close" id="authModalClose" aria-label="Close sign in dialog">✕</button>
+      <h2 id="authModalTitle" style="margin:0 0 6px;">Sign In</h2>
+      <p id="authModalSub" style="margin:0 0 16px;color:var(--muted);font-size:0.9rem;">Sign in to continue to Invoice Studio.</p>
+      <div class="field">
+        <label for="authEmail">Email</label>
+        <input id="authEmail" type="email" autocomplete="email" placeholder="you@business.co.za" />
+      </div>
+      <div class="field">
+        <label for="authPassword">Password</label>
+        <input id="authPassword" type="password" autocomplete="current-password" placeholder="At least 6 characters" />
+      </div>
+      <button type="button" class="btn btn-primary" id="authSubmitBtn" style="width:100%;">Sign In</button>
+      <div style="margin-top:12px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="link-btn" id="authToggleModeBtn">Need an account? Get Started</button>
+        <button type="button" class="link-btn" id="authForgotBtn" style="color:var(--slate);">Forgot password?</button>
+      </div>
+      <div id="authMsg" class="auth-msg" role="status" aria-live="polite"></div>
+    </div>
+  </div>
+
   <footer>
     <a href="index.html">Home</a> · <a href="invoice-studio.html">Invoice Studio</a> · <a href="shop.html">Shop</a> · <a href="contact.html">Contact</a>
     <div style="margin-top:6px;">© 2026 GlobalBizKit. All rights reserved.</div>
   </footer>
 
+  <script src="js/gbk-config.js"></script>
   <script>
     const ESSENTIALS = [
       { id:"starter-pack", name:"Complete Small Business Starter Pack", zar:199, summary:"Business plan, profile, budget, income/expenses, cash flow, startup checklist, customer DB, quote, invoice & proposal templates." },
@@ -243,6 +296,26 @@
     ];
     const FX = { ZAR:1, USD:0.055, EUR:0.0505, GBP:0.0435 };
     let billingCycle = "monthly";
+    let authMode = "signin";
+    let redirectTarget = "invoice-studio.html";
+    let currentSessionUser = null;
+
+    const escapeHtml = (v) => String(v ?? "")
+      .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+      .replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+
+    function getSupabaseClient() {
+      const mUrl = document.querySelector('meta[name="gbk-supabase-url"]')?.content?.trim();
+      const mKey = document.querySelector('meta[name="gbk-supabase-anon-key"]')?.content?.trim();
+      const cfg = window.GBK_CONFIG || {};
+      const url = String(cfg.supabaseUrl || cfg.url || mUrl || "https://jpykiffkzuyvdjmdcttb.supabase.co").trim();
+      const key = String(cfg.supabaseAnonKey || cfg.anonKey || mKey || "").trim();
+      if (!window.supabase?.createClient) return { client: null, reason: "Supabase SDK failed to load from CDN." };
+      if (!key || key.includes("PASTE_YOUR_")) return { client: null, reason: "Supabase anon key is missing in js/gbk-config.js." };
+      return { client: window.supabase.createClient(url, key), reason: "" };
+    }
+
+    const { client: sb, reason: sbInitReason } = getSupabaseClient();
 
     function formatZar(zar) {
       const cur = document.getElementById("fxSelect").value;
@@ -255,7 +328,7 @@
       const proNote = document.getElementById("proSavingsNote");
       const cta = document.getElementById("proCtaBtn");
       if (billingCycle === "annual") {
-        const annualZar = 149 * 10; // ~2 months saved
+        const annualZar = 149 * 10;
         proPrice.innerHTML = `${formatZar(annualZar)}<span style="font-size:1rem;font-weight:600;color:var(--muted);">/year</span>`;
         proNote.textContent = `Save ~R298/year vs monthly (${formatZar(149)}/mo equivalent)`;
         cta.href = "invoice-studio.html?plan=pro_annual";
@@ -269,14 +342,145 @@
         <article class="pack-card">
           <div>
             <div style="font-size:0.78rem;font-weight:700;color:var(--muted);text-transform:uppercase;">One-Time Purchase · No Subscription</div>
-            <h3 style="margin:4px 0;">${p.name}</h3>
-            <div class="pack-price">${formatZar(p.zar)} <span style="font-size:0.85rem;font-weight:600;color:var(--muted);">once-off</span></div>
-            <p style="font-size:0.9rem;color:var(--slate);margin:0 0 16px;">${p.summary}</p>
+            <h3 style="margin:4px 0;">${escapeHtml(p.name)}</h3>
+            <div class="pack-price">${escapeHtml(formatZar(p.zar))} <span style="font-size:0.85rem;font-weight:600;color:var(--muted);">once-off</span></div>
+            <p style="font-size:0.9rem;color:var(--slate);margin:0 0 16px;">${escapeHtml(p.summary)}</p>
           </div>
-          <a class="btn btn-primary" href="shop.html?sku=${encodeURIComponent(p.id)}#cartPanel">Buy Once — ${formatZar(p.zar)}</a>
+          <a class="btn btn-primary" href="shop.html?sku=${encodeURIComponent(p.id)}#cartPanel">Buy Once — ${escapeHtml(formatZar(p.zar))}</a>
         </article>
       `).join("");
     }
+
+    function setAuthMessage(text, type = "err") {
+      const el = document.getElementById("authMsg");
+      el.textContent = text;
+      el.className = `auth-msg ${type}`;
+    }
+
+    function setAuthMode(mode = "signin") {
+      authMode = mode === "signup" ? "signup" : "signin";
+      const isSignup = authMode === "signup";
+      document.getElementById("authModalTitle").textContent = isSignup ? "Get Started — Create Account" : "Sign In";
+      document.getElementById("authModalSub").textContent = isSignup
+        ? "Create your GlobalBizKit account to sync invoices and continue."
+        : "Sign in to continue to Invoice Studio.";
+      document.getElementById("authSubmitBtn").textContent = isSignup ? "Create Account" : "Sign In";
+      document.getElementById("authToggleModeBtn").textContent = isSignup ? "Already have an account? Sign In" : "Need an account? Get Started";
+      document.getElementById("authPassword").setAttribute("autocomplete", isSignup ? "new-password" : "current-password");
+      document.getElementById("authMsg").className = "auth-msg";
+    }
+
+    function openAuthModal(mode = "signin", targetUrl = "invoice-studio.html") {
+      redirectTarget = targetUrl || "invoice-studio.html";
+      if (currentSessionUser) {
+        window.location.href = redirectTarget;
+        return;
+      }
+      setAuthMode(mode);
+      document.getElementById("authModal").classList.remove("hidden");
+      if (!sb && sbInitReason) setAuthMessage(sbInitReason, "err");
+      document.getElementById("authEmail").focus();
+    }
+
+    function closeAuthModal() {
+      document.getElementById("authModal").classList.add("hidden");
+    }
+
+    function syncHeaderAuth(user) {
+      currentSessionUser = user || null;
+      const signedIn = Boolean(currentSessionUser);
+      document.getElementById("navSignInBtn").classList.toggle("hidden", signedIn);
+      document.getElementById("navGetStartedBtn").classList.toggle("hidden", signedIn);
+      document.getElementById("navSignOutBtn").classList.toggle("hidden", !signedIn);
+      const emailEl = document.getElementById("navUserEmail");
+      emailEl.textContent = signedIn ? currentSessionUser.email : "";
+      emailEl.classList.toggle("hidden", !signedIn);
+    }
+
+    window.setAuthMode = setAuthMode;
+    window.openAuthFlow = openAuthModal;
+
+    document.getElementById("navSignInBtn").addEventListener("click", () => openAuthModal("signin", "invoice-studio.html"));
+    document.getElementById("navGetStartedBtn").addEventListener("click", () => openAuthModal("signup", "invoice-studio.html"));
+    document.getElementById("navSignOutBtn").addEventListener("click", async () => {
+      if (sb) await sb.auth.signOut();
+      syncHeaderAuth(null);
+    });
+
+    document.querySelectorAll("[data-auth-cta]").forEach(el => {
+      el.addEventListener("click", (e) => {
+        if (currentSessionUser) return;
+        e.preventDefault();
+        openAuthModal(el.dataset.authCta || "signup", el.getAttribute("href") || "invoice-studio.html");
+      });
+    });
+
+    document.getElementById("proCtaBtn").addEventListener("click", (e) => {
+      if (currentSessionUser) return;
+      e.preventDefault();
+      openAuthModal("signup", e.currentTarget.getAttribute("href") || "invoice-studio.html");
+    });
+
+    document.getElementById("authModalClose").addEventListener("click", closeAuthModal);
+    document.getElementById("authModal").addEventListener("click", (e) => {
+      if (e.target === e.currentTarget) closeAuthModal();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !document.getElementById("authModal").classList.contains("hidden")) {
+        closeAuthModal();
+      }
+    });
+    document.getElementById("authToggleModeBtn").addEventListener("click", () => {
+      setAuthMode(authMode === "signup" ? "signin" : "signup");
+    });
+
+    document.getElementById("authSubmitBtn").addEventListener("click", async () => {
+      if (!sb) return setAuthMessage(sbInitReason || "Supabase anon key is not configured.", "err");
+      const email = document.getElementById("authEmail").value.trim();
+      const password = document.getElementById("authPassword").value;
+      if (!email || !password) return setAuthMessage("Please enter both email and password.", "err");
+      if (authMode === "signup" && password.length < 6) return setAuthMessage("Password must be at least 6 characters.", "err");
+
+      const btn = document.getElementById("authSubmitBtn");
+      btn.disabled = true;
+      try {
+        const res = authMode === "signup"
+          ? await sb.auth.signUp({ email, password })
+          : await sb.auth.signInWithPassword({ email, password });
+        if (res.error) return setAuthMessage(res.error.message, "err");
+        if (res.data?.session?.user) {
+          syncHeaderAuth(res.data.session.user);
+          window.location.href = redirectTarget;
+        } else {
+          setAuthMessage("Account created. Check your email to confirm, then sign in.", "ok");
+        }
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    document.getElementById("authForgotBtn").addEventListener("click", async () => {
+      if (!sb) return setAuthMessage(sbInitReason || "Supabase anon key is not configured.", "err");
+      const email = document.getElementById("authEmail").value.trim();
+      if (!email) return setAuthMessage("Enter your email address first.", "err");
+      const { error } = await sb.auth.resetPasswordForEmail(email, {
+        redirectTo: `${window.location.origin}/invoice-studio.html`
+      });
+      setAuthMessage(error ? error.message : "Password reset email sent. Check your inbox.", error ? "err" : "ok");
+    });
+
+    document.getElementById("regionSelect").addEventListener("change", (e) => {
+      const fx = document.getElementById("fxSelect");
+      const disclosure = document.getElementById("taxDisclosureText");
+      if (e.target.value === "INTL") {
+        if (fx.value === "ZAR") fx.value = "USD";
+        disclosure.textContent = "Supports configurable international tax rates, currencies, and date formats. Does not provide automated local tax filing or legal/tax advice.";
+      } else {
+        fx.value = "ZAR";
+        disclosure.textContent = "Supports configurable tax rates (including South Africa 15% VAT fields) and international formats. Does not provide automated SARS filing or legal/tax advice.";
+      }
+      renderPricing();
+    });
 
     document.getElementById("billMonthlyBtn").addEventListener("click", () => {
       billingCycle = "monthly";
@@ -291,9 +495,14 @@
       renderPricing();
     });
     document.getElementById("fxSelect").addEventListener("change", renderPricing);
+
+    if (sb) {
+      sb.auth.getSession().then(({ data }) => syncHeaderAuth(data?.session?.user || null)).catch(() => {});
+      sb.auth.onAuthStateChange((_ev, session) => syncHeaderAuth(session?.user || null));
+    }
+
     renderPricing();
   </script>
 </body>
 </html>
-
 
