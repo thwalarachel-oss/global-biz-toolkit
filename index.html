@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GlobalBizKit — Everything Your Business Needs to Operate, Manage and Grow</title>
-  <meta name="description" content="One intelligent business platform for financial management, business operations, productivity and growth. Built for entrepreneurs, freelancers and businesses worldwide." />
+  <title>GlobalBizKit — Your Business. Your Numbers. Your Growth.</title>
+  <meta name="description" content="One intelligent business platform for financial management, calculators, Invoice Studio, business guides, and editable toolkits. Built for entrepreneurs and SMEs worldwide." />
   <link rel="canonical" href="https://www.globalbiztoolkit.com/" />
-  <meta property="og:title" content="GlobalBizKit — Global Business Productivity Platform" />
-  <meta property="og:description" content="Free business calculators, Invoice Studio, workspace tools, guides, and one-time toolkits with ZAR and multi-currency support." />
+  <meta property="og:title" content="GlobalBizKit — Your Business. Your Numbers. Your Growth." />
+  <meta property="og:description" content="Free business calculators, Invoice Studio, Learning Centre guides, and one-time toolkits with ZAR and multi-currency support." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://www.globalbiztoolkit.com/" />
   <script type="application/ld+json">
@@ -32,27 +32,27 @@
     * { box-sizing:border-box; }
     html { scroll-behavior:smooth; }
     body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,Arial,sans-serif; background:var(--bg); color:var(--navy); line-height:1.6; }
-    header { position:sticky; top:0; z-index:40; background:rgba(255,255,255,0.95); backdrop-filter:blur(10px); border-bottom:1px solid var(--border); }
+    header { position:sticky; top:0; z-index:40; background:rgba(255,255,255,0.96); backdrop-filter:blur(10px); border-bottom:1px solid var(--border); }
     .nav { max-width:1240px; margin:0 auto; padding:12px 20px; display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; }
     .brand { display:inline-flex; align-items:center; gap:10px; text-decoration:none; color:var(--navy); font-weight:800; font-size:1.08rem; }
     .brand img { width:32px; height:32px; border-radius:8px; object-fit:contain; }
     .brand span b { color:var(--blue); }
-    .nav-links { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+    .nav-links { display:flex; align-items:center; gap:4px; flex-wrap:wrap; }
     .nav-links a { text-decoration:none; color:var(--slate); font-weight:600; font-size:0.9rem; padding:8px 10px; border-radius:8px; }
     .nav-links a:hover { background:var(--blue-soft); color:var(--blue); }
     .container { max-width:1240px; margin:0 auto; padding:0 20px; }
-    .hero { padding:56px 0 36px; display:grid; grid-template-columns:1.15fr 0.85fr; gap:28px; align-items:center; }
-    @media (max-width:940px) { .hero { grid-template-columns:1fr; padding-top:36px; } }
+    .hero { padding:52px 0 32px; display:grid; grid-template-columns:1.15fr 0.85fr; gap:28px; align-items:center; }
+    @media (max-width:940px) { .hero { grid-template-columns:1fr; padding-top:32px; } }
     .eyebrow { display:inline-flex; gap:8px; align-items:center; background:var(--blue-soft); color:var(--blue-dark); border:1px solid #bfdbfe; padding:5px 12px; border-radius:999px; font-size:0.78rem; font-weight:700; }
-    h1 { font-size:clamp(2rem,4vw,3.1rem); line-height:1.12; letter-spacing:-0.02em; margin:14px 0 12px; }
+    h1 { font-size:clamp(2.1rem,4.2vw,3.2rem); line-height:1.12; letter-spacing:-0.02em; margin:14px 0 12px; }
     .hero p { color:var(--slate); font-size:1.05rem; margin:0 0 22px; }
     .cta-row { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:20px; }
-    .btn { display:inline-flex; align-items:center; justify-content:center; min-height:42px; padding:10px 16px; border-radius:10px; font-weight:700; font-size:0.92rem; text-decoration:none; border:1px solid transparent; cursor:pointer; gap:6px; }
+    .btn { display:inline-flex; align-items:center; justify-content:center; min-height:42px; padding:10px 16px; border-radius:10px; font-weight:700; font-size:0.92rem; text-decoration:none; border:1px solid transparent; cursor:pointer; gap:6px; transition:all 0.15s ease; }
     .btn-primary { background:var(--blue); color:#fff; }
     .btn-primary:hover { background:var(--blue-dark); }
     .btn-secondary { background:#fff; color:var(--navy); border-color:#cbd5e1; }
     .btn-secondary:hover { background:#f1f5f9; }
-    .btn-sm { min-height:34px; padding:6px 11px; font-size:0.82rem; }
+    .btn-sm { min-height:34px; padding:6px 12px; font-size:0.82rem; }
     .search-box { display:flex; gap:8px; background:#fff; border:1px solid #cbd5e1; border-radius:12px; padding:6px; box-shadow:0 6px 20px rgba(15,23,42,0.04); }
     .search-box input { flex:1; border:none; outline:none; padding:8px 12px; font-size:0.95rem; background:transparent; }
     .hero-card { background:linear-gradient(145deg,#0f172a 0%,#1e3a8a 65%,#2563eb 100%); color:#fff; border-radius:20px; padding:26px; box-shadow:0 16px 38px rgba(15,23,42,0.14); }
@@ -61,15 +61,16 @@
     .mini-kpi { background:rgba(255,255,255,0.12); border:1px solid rgba(255,255,255,0.2); border-radius:12px; padding:12px; }
     .mini-kpi strong { display:block; font-size:1.2rem; }
     .mini-kpi span { font-size:0.78rem; color:#dbeafe; }
-    .pillars { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; margin:12px 0 44px; }
-    @media (max-width:920px) { .pillars { grid-template-columns:repeat(2,minmax(0,1fr)); } }
-    @media (max-width:520px) { .pillars { grid-template-columns:1fr; } }
-    .pillar { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:18px; text-decoration:none; color:inherit; transition:border-color 0.15s,transform 0.15s; }
+    .pillars { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:12px; margin:10px 0 40px; }
+    @media (max-width:1080px) { .pillars { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+    @media (max-width:720px) { .pillars { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+    @media (max-width:480px) { .pillars { grid-template-columns:1fr; } }
+    .pillar { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:16px; text-decoration:none; color:inherit; transition:border-color 0.15s,transform 0.15s; display:flex; flex-direction:column; gap:4px; }
     .pillar:hover { border-color:var(--blue); transform:translateY(-2px); }
     .pillar .tag { font-size:0.72rem; font-weight:800; text-transform:uppercase; color:var(--blue); letter-spacing:0.04em; }
-    .pillar h3 { margin:6px 0 4px; font-size:1.05rem; }
-    .pillar p { margin:0; font-size:0.86rem; color:var(--muted); }
-    section.band { padding:26px 0 42px; }
+    .pillar h3 { margin:2px 0; font-size:1rem; }
+    .pillar p { margin:0; font-size:0.84rem; color:var(--muted); }
+    section.band { padding:26px 0 40px; }
     .sec-head { display:flex; justify-content:space-between; align-items:flex-end; gap:12px; flex-wrap:wrap; margin-bottom:16px; }
     .sec-head h2 { margin:0; font-size:1.5rem; }
     .sec-head p { margin:2px 0 0; color:var(--muted); font-size:0.92rem; }
@@ -79,11 +80,13 @@
     .grid-3 { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
     @media (max-width:980px) { .grid-3 { grid-template-columns:repeat(2,minmax(0,1fr)); } }
     @media (max-width:620px) { .grid-3 { grid-template-columns:1fr; } }
-    .card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:20px; display:flex; flex-direction:column; justify-content:space-between; gap:12px; }
+    .card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:20px; display:flex; flex-direction:column; justify-content:space-between; gap:12px; transition:border-color 0.15s, box-shadow 0.15s; }
+    .card:hover { border-color:#93c5fd; box-shadow:0 8px 24px rgba(15,23,42,0.06); }
+    .card-clickable { cursor:pointer; }
     .card-top { display:flex; justify-content:space-between; align-items:center; gap:8px; }
     .fav-btn { background:none; border:1px solid var(--border); border-radius:8px; padding:4px 8px; cursor:pointer; font-size:0.85rem; }
     .fav-btn.active { background:#fef9c3; border-color:#facc15; }
-    .calc-box { background:var(--surface); border:1px solid var(--border); border-radius:18px; padding:24px; display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+    .calc-box { background:var(--surface); border:1px solid var(--border); border-radius:18px; padding:24px; display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-top:20px; }
     @media (max-width:860px) { .calc-box { grid-template-columns:1fr; } }
     label { display:block; font-size:0.8rem; font-weight:700; color:var(--slate); margin-bottom:4px; }
     input, select { width:100%; padding:9px 11px; border:1px solid #cbd5e1; border-radius:9px; font-size:0.92rem; background:#fff; color:var(--navy); }
@@ -104,6 +107,9 @@
     .toast { padding:10px 14px; border-radius:10px; font-size:0.88rem; margin-top:10px; display:none; }
     .toast.ok { display:block; background:var(--ok-bg); color:var(--ok); }
     .toast.err { display:block; background:var(--err-bg); color:var(--err); }
+    .modal-backdrop { display:none; position:fixed; inset:0; z-index:100; background:rgba(15,23,42,0.58); padding:20px; overflow-y:auto; }
+    .modal-panel { max-width:700px; margin:36px auto; background:#fff; border-radius:18px; padding:26px; box-shadow:0 24px 60px rgba(15,23,42,0.28); position:relative; }
+    .modal-close { position:absolute; top:16px; right:16px; border:1px solid #cbd5e1; background:#f8fafc; border-radius:8px; padding:6px 10px; cursor:pointer; font-weight:700; }
     footer { border-top:1px solid var(--border); background:#fff; padding:28px 0 40px; margin-top:24px; color:var(--slate); font-size:0.88rem; }
     .foot-grid { display:grid; grid-template-columns:1.3fr repeat(3,1fr); gap:20px; }
     @media (max-width:860px) { .foot-grid { grid-template-columns:1fr 1fr; } }
@@ -115,7 +121,7 @@
 <body>
   <header>
     <div class="nav">
-      <a class="brand" href="index.html"><img src="logo.png" alt="GlobalBizKit logo" /><span>Global<b>BizKit</b></span></a>
+      <a class="brand" href="index.html"><img src="logo.png" alt="GlobalBizKit logo" onerror="this.style.display='none'" /><span>Global<b>BizKit</b></span></a>
       <nav class="nav-links" aria-label="Primary navigation">
         <a href="#tools">Tools</a>
         <a href="invoice-studio.html">Invoice Studio</a>
@@ -140,53 +146,58 @@
     <section class="hero">
       <div>
         <span class="eyebrow">GLOBAL BUSINESS PRODUCTIVITY PLATFORM · FREE TOOLS + WORKSPACE</span>
-        <h1>Everything Your Business Needs to Operate, Manage and Grow.</h1>
-        <p>One intelligent business platform for financial management, business operations, productivity and growth. Built for entrepreneurs, freelancers and businesses worldwide.</p>
+        <h1>Your Business. Your Numbers. Your Growth.</h1>
+        <p>One intelligent business platform for financial management, calculators, invoicing, guides, and editable toolkits. Built for entrepreneurs, freelancers, and SMEs worldwide.</p>
         <div class="cta-row">
           <a class="btn btn-primary" href="#tools">Explore Free Tools</a>
-          <a class="btn btn-secondary" href="invoice-studio.html">My Business Workspace</a>
+          <a class="btn btn-secondary" href="invoice-studio.html">Open Invoice Studio</a>
           <a class="btn btn-secondary" href="shop.html">Business Marketplace</a>
         </div>
         <div class="search-box">
           <input id="heroSearch" type="search" placeholder="Search calculators, generators, guides or toolkits..." aria-label="Search GlobalBizKit" />
           <button class="btn btn-primary btn-sm" type="button" id="heroSearchBtn">Search</button>
         </div>
-        <div class="muted" style="margin-top:8px;" id="recentBar">Recently used: <span id="recentList">None yet</span></div>
+        <div class="muted" style="margin-top:8px;">Recently used: <span id="recentList">None yet</span></div>
       </div>
 
       <aside class="hero-card" aria-label="Platform highlights">
         <div class="muted" style="color:#bfdbfe;">FLAGSHIP WORKSPACE &amp; MARKETPLACE</div>
         <h2>Invoice Studio + Business-in-a-Box</h2>
-        <p style="color:#dbeafe;margin:0;font-size:0.92rem;">Start free with browser calculators, save isolated records in Supabase-backed Invoice Studio, or buy once-off toolkits without auto-subscriptions.</p>
+        <p style="color:#dbeafe;margin:0;font-size:0.92rem;">Start free with browser calculators, manage invoices and customers in Invoice Studio, or buy once-off toolkits without auto-subscriptions.</p>
         <div class="mini-kpis">
-          <div class="mini-kpi"><strong>Free</strong><span>Calculators &amp; utilities</span></div>
+          <div class="mini-kpi"><strong>Free</strong><span>18+ calculators</span></div>
           <div class="mini-kpi"><strong>R149/mo</strong><span>Growing Business Pro</span></div>
           <div class="mini-kpi"><strong>R399 once</strong><span>Business-in-a-Box</span></div>
-          <div class="mini-kpi"><strong>12+ Packs</strong><span>Individual toolkits</span></div>
+          <div class="mini-kpi"><strong>8 Guides</strong><span>Country-aware hub</span></div>
         </div>
       </aside>
     </section>
 
-    <nav class="pillars" aria-label="Four core destinations">
+    <nav class="pillars" aria-label="Five core areas">
       <a class="pillar" href="#tools">
-        <div class="tag">01 · Free Access</div>
-        <h3>Explore Tools</h3>
-        <p>Calculators, pricing utilities, and generators with no registration required.</p>
+        <div class="tag">01 · Free</div>
+        <h3>Explore Free Tools</h3>
+        <p>Calculators &amp; utilities with no registration needed.</p>
       </a>
       <a class="pillar" href="invoice-studio.html">
-        <div class="tag">02 · Account Workspace</div>
+        <div class="tag">02 · Dashboard</div>
         <h3>My Business Workspace</h3>
-        <p>Invoices, quotations, credit notes, statements, customers, and exports.</p>
+        <p>Track customers, records &amp; business activity.</p>
+      </a>
+      <a class="pillar" href="invoice-studio.html">
+        <div class="tag">03 · Billing</div>
+        <h3>Invoice Studio</h3>
+        <p>Invoices, quotes, receipts, PDF &amp; Excel exports.</p>
       </a>
       <a class="pillar" href="#guides">
-        <div class="tag">03 · Education</div>
+        <div class="tag">04 · Guides</div>
         <h3>Learn &amp; Grow</h3>
-        <p>Country-aware guides across finance, operations, sales, and compliance.</p>
+        <p>Actionable guides for SA, UK, US, CA &amp; AU.</p>
       </a>
       <a class="pillar" href="shop.html">
-        <div class="tag">04 · One-Time Packs</div>
+        <div class="tag">05 · Toolkits</div>
         <h3>Business Marketplace</h3>
-        <p>Business-in-a-Box and 12 editable toolkits without recurring billing.</p>
+        <p>R399 Business-in-a-Box &amp; individual packs.</p>
       </a>
     </nav>
 
@@ -194,7 +205,7 @@
       <div class="sec-head">
         <div>
           <h2>Business Tools Directory</h2>
-          <p>Filter by category, save favourites, and run instant browser calculations.</p>
+          <p>Filter by category, save favourites, and calculate directly in your browser.</p>
         </div>
         <span class="muted" id="toolCountLabel">Showing tools</span>
       </div>
@@ -204,12 +215,13 @@
         <button class="chip" type="button" data-cat="favorites">Favourites</button>
         <button class="chip" type="button" data-cat="Finance">Finance</button>
         <button class="chip" type="button" data-cat="Pricing">Pricing</button>
+        <button class="chip" type="button" data-cat="Growth">Growth &amp; HR</button>
         <button class="chip" type="button" data-cat="Documents">Documents</button>
       </div>
 
       <div class="grid-3" id="toolsGrid"></div>
 
-      <div class="calc-box" style="margin-top:20px;" id="liveCalcPanel">
+      <div class="calc-box" id="liveCalcPanel">
         <div>
           <div class="muted" style="font-weight:700;color:var(--blue);text-transform:uppercase;">Interactive Calculator</div>
           <h3 id="calcTitle" style="margin:4px 0 12px;">Profit Margin &amp; Markup Calculator</h3>
@@ -223,7 +235,8 @@
         <div class="result-card">
           <div>
             <div class="muted">CALCULATED RESULT (ESTIMATE)</div>
-            <div id="calcOutput" style="font-size:1.1rem;font-weight:700;margin-top:8px;">Enter values and click Calculate.</div>
+            <div id="calcOutput" style="font-size:1.15rem;font-weight:800;margin-top:8px;color:var(--navy);">Enter values and click Calculate.</div>
+            <p class="muted" id="calcExplain" style="margin:8px 0 0;"></p>
             <p class="muted" id="calcNote" style="margin-top:10px;">Informational estimate only — verify tax and statutory rules with a qualified advisor.</p>
           </div>
           <a class="btn btn-secondary btn-sm" href="invoice-studio.html">Use Figures in Invoice Studio</a>
@@ -235,8 +248,20 @@
       <div class="sec-head">
         <div>
           <h2>International Learning Centre</h2>
-          <p>Structured guides with country-aware disclaimers (South Africa, UK, US, Canada, Australia).</p>
+          <p>Click any guide card to read step-by-step explanations, examples, and country-aware notes.</p>
         </div>
+        <span class="muted" id="guideCountLabel">8 guides</span>
+      </div>
+      <div class="toolbar" id="guideFilters">
+        <button class="chip active" type="button" data-gcat="all">All Categories</button>
+        <button class="chip" type="button" data-gcat="Starting a Business">Starting</button>
+        <button class="chip" type="button" data-gcat="Business Finance">Finance</button>
+        <button class="chip" type="button" data-gcat="Marketing">Marketing</button>
+        <button class="chip" type="button" data-gcat="Sales">Sales</button>
+        <button class="chip" type="button" data-gcat="Business Operations">Operations</button>
+        <button class="chip" type="button" data-gcat="Human Resources">HR</button>
+        <button class="chip" type="button" data-gcat="International Business">International</button>
+        <button class="chip" type="button" data-gcat="Business Technology">Technology</button>
       </div>
       <div class="grid-3" id="guidesGrid"></div>
     </section>
@@ -313,6 +338,22 @@
     </section>
   </main>
 
+  <div id="guideModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="gmTitle">
+    <div class="modal-panel">
+      <button id="gmClose" class="modal-close" type="button" aria-label="Close guide">✕</button>
+      <div id="gmMeta" class="muted" style="font-weight:700;color:var(--blue);text-transform:uppercase;margin-bottom:4px;"></div>
+      <h2 id="gmTitle" style="margin:0 0 10px;font-size:1.4rem;"></h2>
+      <p id="gmSummary" style="color:var(--slate);margin:0 0 14px;"></p>
+      <div id="gmBody" style="color:var(--navy);font-size:0.95rem;line-height:1.65;"></div>
+      <div id="gmExample" style="margin-top:14px;padding:12px 14px;background:#f8fafc;border:1px solid var(--border);border-radius:10px;font-size:0.88rem;color:var(--slate);"></div>
+      <div id="gmCountry" style="margin-top:12px;padding:12px 14px;background:var(--blue-soft);border:1px solid #bfdbfe;border-radius:10px;font-size:0.86rem;color:#1e3a8a;"></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;">
+        <button id="gmToolBtn" type="button" class="btn btn-primary btn-sm">Open Related Tool</button>
+        <button id="gmDoneBtn" type="button" class="btn btn-secondary btn-sm">Close</button>
+      </div>
+    </div>
+  </div>
+
   <footer>
     <div class="container foot-grid">
       <div>
@@ -342,27 +383,46 @@
 
   <script>
     const TOOLS = [
-      { id:"margin", title:"Profit Margin & Markup Calculator", cat:"Pricing", popular:true, desc:"Compute gross margin %, markup %, and net profit from cost and selling price." },
+      { id:"margin", title:"Profit Margin & Markup Calculator", cat:"Pricing", popular:true, desc:"Compute gross margin %, markup %, and profit from cost and selling price." },
       { id:"breakeven", title:"Break-Even Calculator", cat:"Finance", popular:true, desc:"Find units and revenue required to cover fixed costs." },
-      { id:"hourly", title:"Freelance Hourly Rate Calculator", cat:"Pricing", popular:true, desc:"Target income, billable hours, and overhead into a sustainable rate." },
-      { id:"vat", title:"VAT / Tax Calculator", cat:"Finance", popular:false, desc:"Add or extract a configurable tax rate (never assumes a universal rate)." },
-      { id:"invoice-gen", title:"Free Invoice Generator", cat:"Documents", popular:true, desc:"Jump straight into Invoice Studio to draft and export invoices." },
-      { id:"startup-cost", title:"Startup Cost Estimator", cat:"Finance", popular:false, desc:"Plan initial capex, launch expenses, and runway buffer." }
+      { id:"hourly", title:"Freelance Hourly Rate Calculator", cat:"Pricing", popular:true, desc:"Convert target income, overhead, and billable hours into a sustainable rate." },
+      { id:"vat", title:"VAT / Tax Calculator", cat:"Finance", popular:true, desc:"Add or extract a configurable tax rate (SA 15% default, editable for any country)." },
+      { id:"roi", title:"Return on Investment (ROI) Calculator", cat:"Finance", popular:true, desc:"Measure percentage return and net gain on any campaign or investment." },
+      { id:"netprofit", title:"Net Profit Calculator", cat:"Finance", popular:false, desc:"Estimate bottom-line net profit and net margin after all expenses and tax." },
+      { id:"grossprofit", title:"Gross Profit Calculator", cat:"Finance", popular:false, desc:"Calculate revenue minus cost of goods sold (COGS) and gross margin %." },
+      { id:"startup-cost", title:"Startup Cost Estimator", cat:"Finance", popular:false, desc:"Combine one-off setup costs with monthly operating runway." },
+      { id:"dti", title:"Debt-to-Income Calculator", cat:"Finance", popular:false, desc:"Check monthly debt obligations as a percentage of monthly income." },
+      { id:"loan", title:"Loan Affordability Calculator", cat:"Finance", popular:false, desc:"Estimate monthly repayment and total interest on a business loan." },
+      { id:"clv", title:"Customer Lifetime Value (CLV) Calculator", cat:"Growth", popular:true, desc:"Estimate total revenue value a repeat customer brings over their relationship." },
+      { id:"cac", title:"Customer Acquisition Cost (CAC) Calculator", cat:"Growth", popular:false, desc:"Divide sales and marketing spend by new customers acquired." },
+      { id:"growth", title:"Business Growth Calculator", cat:"Growth", popular:false, desc:"Project future revenue over multiple periods using compound growth rate." },
+      { id:"forecast", title:"Sales Forecasting Calculator", cat:"Growth", popular:false, desc:"Estimate monthly sales from leads, conversion rate, and average deal value." },
+      { id:"emp-cost", title:"Employee Cost Calculator", cat:"Growth", popular:false, desc:"Estimate total employer cost including base salary and statutory on-costs." },
+      { id:"overtime", title:"Overtime Calculator", cat:"Growth", popular:false, desc:"Calculate regular pay, overtime hours, and total gross pay." },
+      { id:"commission", title:"Commission Calculator", cat:"Growth", popular:false, desc:"Compute sales commission earnings from base pay, sales, and rate %." },
+      { id:"reorder", title:"Stock Reorder Calculator", cat:"Growth", popular:false, desc:"Find your reorder point from daily sales, lead time, and safety stock." },
+      { id:"invoice-gen", title:"Invoice Studio (Invoices, Quotes & Receipts)", cat:"Documents", popular:true, desc:"Draft, brand, export PDF/Excel, and manage customer billing in Invoice Studio." }
     ];
 
     const GUIDES = [
-      { cat:"Starting a Business", title:"Structuring Your First Business Plan", date:"Reviewed 2026-12", summary:"Validate demand, unit economics, and launch milestones before committing capital." },
-      { cat:"Business Finance", title:"Cash Flow vs. Profit for Small Teams", date:"Reviewed 2026-12", summary:"Track receivables, payment terms, and VAT/tax obligations by jurisdiction." },
-      { cat:"International Business", title:"Cross-Border Invoicing & Currency Basics", date:"Reviewed 2026-12", summary:"Handle multi-currency quotes, bank references, and local compliance rules." }
+      { id:"starting", cat:"Starting a Business", date:"Reviewed 2026-12", title:"Structuring Your First Business Plan", summary:"Validate demand, unit economics, and launch milestones before committing capital.", steps:["Define your target customer and specific problem solved.","Estimate startup costs, fixed overhead, and break-even units.","Set 30-, 60-, and 90-day milestones with clear revenue targets."], example:"A mobile workshop with R15,000 fixed monthly costs selling R500 jobs at R200 variable cost needs 50 jobs/month to break even.", country:"Registration bodies vary: CIPC/SARS (South Africa), Companies House/HMRC (UK), LLC/IRS EIN (US), CRA (Canada), ASIC/ABN (Australia).", toolId:"breakeven" },
+      { id:"finance", cat:"Business Finance", date:"Reviewed 2026-12", title:"Cash Flow vs. Profit for Small Teams", summary:"Track receivables, payment terms, and tax obligations separately from bank balance.", steps:["Calculate gross and net margin separately from cash on hand.","Follow up unpaid invoices at 7, 14, and 30 days.","Keep statutory tax/VAT collected in a separate reserve."], example:"Invoicing R40,000 shows profit on paper, but if clients pay in 60 days, cash flow still needs operating buffer.", country:"VAT/GST/sales tax thresholds differ across SA, UK, US (state-level), Canada, and Australia. Verify current rules with a qualified advisor.", toolId:"netprofit" },
+      { id:"marketing", cat:"Marketing", date:"Reviewed 2026-12", title:"Measuring Campaign ROI & Acquisition Cost", summary:"Know which channels actually pay back before scaling your ad budget.", steps:["Track total spend per channel including tools and creative.","Divide spend by new paying customers for CAC.","Compare CAC against Customer Lifetime Value (CLV)."], example:"Spending R3,000 to win 6 customers gives a CAC of R500. If average CLV is R2,500, your CLV:CAC ratio is 5:1.", country:"Ensure ad tracking and email marketing follow local privacy laws: POPIA (SA), UK GDPR (UK), CAN-SPAM (US), CASL (Canada), Privacy Act (AU).", toolId:"roi" },
+      { id:"sales", cat:"Sales", date:"Reviewed 2026-12", title:"Building a Simple Sales Forecast", summary:"Turn lead volume and conversion rates into predictable monthly revenue.", steps:["Measure average monthly leads from referrals, web, and outreach.","Track your percentage of leads that become paying clients.","Multiply leads × conversion rate × average invoice value."], example:"80 leads × 15% conversion × R1,200 average job = R14,400 projected monthly sales.", country:"Use local currency and standard billing terms (e.g. EFT/Paystack in SA, Faster Payments in UK, ACH in US).", toolId:"forecast" },
+      { id:"operations", cat:"Business Operations", date:"Reviewed 2026-12", title:"Preventing Stockouts with Reorder Points", summary:"Order inventory at the right time so cash isn't trapped in slow-moving stock.", steps:["Calculate average daily units sold for each top item.","Multiply by supplier lead time in days.","Add a safety stock buffer for unexpected demand spikes."], example:"Selling 4 units/day with a 7-day lead time and 10 safety units gives a reorder point of 38 units.", country:"Factor in customs and shipping lead times for imported stock across SA, UK, US, Canada, and Australia.", toolId:"reorder" },
+      { id:"hr", cat:"Human Resources", date:"Reviewed 2026-12", title:"Budgeting True Employee Costs", summary:"Look beyond base salary to include statutory contributions and overtime.", steps:["Start with gross base salary or hourly wage.","Add employer on-costs (UI/levies/benefits/pension) as a percentage.","Model expected overtime hours for busy seasons."], example:"A R12,000/month salary plus 15% employer on-costs requires R13,800/month in payroll budget.", country:"Payroll levies, minimum wages, and overtime multipliers are statutory and differ in SA (UIF/SDL), UK (NI), US (FICA), Canada (CPP/EI), and Australia (Super).", toolId:"emp-cost" },
+      { id:"international", cat:"International Business", date:"Reviewed 2026-12", title:"Cross-Border Invoicing & Currency Basics", summary:"Handle multi-currency quotes, bank references, and export documentation cleanly.", steps:["State the billing currency, invoice number, and due date clearly.","Include SWIFT/BIC or local clearing codes and reference instructions.","Record FX conversion fees separately upon receipt."], example:"Quoting USD $500 to an overseas client should clearly state who covers intermediary bank transfer fees.", country:"Export VAT/GST zero-rating and withholding tax rules vary by buyer and seller jurisdiction (SA, UK, US, CA, AU).", toolId:"vat" },
+      { id:"technology", cat:"Business Technology", date:"Reviewed 2026-12", title:"Setting Up a Paperless Admin Stack", summary:"Connect calculators, cloud invoicing, and structured document archives.", steps:["Use standardised invoice numbering and customer records.","Export PDFs for clients and CSV/Excel for monthly reconciliation.","Back up financial records and keep customer data isolated."], example:"Moving from manual Word invoices to Invoice Studio cuts quote-to-invoice time and reduces numbering errors.", toolId:"invoice-gen" }
     ];
 
     const FAV_KEY = "gbk_fav_tools_v1";
     const REC_KEY = "gbk_recent_tools_v1";
-    let activeCat = "all", activeTool = "margin";
+    let activeCat = "all", activeGuideCat = "all", activeTool = "margin", activeGuideTool = "margin";
     const getFavs = () => { try { return JSON.parse(localStorage.getItem(FAV_KEY) || "[]"); } catch { return []; } };
     const setFavs = v => { try { localStorage.setItem(FAV_KEY, JSON.stringify(v)); } catch {} };
     const getRecs = () => { try { return JSON.parse(localStorage.getItem(REC_KEY) || "[]"); } catch { return []; } };
     const sym = () => ({ ZAR:"R", USD:"$", GBP:"£", EUR:"€" }[document.getElementById("globalCurrency").value] || "R");
+    const num = id => Number(document.getElementById(id)?.value) || 0;
 
     function recordRecent(id) {
       const next = [id, ...getRecs().filter(x => x !== id)].slice(0, 4);
@@ -391,10 +451,10 @@
               <span class="muted" style="font-weight:700;color:var(--blue);">${t.cat.toUpperCase()}${t.popular ? " · POPULAR" : ""}</span>
               <button class="fav-btn ${favs.includes(t.id) ? "active" : ""}" type="button" data-fav="${t.id}" aria-label="Favourite ${t.title}">★</button>
             </div>
-            <h3 style="margin:6px 0 4px;font-size:1.08rem;">${t.title}</h3>
+            <h3 style="margin:6px 0 4px;font-size:1.06rem;">${t.title}</h3>
             <p class="muted" style="margin:0;">${t.desc}</p>
           </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <div>
             ${t.id === "invoice-gen"
               ? `<a class="btn btn-primary btn-sm" href="invoice-studio.html">Open Invoice Studio</a>`
               : `<button class="btn btn-primary btn-sm" type="button" data-open-calc="${t.id}">Open Calculator</button>`}
@@ -403,74 +463,145 @@
       `).join("") || `<p class="muted">No matching tools found.</p>`;
     }
 
+    function renderGuides() {
+      const q = document.getElementById("heroSearch").value.trim().toLowerCase();
+      const list = GUIDES.filter(g => {
+        if (activeGuideCat !== "all" && g.cat !== activeGuideCat) return false;
+        return !q || `${g.title} ${g.cat} ${g.summary}`.toLowerCase().includes(q);
+      });
+      document.getElementById("guideCountLabel").textContent = `${list.length} guide${list.length === 1 ? "" : "s"}`;
+      document.getElementById("guidesGrid").innerHTML = list.map(g => `
+        <article class="card card-clickable" data-guide="${g.id}" tabindex="0" role="button" aria-label="Open guide: ${g.title}">
+          <div>
+            <div class="muted" style="font-weight:700;color:var(--blue);">${g.cat.toUpperCase()} · ${g.date}</div>
+            <h3 style="margin:6px 0 4px;font-size:1.06rem;">${g.title}</h3>
+            <p class="muted" style="margin:0;">${g.summary}</p>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="muted">ZA, UK, US, CA, AU</span>
+            <span style="font-weight:700;color:var(--blue);font-size:0.86rem;">Read Guide →</span>
+          </div>
+        </article>
+      `).join("") || `<p class="muted">No matching guides found.</p>`;
+    }
+
+    const CALC_FORMS = {
+      margin: s => `<div class="field-row"><div><label for="cCost">Cost (${s})</label><input id="cCost" type="number" min="0" value="600"/></div><div><label for="cPrice">Selling Price (${s})</label><input id="cPrice" type="number" min="0" value="1000"/></div></div>`,
+      breakeven: s => `<div class="field-row"><div><label for="cFixed">Fixed Costs (${s})</label><input id="cFixed" type="number" min="0" value="15000"/></div><div><label for="cPrice">Price / Unit (${s})</label><input id="cPrice" type="number" min="0.01" value="500"/></div></div><div><label for="cVar">Variable Cost / Unit (${s})</label><input id="cVar" type="number" min="0" value="200"/></div>`,
+      hourly: s => `<div class="field-row"><div><label for="cTarget">Target Annual Income (${s})</label><input id="cTarget" type="number" min="0" value="420000"/></div><div><label for="cOverhead">Annual Overhead (${s})</label><input id="cOverhead" type="number" min="0" value="60000"/></div></div><div><label for="cHours">Billable Hours / Year</label><input id="cHours" type="number" min="1" value="1200"/></div>`,
+      vat: s => `<div class="field-row"><div><label for="cAmt">Amount (${s})</label><input id="cAmt" type="number" min="0" value="1000"/></div><div><label for="cRate">Tax Rate (%)</label><input id="cRate" type="number" min="0" max="100" step="0.5" value="15"/></div></div><div><label for="cMode">Mode</label><select id="cMode"><option value="add">Add Tax (Exclusive)</option><option value="extract">Extract Tax (Inclusive)</option></select></div>`,
+      roi: s => `<div class="field-row"><div><label for="cInv">Amount Invested (${s})</label><input id="cInv" type="number" min="0.01" value="10000"/></div><div><label for="cRet">Amount Returned (${s})</label><input id="cRet" type="number" min="0" value="14500"/></div></div>`,
+      netprofit: s => `<div class="field-row"><div><label for="cRev">Total Revenue (${s})</label><input id="cRev" type="number" min="0" value="100000"/></div><div><label for="cExp">Total Expenses &amp; Tax (${s})</label><input id="cExp" type="number" min="0" value="72000"/></div></div>`,
+      grossprofit: s => `<div class="field-row"><div><label for="cRev">Revenue (${s})</label><input id="cRev" type="number" min="0" value="100000"/></div><div><label for="cCogs">Cost of Goods Sold (${s})</label><input id="cCogs" type="number" min="0" value="58000"/></div></div>`,
+      "startup-cost": s => `<div class="field-row"><div><label for="cOne">One-Off Setup Costs (${s})</label><input id="cOne" type="number" min="0" value="25000"/></div><div><label for="cMon">Monthly Operating Cost (${s})</label><input id="cMon" type="number" min="0" value="12000"/></div></div><div><label for="cMos">Runway Months</label><input id="cMos" type="number" min="1" value="6"/></div>`,
+      dti: s => `<div class="field-row"><div><label for="cDebt">Monthly Debt Payments (${s})</label><input id="cDebt" type="number" min="0" value="6000"/></div><div><label for="cInc">Monthly Gross Income (${s})</label><input id="cInc" type="number" min="1" value="25000"/></div></div>`,
+      loan: s => `<div class="field-row"><div><label for="cPrin">Loan Amount (${s})</label><input id="cPrin" type="number" min="1" value="100000"/></div><div><label for="cApr">Annual Interest Rate (%)</label><input id="cApr" type="number" min="0" step="0.1" value="11.5"/></div></div><div><label for="cTerm">Term (Months)</label><input id="cTerm" type="number" min="1" value="36"/></div>`,
+      clv: s => `<div class="field-row"><div><label for="cAvg">Avg Purchase Value (${s})</label><input id="cAvg" type="number" min="0" value="850"/></div><div><label for="cFreq">Purchases / Year</label><input id="cFreq" type="number" min="0" value="4"/></div></div><div><label for="cYrs">Customer Lifespan (Years)</label><input id="cYrs" type="number" min="0" step="0.5" value="3"/></div>`,
+      cac: s => `<div class="field-row"><div><label for="cSpend">Marketing &amp; Sales Spend (${s})</label><input id="cSpend" type="number" min="0" value="6000"/></div><div><label for="cCust">New Customers Acquired</label><input id="cCust" type="number" min="1" value="12"/></div></div>`,
+      growth: s => `<div class="field-row"><div><label for="cStart">Current Revenue (${s})</label><input id="cStart" type="number" min="0" value="50000"/></div><div><label for="cRate">Growth Rate / Period (%)</label><input id="cRate" type="number" step="0.5" value="10"/></div></div><div><label for="cPer">Number of Periods</label><input id="cPer" type="number" min="1" value="12"/></div>`,
+      forecast: s => `<div class="field-row"><div><label for="cLeads">Monthly Leads</label><input id="cLeads" type="number" min="0" value="80"/></div><div><label for="cConv">Conversion Rate (%)</label><input id="cConv" type="number" min="0" max="100" step="0.5" value="15"/></div></div><div><label for="cDeal">Average Deal Value (${s})</label><input id="cDeal" type="number" min="0" value="1200"/></div>`,
+      "emp-cost": s => `<div class="field-row"><div><label for="cSal">Base Monthly Salary (${s})</label><input id="cSal" type="number" min="0" value="12000"/></div><div><label for="cOn">Employer On-Costs (%)</label><input id="cOn" type="number" min="0" value="15"/></div></div>`,
+      overtime: s => `<div class="field-row"><div><label for="cHr">Hourly Rate (${s})</label><input id="cHr" type="number" min="0" value="120"/></div><div><label for="cOt">Overtime Hours</label><input id="cOt" type="number" min="0" value="10"/></div></div><div><label for="cMult">Overtime Multiplier</label><input id="cMult" type="number" min="1" step="0.25" value="1.5"/></div>`,
+      commission: s => `<div class="field-row"><div><label for="cBase">Base Pay (${s})</label><input id="cBase" type="number" min="0" value="8000"/></div><div><label for="cSales">Total Sales (${s})</label><input id="cSales" type="number" min="0" value="65000"/></div></div><div><label for="cCom">Commission Rate (%)</label><input id="cCom" type="number" min="0" max="100" step="0.5" value="8"/></div>`,
+      reorder: () => `<div class="field-row"><div><label for="cDay">Avg Daily Units Sold</label><input id="cDay" type="number" min="0" value="4"/></div><div><label for="cLead">Supplier Lead Time (Days)</label><input id="cLead" type="number" min="0" value="7"/></div></div><div><label for="cSafe">Safety Stock (Units)</label><input id="cSafe" type="number" min="0" value="10"/></div>`
+    };
+
     function renderCalcForm() {
       const t = TOOLS.find(x => x.id === activeTool) || TOOLS[0];
       document.getElementById("calcTitle").textContent = t.title;
-      const box = document.getElementById("calcInputs");
-      if (activeTool === "breakeven") {
-        box.innerHTML = `<div class="field-row"><div><label for="cFixed">Fixed Costs (${sym()})</label><input id="cFixed" type="number" min="0" value="15000" /></div><div><label for="cPrice">Price / Unit (${sym()})</label><input id="cPrice" type="number" min="0.01" value="500" /></div></div><div><label for="cVar">Variable Cost / Unit (${sym()})</label><input id="cVar" type="number" min="0" value="200" /></div>`;
-      } else if (activeTool === "hourly") {
-        box.innerHTML = `<div class="field-row"><div><label for="cTarget">Target Annual Income (${sym()})</label><input id="cTarget" type="number" min="0" value="420000" /></div><div><label for="cOverhead">Annual Overhead (${sym()})</label><input id="cOverhead" type="number" min="0" value="60000" /></div></div><div><label for="cHours">Billable Hours / Year</label><input id="cHours" type="number" min="1" value="1200" /></div>`;
-      } else if (activeTool === "vat") {
-        box.innerHTML = `<div class="field-row"><div><label for="cAmt">Amount (${sym()})</label><input id="cAmt" type="number" min="0" value="1000" /></div><div><label for="cRate">Tax Rate (%)</label><input id="cRate" type="number" min="0" max="100" step="0.5" value="15" /></div></div><div><label for="cMode">Mode</label><select id="cMode"><option value="add">Add Tax (Exclusive)</option><option value="extract">Extract Tax (Inclusive)</option></select></div>`;
-      } else {
-        box.innerHTML = `<div class="field-row"><div><label for="cCost">Cost (${sym()})</label><input id="cCost" type="number" min="0" value="600" /></div><div><label for="cPrice">Selling Price (${sym()})</label><input id="cPrice" type="number" min="0" value="1000" /></div></div>`;
-      }
+      document.getElementById("calcInputs").innerHTML = (CALC_FORMS[activeTool] || CALC_FORMS.margin)(sym());
       runCalc();
     }
 
     function runCalc() {
       const s = sym();
-      let text = "";
+      let text = "", explain = "";
       if (activeTool === "breakeven") {
-        const fixed = Math.max(0, Number(document.getElementById("cFixed")?.value) || 0);
-        const price = Math.max(0, Number(document.getElementById("cPrice")?.value) || 0);
-        const varC = Math.max(0, Number(document.getElementById("cVar")?.value) || 0);
-        const cm = price - varC;
-        text = cm <= 0 ? "Contribution margin must be above 0." : `${Math.ceil(fixed / cm)} units (${s}${(Math.ceil(fixed / cm) * price).toFixed(2)} revenue)`;
+        const cm = num("cPrice") - num("cVar");
+        if (cm <= 0) { text = "Contribution margin must be above 0."; }
+        else { const u = Math.ceil(num("cFixed") / cm); text = `${u} units (${s}${(u * num("cPrice")).toFixed(2)} revenue)`; explain = `Each unit contributes ${s}${cm.toFixed(2)} toward fixed costs.`; }
       } else if (activeTool === "hourly") {
-        const inc = Math.max(0, Number(document.getElementById("cTarget")?.value) || 0);
-        const ovh = Math.max(0, Number(document.getElementById("cOverhead")?.value) || 0);
-        const hrs = Math.max(1, Number(document.getElementById("cHours")?.value) || 1);
-        text = `${s}${((inc + ovh) / hrs).toFixed(2)} / billable hr`;
+        const r = (num("cTarget") + num("cOverhead")) / Math.max(1, num("cHours"));
+        text = `${s}${r.toFixed(2)} / billable hour`; explain = `Covers target income plus annual overhead across ${Math.max(1, num("cHours"))} hours.`;
       } else if (activeTool === "vat") {
-        const amt = Math.max(0, Number(document.getElementById("cAmt")?.value) || 0);
-        const rate = Math.max(0, Number(document.getElementById("cRate")?.value) || 0) / 100;
-        const mode = document.getElementById("cMode")?.value || "add";
-        if (mode === "extract") {
-          const net = amt / (1 + rate);
-          text = `Net: ${s}${net.toFixed(2)} · Tax: ${s}${(amt - net).toFixed(2)}`;
-        } else {
-          const tax = amt * rate;
-          text = `Tax: ${s}${tax.toFixed(2)} · Total: ${s}${(amt + tax).toFixed(2)}`;
-        }
+        const amt = num("cAmt"), rate = num("cRate") / 100, mode = document.getElementById("cMode")?.value || "add";
+        if (mode === "extract") { const net = amt / (1 + rate); text = `Net: ${s}${net.toFixed(2)} · Tax: ${s}${(amt - net).toFixed(2)}`; }
+        else { const tax = amt * rate; text = `Tax: ${s}${tax.toFixed(2)} · Total: ${s}${(amt + tax).toFixed(2)}`; }
+      } else if (activeTool === "roi") {
+        const inv = Math.max(0.01, num("cInv")), gain = num("cRet") - inv;
+        text = `${((gain / inv) * 100).toFixed(1)}% ROI (${s}${gain.toFixed(2)} net gain)`;
+      } else if (activeTool === "netprofit") {
+        const rev = num("cRev"), np = rev - num("cExp");
+        text = `Net Profit: ${s}${np.toFixed(2)} (${rev > 0 ? ((np / rev) * 100).toFixed(1) : "0.0"}% margin)`;
+      } else if (activeTool === "grossprofit") {
+        const rev = num("cRev"), gp = rev - num("cCogs");
+        text = `Gross Profit: ${s}${gp.toFixed(2)} (${rev > 0 ? ((gp / rev) * 100).toFixed(1) : "0.0"}% margin)`;
+      } else if (activeTool === "startup-cost") {
+        const total = num("cOne") + num("cMon") * Math.max(1, num("cMos"));
+        text = `Total Capital Needed: ${s}${total.toFixed(2)}`;
+      } else if (activeTool === "dti") {
+        text = `DTI Ratio: ${((num("cDebt") / Math.max(1, num("cInc"))) * 100).toFixed(1)}%`;
+      } else if (activeTool === "loan") {
+        const p = num("cPrin"), r = (num("cApr") / 100) / 12, n = Math.max(1, num("cTerm"));
+        const pmt = r === 0 ? p / n : (p * r) / (1 - Math.pow(1 + r, -n));
+        text = `${s}${pmt.toFixed(2)} / month · Total: ${s}${(pmt * n).toFixed(2)}`;
+      } else if (activeTool === "clv") {
+        text = `Estimated CLV: ${s}${(num("cAvg") * num("cFreq") * num("cYrs")).toFixed(2)}`;
+      } else if (activeTool === "cac") {
+        text = `CAC: ${s}${(num("cSpend") / Math.max(1, num("cCust"))).toFixed(2)} / customer`;
+      } else if (activeTool === "growth") {
+        const future = num("cStart") * Math.pow(1 + num("cRate") / 100, Math.max(1, num("cPer")));
+        text = `Projected Revenue: ${s}${future.toFixed(2)}`;
+      } else if (activeTool === "forecast") {
+        const deals = num("cLeads") * (num("cConv") / 100);
+        text = `${deals.toFixed(1)} deals · ${s}${(deals * num("cDeal")).toFixed(2)} projected`;
+      } else if (activeTool === "emp-cost") {
+        const total = num("cSal") * (1 + num("cOn") / 100);
+        text = `Total Employer Cost: ${s}${total.toFixed(2)} / month`;
+      } else if (activeTool === "overtime") {
+        const ot = num("cHr") * num("cOt") * num("cMult");
+        text = `Overtime Pay: ${s}${ot.toFixed(2)}`;
+      } else if (activeTool === "commission") {
+        const comm = num("cSales") * (num("cCom") / 100);
+        text = `Commission: ${s}${comm.toFixed(2)} · Total Pay: ${s}${(num("cBase") + comm).toFixed(2)}`;
+      } else if (activeTool === "reorder") {
+        text = `Reorder Point: ${Math.ceil(num("cDay") * num("cLead") + num("cSafe"))} units`;
       } else {
-        const cost = Math.max(0, Number(document.getElementById("cCost")?.value) || 0);
-        const price = Math.max(0, Number(document.getElementById("cPrice")?.value) || 0);
-        const profit = price - cost;
-        const margin = price > 0 ? (profit / price) * 100 : 0;
-        const markup = cost > 0 ? (profit / cost) * 100 : 0;
-        text = `Profit: ${s}${profit.toFixed(2)} · Margin: ${margin.toFixed(1)}% · Markup: ${markup.toFixed(1)}%`;
+        const cost = num("cCost"), price = num("cPrice"), profit = price - cost;
+        text = `Profit: ${s}${profit.toFixed(2)} · Margin: ${price > 0 ? ((profit / price) * 100).toFixed(1) : "0.0"}% · Markup: ${cost > 0 ? ((profit / cost) * 100).toFixed(1) : "0.0"}%`;
       }
       document.getElementById("calcOutput").textContent = text;
+      document.getElementById("calcExplain").textContent = explain;
     }
 
-    document.getElementById("guidesGrid").innerHTML = GUIDES.map(g => `
-      <article class="card">
-        <div>
-          <div class="muted" style="font-weight:700;color:var(--blue);">${g.cat.toUpperCase()} · ${g.date}</div>
-          <h3 style="margin:6px 0 4px;font-size:1.06rem;">${g.title}</h3>
-          <p class="muted" style="margin:0;">${g.summary}</p>
-        </div>
-        <span class="muted">Country-aware guidance (ZA, UK, US, CA, AU)</span>
-      </article>
-    `).join("");
+    const modal = document.getElementById("guideModal");
+    function openGuide(id) {
+      const g = GUIDES.find(x => x.id === id);
+      if (!g) return;
+      activeGuideTool = g.toolId;
+      document.getElementById("gmMeta").textContent = `${g.cat} · ${g.date}`;
+      document.getElementById("gmTitle").textContent = g.title;
+      document.getElementById("gmSummary").textContent = g.summary;
+      document.getElementById("gmBody").innerHTML = `<strong>Step-by-step:</strong><ol style="margin:8px 0 0;padding-left:20px;">${g.steps.map(s => `<li style="margin-bottom:6px;">${s}</li>`).join("")}</ol>`;
+      document.getElementById("gmExample").textContent = g.example ? `Example: ${g.example}` : "";
+      document.getElementById("gmExample").style.display = g.example ? "block" : "none";
+      document.getElementById("gmCountry").textContent = `Country-aware note: ${g.country}`;
+      modal.style.display = "block";
+    }
+    const closeGuide = () => { modal.style.display = "none"; };
 
     document.getElementById("toolFilters").addEventListener("click", e => {
       const chip = e.target.closest("[data-cat]"); if (!chip) return;
       activeCat = chip.dataset.cat;
       document.querySelectorAll("#toolFilters .chip").forEach(c => c.classList.toggle("active", c === chip));
       renderTools();
+    });
+
+    document.getElementById("guideFilters").addEventListener("click", e => {
+      const chip = e.target.closest("[data-gcat]"); if (!chip) return;
+      activeGuideCat = chip.dataset.gcat;
+      document.querySelectorAll("#guideFilters .chip").forEach(c => c.classList.toggle("active", c === chip));
+      renderGuides();
     });
 
     document.getElementById("toolsGrid").addEventListener("click", e => {
@@ -481,11 +612,36 @@
         renderTools(); return;
       }
       const open = e.target.closest("[data-open-calc]");
-      if (open) { activeTool = open.dataset.openCalc; recordRecent(activeTool); renderCalcForm(); document.getElementById("liveCalcPanel").scrollIntoView({ behavior:"smooth", block:"nearest" }); }
+      if (open) {
+        activeTool = open.dataset.openCalc;
+        recordRecent(activeTool);
+        renderCalcForm();
+        document.getElementById("liveCalcPanel").scrollIntoView({ behavior:"smooth", block:"nearest" });
+      }
     });
 
-    document.getElementById("heroSearch").addEventListener("input", renderTools);
-    document.getElementById("heroSearchBtn").addEventListener("click", () => { renderTools(); document.getElementById("tools").scrollIntoView({ behavior:"smooth" }); });
+    document.getElementById("guidesGrid").addEventListener("click", e => {
+      const card = e.target.closest("[data-guide]");
+      if (card) openGuide(card.dataset.guide);
+    });
+    document.getElementById("guidesGrid").addEventListener("keydown", e => {
+      const card = e.target.closest("[data-guide]");
+      if (card && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openGuide(card.dataset.guide); }
+    });
+    document.getElementById("gmClose").addEventListener("click", closeGuide);
+    document.getElementById("gmDoneBtn").addEventListener("click", closeGuide);
+    modal.addEventListener("click", e => { if (e.target === modal) closeGuide(); });
+    document.getElementById("gmToolBtn").addEventListener("click", () => {
+      closeGuide();
+      if (activeGuideTool === "invoice-gen") { window.location.href = "invoice-studio.html"; return; }
+      activeTool = activeGuideTool;
+      recordRecent(activeTool);
+      renderCalcForm();
+      document.getElementById("liveCalcPanel").scrollIntoView({ behavior:"smooth", block:"nearest" });
+    });
+
+    document.getElementById("heroSearch").addEventListener("input", () => { renderTools(); renderGuides(); });
+    document.getElementById("heroSearchBtn").addEventListener("click", () => { renderTools(); renderGuides(); document.getElementById("tools").scrollIntoView({ behavior:"smooth" }); });
     document.getElementById("globalCurrency").addEventListener("change", renderCalcForm);
     document.getElementById("calcRunBtn").addEventListener("click", runCalc);
     document.getElementById("calcResetBtn").addEventListener("click", renderCalcForm);
@@ -510,7 +666,7 @@
       }
     });
 
-    renderTools(); renderCalcForm(); renderRecent();
+    renderTools(); renderGuides(); renderCalcForm(); renderRecent();
   </script>
 </body>
 </html>
