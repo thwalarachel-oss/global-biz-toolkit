@@ -1173,13 +1173,16 @@
       openAuthModal("signin");
     });
 
-    // Affiliates & Guides
-    const affiliates = window.GBKRevenue?.getConfig?.().affiliates || [];
+    // Affiliates & Guides (guarded against non-array config payloads)
+    const rawAffiliates = window.GBKRevenue?.getConfig?.().affiliates;
+    const affiliates = Array.isArray(rawAffiliates)
+      ? rawAffiliates
+      : Object.values(rawAffiliates || {});
     const affiliateGrid = document.getElementById("affiliateGrid");
     affiliateGrid.innerHTML = affiliates.map(partner => {
-      const hasUrl = typeof partner.url === "string" && /^https:\/\//i.test(partner.url.trim());
-      const active = partner.status === "approved" && hasUrl;
-      return `<article class="card"><div><div class="partner-meta"><span class="badge" style="margin:0;">${partner.category}</span><span class="partner-status ${active ? "active" : ""}">${active ? "Active Link" : "Pending Approval"}</span></div><h3>${partner.name}</h3><p>${active ? "Verified affiliate partner link ready." : "Inactive until partner approval and tracking URL are saved in config."}</p></div>${active ? `<a class="btn btn-secondary" href="${partner.url}" target="_blank" rel="noopener noreferrer sponsored" data-aff-id="${partner.id}">Visit Partner</a>` : `<button class="btn btn-secondary" type="button" disabled>Link Pending</button>`}</article>`;
+      const hasUrl = typeof partner?.url === "string" && /^https:\/\//i.test(partner.url.trim());
+      const active = partner?.status === "approved" && hasUrl;
+      return `<article class="card"><div><div class="partner-meta"><span class="badge" style="margin:0;">${partner?.category || "Partner"}</span><span class="partner-status ${active ? "active" : ""}">${active ? "Active Link" : "Pending Approval"}</span></div><h3>${partner?.name || "Partner"}</h3><p>${active ? "Verified affiliate partner link ready." : "Inactive until partner approval and tracking URL are saved in config."}</p></div>${active ? `<a class="btn btn-secondary" href="${partner.url}" target="_blank" rel="noopener noreferrer sponsored" data-aff-id="${partner.id || ""}">Visit Partner</a>` : `<button class="btn btn-secondary" type="button" disabled>Link Pending</button>`}</article>`;
     }).join("");
 
     const GUIDES = [
