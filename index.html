@@ -3,11 +3,38 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GlobalBizKit — Your Business. Your Numbers. Your Growth.</title>
-  <meta name="description" content="Practical business tools, professional documents and intelligent resources to help entrepreneurs and businesses work smarter and grow confidently." />
+  <title>GlobalBizKit — Everything Your Business Needs to Operate, Manage and Grow</title>
+  <meta name="description" content="One intelligent business platform for financial management, business operations, productivity and growth. Free calculators, Invoice Studio, Business Workspace, guides and templates for entrepreneurs worldwide." />
+  <meta name="robots" content="index, follow" />
   <link rel="canonical" href="https://www.globalbiztoolkit.com/" />
   <link rel="icon" href="logo.png" type="image/png" />
   <link rel="shortcut icon" href="logo.png" type="image/png" />
+
+  <!-- Open Graph / Social -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="GlobalBizKit — Your Business. Your Numbers. Your Growth." />
+  <meta property="og:description" content="Free business calculators, Invoice Studio, Business Workspace, learning centre and downloadable business toolkits built for entrepreneurs worldwide." />
+  <meta property="og:url" content="https://www.globalbiztoolkit.com/" />
+  <meta property="og:image" content="https://www.globalbiztoolkit.com/logo.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      "name": "GlobalBizKit",
+      "url": "https://www.globalbiztoolkit.com/",
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Web",
+      "description": "Free business calculators, Invoice Studio, optional cloud workspace, guides and downloadable toolkits.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "ZAR"
+      }
+    }
+  </script>
+
   <script type="importmap">
     {
       "imports": {
@@ -15,19 +42,27 @@
       }
     }
   </script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/4.2.1/jspdf.umd.min.js" defer></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" defer></script>
+
   <style>
     :root {
       --bg: #f8fafc;
       --surface: #ffffff;
       --navy: #0f172a;
+      --navy-soft: #1e293b;
       --slate: #475569;
       --muted: #64748b;
       --border: #e2e8f0;
       --blue: #2563eb;
       --blue-dark: #1d4ed8;
       --blue-soft: #eff6ff;
-      --radius: 14px;
-      --shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+      --emerald-soft: #ecfdf5;
+      --emerald-text: #065f46;
+      --radius: 16px;
+      --radius-sm: 10px;
+      --shadow: 0 10px 30px rgba(15, 23, 42, 0.05);
+      --shadow-hover: 0 16px 36px rgba(15, 23, 42, 0.09);
     }
     * { box-sizing: border-box; }
     html { scroll-behavior: smooth; }
@@ -36,50 +71,53 @@
       font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
       background: var(--bg);
       color: var(--navy);
-      line-height: 1.55;
+      line-height: 1.58;
+      -webkit-font-smoothing: antialiased;
     }
 
-    /* Shared Buttons & Badges */
+    /* Buttons & Badges */
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-      padding: 10px 16px; border-radius: 10px; font-weight: 600; font-size: 0.92rem;
+      padding: 10px 16px; border-radius: var(--radius-sm); font-weight: 600; font-size: 0.92rem;
       text-decoration: none; border: 1px solid transparent; cursor: pointer;
-      transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+      transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
     }
+    .btn:active { transform: translateY(1px); }
     .btn-sm { padding: 7px 12px; font-size: 0.84rem; border-radius: 8px; }
-    .btn-primary { background: var(--blue); color: #fff; }
-    .btn-primary:hover { background: var(--blue-dark); }
+    .btn-primary { background: var(--blue); color: #fff; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2); }
+    .btn-primary:hover { background: var(--blue-dark); box-shadow: 0 6px 16px rgba(37, 99, 235, 0.28); }
     .btn-secondary { background: var(--surface); color: var(--navy); border-color: var(--border); }
-    .btn-secondary:hover { background: #f1f5f9; }
+    .btn-secondary:hover { background: #f1f5f9; border-color: #cbd5e1; }
     .btn:disabled { opacity: 0.55; cursor: not-allowed; }
     .badge {
-      display: inline-block; padding: 3px 9px; border-radius: 999px;
-      background: var(--blue-soft); color: var(--blue-dark); font-size: 0.76rem; font-weight: 700;
+      display: inline-block; padding: 3px 10px; border-radius: 999px;
+      background: var(--blue-soft); color: var(--blue-dark); font-size: 0.75rem; font-weight: 700;
     }
+    .badge-once { background: var(--emerald-soft); color: var(--emerald-text); }
     .badge-planned {
       display: inline-block; padding: 2px 7px; border-radius: 999px;
       background: #fef3c7; color: #92400e; font-size: 0.68rem; font-weight: 700; margin-left: 6px;
     }
 
-    /* Public Header */
+    /* Header */
     header.public-header {
       position: sticky; top: 0; z-index: 40;
-      background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(10px);
+      background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
     }
     .nav-wrap {
-      max-width: 1240px; margin: 0 auto; padding: 12px 20px;
+      max-width: 1260px; margin: 0 auto; padding: 12px 20px;
       display: flex; align-items: center; justify-content: space-between; gap: 14px;
     }
     .brand {
       display: inline-flex; align-items: center; gap: 10px;
       text-decoration: none; color: var(--navy); font-weight: 800; font-size: 1.15rem; flex-shrink: 0;
     }
-    .brand img { width: 34px; height: 34px; border-radius: 8px; object-fit: cover; }
-    .nav-links { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .brand img { width: 34px; height: 34px; border-radius: 9px; object-fit: cover; }
+    .nav-links { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
     .nav-links a {
       text-decoration: none; color: var(--slate); font-size: 0.88rem; font-weight: 600;
-      padding: 6px 9px; border-radius: 8px;
+      padding: 6px 10px; border-radius: 8px; transition: background 0.15s ease, color 0.15s ease;
     }
     .nav-links a:hover { color: var(--navy); background: #f1f5f9; }
     .nav-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
@@ -101,38 +139,56 @@
     /* Hero */
     .hero {
       position: relative; overflow: hidden;
-      background: linear-gradient(180deg, #eff6ff 0%, #ffffff 100%);
-      border-bottom: 1px solid var(--border); padding: 64px 20px 56px;
+      background: radial-gradient(circle at top center, #dbeafe 0%, #eff6ff 42%, #ffffff 100%);
+      border-bottom: 1px solid var(--border); padding: 72px 20px 60px;
     }
-    #heroSwarmCanvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0.45; }
-    .hero-inner { position: relative; max-width: 1020px; margin: 0 auto; text-align: center; }
+    #heroSwarmCanvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0.4; }
+    .hero-inner { position: relative; max-width: 980px; margin: 0 auto; text-align: center; }
     .eyebrow {
-      display: inline-block; padding: 5px 12px; border-radius: 999px;
-      background: #dbeafe; color: var(--blue-dark); font-size: 0.8rem; font-weight: 700; margin-bottom: 14px;
+      display: inline-block; padding: 5px 13px; border-radius: 999px;
+      background: #dbeafe; color: var(--blue-dark); font-size: 0.78rem; font-weight: 700;
+      letter-spacing: 0.04em; text-transform: uppercase; margin-bottom: 16px;
     }
-    .hero h1 { margin: 0 0 12px; font-size: clamp(2.1rem, 4.4vw, 3.35rem); line-height: 1.12; letter-spacing: -0.02em; }
-    .hero p { margin: 0 auto 24px; max-width: 720px; color: var(--slate); font-size: 1.06rem; }
+    .hero h1 {
+      margin: 0 0 14px; font-size: clamp(2.15rem, 4.6vw, 3.55rem);
+      line-height: 1.1; letter-spacing: -0.025em; color: var(--navy);
+    }
+    .hero p { margin: 0 auto 26px; max-width: 720px; color: var(--slate); font-size: 1.08rem; }
     .search-box {
-      max-width: 640px; margin: 0 auto 22px; position: relative; display: flex; align-items: center;
-      background: var(--surface); border: 1px solid #cbd5e1; border-radius: 12px; box-shadow: var(--shadow);
+      max-width: 660px; margin: 0 auto 24px; position: relative; display: flex; align-items: center;
+      background: var(--surface); border: 1px solid #cbd5e1; border-radius: 14px; box-shadow: var(--shadow);
     }
-    .search-icon { padding-left: 14px; font-size: 1rem; }
+    .search-box:focus-within { border-color: var(--blue); box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12); }
+    .search-icon { padding-left: 16px; font-size: 1rem; }
     .search-box input {
       width: 100%; border: none; outline: none; background: transparent;
-      padding: 13px 14px; font-size: 0.98rem; color: var(--navy);
+      padding: 14px 16px; font-size: 0.98rem; color: var(--navy);
     }
     .cta-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
     .install-hint { display: none; margin-top: 12px; font-size: 0.85rem; color: var(--slate); }
 
     /* Main Container */
-    main.public-main { max-width: 1240px; margin: 0 auto; padding: 36px 20px; }
-    section.split-section, section#tools { margin-top: 52px; }
+    main.public-main { max-width: 1260px; margin: 0 auto; padding: 36px 20px; }
+    section.split-section, section#tools { margin-top: 56px; }
     .section-head {
       display: flex; justify-content: space-between; align-items: flex-end;
-      flex-wrap: wrap; gap: 16px; margin-bottom: 20px;
+      flex-wrap: wrap; gap: 16px; margin-bottom: 22px;
     }
-    .section-head h2 { margin: 0 0 4px; font-size: 1.6rem; }
+    .section-head h2 { margin: 0 0 4px; font-size: 1.65rem; letter-spacing: -0.015em; }
     .section-head p { margin: 0; color: var(--slate); font-size: 0.96rem; }
+
+    /* Four Clear Hybrid Destinations */
+    .pillar-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-bottom: 28px; }
+    .pillar-card {
+      display: flex; flex-direction: column; gap: 8px; text-decoration: none; color: inherit;
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 20px; box-shadow: var(--shadow); cursor: pointer; text-align: left;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+    .pillar-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-hover); border-color: #93c5fd; }
+    .pillar-icon { width: 42px; height: 42px; border-radius: 12px; background: var(--blue-soft); display: grid; place-items: center; font-size: 1.25rem; }
+    .pillar-card strong { font-size: 1.02rem; color: var(--navy); }
+    .pillar-card span { font-size: 0.88rem; color: var(--slate); }
 
     .saved-bar {
       display: none; background: var(--surface); border: 1px solid var(--border);
@@ -146,33 +202,25 @@
       padding: 5px 11px; border-radius: 999px; background: var(--blue-soft); color: var(--blue-dark);
     }
 
-    .cat-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
-    .cat-card {
-      display: flex; align-items: center; gap: 12px; text-decoration: none; color: inherit;
-      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
-      padding: 16px; box-shadow: var(--shadow);
-    }
-    .cat-card span { font-size: 1.5rem; }
-    .cat-card strong { display: block; font-size: 0.98rem; }
-    .cat-card div span { font-size: 0.84rem; color: var(--slate); }
-
     .pill-note { display: flex; align-items: center; gap: 8px; font-size: 0.88rem; color: var(--slate); }
     .pill-note select, .field input, .field select, .field textarea {
       width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 9px;
       background: var(--surface); color: var(--navy); font-size: 0.92rem; font-family: inherit;
     }
-    .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
     .chip {
       padding: 7px 14px; border-radius: 999px; border: 1px solid var(--border);
       background: var(--surface); color: var(--slate); font-weight: 600; font-size: 0.86rem; cursor: pointer;
     }
     .chip.active { background: var(--navy); color: #fff; border-color: var(--navy); }
 
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(275px, 1fr)); gap: 18px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px; }
     .card {
       background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
       padding: 20px; box-shadow: var(--shadow); display: flex; flex-direction: column; justify-content: space-between; gap: 16px;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
     }
+    .card:hover { border-color: #cbd5e1; box-shadow: var(--shadow-hover); }
     .card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
     .icon-box {
       width: 40px; height: 40px; border-radius: 10px; background: var(--blue-soft);
@@ -196,8 +244,8 @@
 
     /* FX Panel */
     .fx-panel {
-      margin-top: 52px; background: var(--surface); border: 1px solid var(--border);
-      border-radius: var(--radius); padding: 26px; box-shadow: var(--shadow);
+      margin-top: 56px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 28px; box-shadow: var(--shadow);
     }
     .fx-grid { display: grid; grid-template-columns: 1fr 1.3fr auto 1.3fr; gap: 12px; align-items: end; margin-top: 14px; }
     @media (max-width: 780px) { .fx-grid { grid-template-columns: 1fr; } }
@@ -207,31 +255,32 @@
       border-radius: 12px; padding: 16px 18px;
       display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
     }
-    .fx-amount { font-size: 1.45rem; font-weight: 800; color: var(--navy); }
+    .fx-amount { font-size: 1.5rem; font-weight: 800; color: var(--navy); }
     .fx-meta { font-size: 0.84rem; color: var(--slate); }
     .fx-stale { color: #b45309; font-weight: 700; }
     .action-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
     .fx-disclaimer { margin-top: 12px; font-size: 0.8rem; color: var(--muted); }
 
     /* Pricing Grid */
-    .pricing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 18px; }
+    .pricing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; }
     .price-card {
       background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
-      padding: 24px; box-shadow: var(--shadow); display: flex; flex-direction: column; justify-content: space-between; gap: 16px;
+      padding: 26px; box-shadow: var(--shadow); display: flex; flex-direction: column; justify-content: space-between; gap: 16px;
     }
-    .price-card.featured { border-color: var(--blue); box-shadow: 0 14px 32px rgba(37, 99, 235, 0.12); }
-    .price-num { font-size: 2rem; font-weight: 800; margin: 8px 0; }
-    .price-card ul { margin: 0; padding-left: 18px; color: var(--slate); font-size: 0.9rem; }
-    .price-card li { margin-bottom: 6px; }
+    .price-card.featured { border-color: var(--blue); box-shadow: 0 14px 34px rgba(37, 99, 235, 0.14); }
+    .price-num { font-size: 2rem; font-weight: 800; margin: 10px 0 4px; color: var(--navy); }
+    .price-card ul { margin: 0; padding-left: 18px; color: var(--slate); font-size: 0.91rem; }
+    .price-card li { margin-bottom: 7px; }
 
-    /* Guides, Ads, Affiliates, FAQ */
-    .guides-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(255px, 1fr)); gap: 18px; }
+    /* Guides, Marketplace, Ads, Affiliates, FAQ */
+    .guides-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 18px; }
     .guide-card {
       background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
       padding: 20px; text-decoration: none; color: inherit; box-shadow: var(--shadow); display: block;
+      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
     }
-    .guide-card:hover { border-color: #93c5fd; transform: translateY(-2px); }
-    .guide-card h3 { margin: 6px 0 8px; font-size: 1.04rem; color: var(--navy); }
+    .guide-card:hover { border-color: #93c5fd; transform: translateY(-2px); box-shadow: var(--shadow-hover); }
+    .guide-card h3 { margin: 8px 0 8px; font-size: 1.04rem; color: var(--navy); }
     .guide-card p { margin: 0; font-size: 0.9rem; color: var(--slate); }
     .ad-slot {
       margin-top: 36px; background: var(--surface); border: 1px dashed #cbd5e1;
@@ -241,8 +290,8 @@
     .partner-meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; font-size: 0.8rem; color: var(--muted); }
     .partner-status { font-size: 0.75rem; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: #f1f5f9; color: var(--slate); }
     .partner-status.active { background: #dcfce7; color: #166534; }
-    .faq-list { display: grid; gap: 12px; max-width: 820px; }
-    details { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px 20px; }
+    .faq-list { display: grid; gap: 12px; max-width: 860px; }
+    details { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px 20px; }
     summary { font-weight: 700; cursor: pointer; color: var(--navy); }
     details p { margin: 10px 0 0; color: var(--slate); font-size: 0.94rem; }
 
@@ -277,7 +326,7 @@
       background: transparent; color: #cbd5e1; border: none; border-radius: 8px;
       padding: 8px 10px; font-size: 0.86rem; cursor: pointer; margin-bottom: 2px;
     }
-    .portal-nav-btn:hover, .portal-nav-btn.active { background: #1e293b; color: #fff; font-weight: 600; }
+    .portal-nav-btn:hover, .portal-nav-btn.active { background: var(--navy-soft); color: #fff; font-weight: 600; }
     .portal-main { padding: 24px; max-width: 1320px; width: 100%; margin: 0 auto; }
     .portal-topbar {
       display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
@@ -300,8 +349,8 @@
     }
 
     /* Footer */
-    footer.public-footer { background: var(--navy); color: #cbd5e1; padding: 44px 20px 28px; margin-top: 56px; }
-    .footer-grid { max-width: 1240px; margin: 0 auto; display: grid; grid-template-columns: 1.7fr 1fr 1fr 1.3fr; gap: 28px; }
+    footer.public-footer { background: var(--navy); color: #cbd5e1; padding: 48px 20px 28px; margin-top: 64px; }
+    .footer-grid { max-width: 1260px; margin: 0 auto; display: grid; grid-template-columns: 1.7fr 1fr 1fr 1.3fr; gap: 28px; }
     @media (max-width: 820px) { .footer-grid { grid-template-columns: 1fr 1fr; } }
     @media (max-width: 520px) { .footer-grid { grid-template-columns: 1fr; } }
     .footer-brand { display: inline-flex; align-items: center; gap: 10px; color: #fff; font-size: 1.15rem; font-weight: 800; text-decoration: none; margin-bottom: 10px; }
@@ -314,7 +363,7 @@
     .newsletter-form { display: flex; gap: 8px; margin-top: 10px; }
     .newsletter-form input { flex: 1; min-width: 0; padding: 10px 12px; border-radius: 8px; border: 1px solid #334155; background: #1e293b; color: #fff; font-size: 0.9rem; }
     .newsletter-form button { background: var(--blue); color: #fff; border: none; padding: 10px 14px; border-radius: 8px; font-weight: 600; cursor: pointer; }
-    .footer-bottom { max-width: 1240px; margin: 32px auto 0; padding-top: 18px; border-top: 1px solid #1e293b; font-size: 0.85rem; color: #94a3b8; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+    .footer-bottom { max-width: 1260px; margin: 32px auto 0; padding-top: 18px; border-top: 1px solid #1e293b; font-size: 0.85rem; color: #94a3b8; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
     .empty-state { display: none; grid-column: 1 / -1; text-align: center; padding: 40px 20px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); color: var(--slate); }
     .hidden { display: none !important; }
   </style>
@@ -332,12 +381,12 @@
         <nav class="nav-links" id="navLinks">
           <a href="index.html">Home</a>
           <a href="#tools">Free Tools</a>
-          <a href="#tools" data-jump-filter="pricing">Calculators</a>
-          <a href="#guides">Guides</a>
+          <a href="invoice-studio.html">Invoice Studio</a>
+          <a href="#marketplace">Marketplace</a>
           <a href="#resources">Templates</a>
-          <a href="shop.html">Resource Shop</a>
+          <a href="#guides">Guides</a>
           <a href="#pricing">Pricing</a>
-          <a href="about.html">About Us</a>
+          <a href="about.html">About</a>
         </nav>
         <div class="nav-actions">
           <button class="btn btn-secondary btn-sm" type="button" id="openSignInBtn">Sign In</button>
@@ -349,18 +398,18 @@
     <section class="hero">
       <canvas id="heroSwarmCanvas" aria-hidden="true"></canvas>
       <div class="hero-inner">
-        <span class="eyebrow">GLOBALBIZKIT · Hybrid Resource Site &amp; Business Workspace</span>
-        <h1>Your Business. Your Numbers.<br />Your Growth.</h1>
-        <p>Practical business tools, professional documents and intelligent resources to help entrepreneurs and businesses work smarter and grow confidently.</p>
+        <span class="eyebrow">GlobalBizKit · Hybrid Business Platform</span>
+        <h1>Everything Your Business Needs to<br />Operate, Manage and Grow.</h1>
+        <p>One intelligent business platform for financial management, business operations, productivity and growth. Built for entrepreneurs, freelancers and businesses worldwide.</p>
         <div class="search-box">
           <span class="search-icon" aria-hidden="true">🔍</span>
           <input id="toolSearch" type="search" placeholder="Search tools, calculators, templates, guides (VAT, invoice, cash flow...)" aria-label="Search tools, templates and guides" />
         </div>
         <div class="cta-row">
-          <a class="btn btn-primary" href="#tools">Explore All 19 Tools</a>
-          <a class="btn btn-secondary" href="invoice-studio.html">Invoice, Quotation &amp; Receipt Studio</a>
-          <button class="btn btn-secondary" type="button" id="heroWorkspaceBtn">Open Business Workspace</button>
-          <a class="btn btn-secondary" href="shop.html">Resource Shop · Business-in-a-Box (R399)</a>
+          <a class="btn btn-primary" href="#tools">Explore All 19 Free Tools</a>
+          <a class="btn btn-secondary" href="invoice-studio.html">Open Invoice Studio</a>
+          <button class="btn btn-secondary" type="button" id="heroWorkspaceBtn">My Business Workspace</button>
+          <a class="btn btn-secondary" href="shop.html">Business-in-a-Box (R399)</a>
           <button class="btn btn-secondary" type="button" id="gbkInstallBtn" style="display:none;">Save App to Phone</button>
         </div>
         <p class="install-hint" id="gbkIosHint">On iPhone/iPad: tap <strong>Share</strong> then <strong>Add to Home Screen</strong>.</p>
@@ -368,28 +417,33 @@
     </section>
 
     <main class="public-main">
+      <!-- 4 Clear Hybrid Destinations -->
+      <div class="pillar-strip" aria-label="Choose your GlobalBizKit destination">
+        <a class="pillar-card" href="#tools">
+          <div class="pillar-icon" aria-hidden="true">🧮</div>
+          <strong>Explore Tools</strong>
+          <span>Access all 19 free calculators, generators and FX utilities without registration.</span>
+        </a>
+        <button class="pillar-card" type="button" id="pillarWorkspaceBtn">
+          <div class="pillar-icon" aria-hidden="true">📊</div>
+          <strong>My Business Workspace</strong>
+          <span>Manage invoices, customers, income, expenses and reports in one private dashboard.</span>
+        </button>
+        <a class="pillar-card" href="#guides">
+          <div class="pillar-icon" aria-hidden="true">📚</div>
+          <strong>Learn &amp; Grow</strong>
+          <span>Read 10 practical business guides and download 10 free starter CSV templates.</span>
+        </a>
+        <a class="pillar-card" href="#marketplace">
+          <div class="pillar-icon" aria-hidden="true">🛍️</div>
+          <strong>Business Marketplace</strong>
+          <span>Purchase Business-in-a-Box (R399 once-off) and individual downloadable toolkits.</span>
+        </a>
+      </div>
+
       <div class="saved-bar" id="savedBar">
         <h3>Your Saved &amp; Recently Used Tools</h3>
         <div class="saved-pills" id="savedPills"></div>
-      </div>
-
-      <div class="cat-strip" aria-label="Browse by business category">
-        <a class="cat-card" href="#tools" data-jump-filter="invoicing">
-          <span aria-hidden="true">📄</span>
-          <div><strong>Invoicing &amp; Docs</strong><span>Invoices, quotes, receipts &amp; tracker</span></div>
-        </a>
-        <a class="cat-card" href="#tools" data-jump-filter="pricing">
-          <span aria-hidden="true">📈</span>
-          <div><strong>Pricing &amp; Profit</strong><span>Margins, VAT, discounts &amp; projects</span></div>
-        </a>
-        <a class="cat-card" href="#tools" data-jump-filter="planning">
-          <span aria-hidden="true">🧭</span>
-          <div><strong>Planning &amp; Growth</strong><span>Cash flow, startup, loans &amp; names</span></div>
-        </a>
-        <a class="cat-card" href="#currency-converter">
-          <span aria-hidden="true">💱</span>
-          <div><strong>Finance &amp; FX</strong><span>18 currencies &amp; pay tools</span></div>
-        </a>
       </div>
 
       <section id="tools">
@@ -435,7 +489,7 @@
             </div>
             <div class="action-bar" style="margin-top:0;">
               <a class="btn btn-primary btn-sm" href="invoice-generator.html" data-track="invoice-generator.html">Open Tool</a>
-              <button class="btn btn-secondary btn-sm" type="button" data-save-workspace="invoice" data-label="Invoice Generator Draft">Save to Workspace</button>
+              <button class="btn btn-secondary btn-sm" type="button" data-save-workspace="invoice" data-label="Invoice Generator Draft">Save Draft</button>
             </div>
           </article>
 
@@ -448,7 +502,7 @@
             </div>
             <div class="action-bar" style="margin-top:0;">
               <a class="btn btn-primary btn-sm" href="quotation-generator.html" data-track="quotation-generator.html">Open Tool</a>
-              <button class="btn btn-secondary btn-sm" type="button" data-save-workspace="quotation" data-label="Quotation Generator Draft">Save to Workspace</button>
+              <button class="btn btn-secondary btn-sm" type="button" data-save-workspace="quotation" data-label="Quotation Generator Draft">Save Draft</button>
             </div>
           </article>
 
@@ -461,7 +515,7 @@
             </div>
             <div class="action-bar" style="margin-top:0;">
               <a class="btn btn-primary btn-sm" href="receipt-generator.html" data-track="receipt-generator.html">Open Tool</a>
-              <button class="btn btn-secondary btn-sm" type="button" data-save-workspace="receipt" data-label="Receipt Generator Draft">Save to Workspace</button>
+              <button class="btn btn-secondary btn-sm" type="button" data-save-workspace="receipt" data-label="Receipt Generator Draft">Save Draft</button>
             </div>
           </article>
 
@@ -531,7 +585,7 @@
               <div class="card-top"><div class="icon-box">🧮</div><button class="fav-btn" type="button" data-fav="tool:vat" aria-label="Save VAT Calculator">☆</button></div>
               <span class="badge">Pricing &amp; Tax</span>
               <h3>VAT &amp; Sales Tax Calculator</h3>
-              <p>Add or extract VAT/sales tax with methodology notes and CSV/PDF export.</p>
+              <p>Add or extract VAT/sales tax with methodology notes and PDF export.</p>
             </div>
             <button class="btn btn-secondary" type="button" data-open-tool="vat">Launch VAT Calculator</button>
           </article>
@@ -682,36 +736,44 @@
         <p class="fx-disclaimer">Exchange rates are indicative and may differ from rates offered by banks, payment providers, and money-transfer services.</p>
       </section>
 
+      <!-- Free CSV Template Library -->
       <section class="split-section" id="resources">
         <div class="section-head">
           <div>
-            <h2>Downloadable Resource Library (10 Templates)</h2>
-            <p>CSV/Excel-ready templates generated in your browser. Need full multi-sheet bundles? Visit the <a href="shop.html">Resource Shop</a>.</p>
+            <h2>Downloadable Starter Templates (10 Free CSVs)</h2>
+            <p>Instant CSV/Excel-ready starter files generated in your browser—no sign-up required.</p>
           </div>
           <button class="btn btn-primary btn-sm" type="button" id="downloadStarterCsvBtn">Download Starter Pack (CSV Bundle)</button>
         </div>
         <div class="guides-grid" id="resourcesGrid"></div>
-
-        <div class="region-banner" style="margin-top:24px; align-items:center;">
-          <div>
-            <strong>GlobalBizKit Business-in-a-Box (R399 once-off)</strong> — 12 editable Excel, Google Sheets, PDF, and document templates (management dashboard, sales &amp; revenue tracker, cash flow planner, financial forecasting workbook, and instruction manual). <strong>Single payment · No subscription · No auto-renewal.</strong>
-          </div>
-          <a class="btn btn-primary btn-sm" href="shop.html">View in Shop →</a>
-        </div>
       </section>
 
+      <!-- Expanded Business Marketplace -->
+      <section class="split-section" id="marketplace">
+        <div class="section-head">
+          <div>
+            <h2>Business Marketplace &amp; Once-Off Toolkits</h2>
+            <p>Buy once, keep forever. Once-off digital product purchases are completely separate from subscriptions.</p>
+          </div>
+          <a class="btn btn-primary btn-sm" href="shop.html">Open Full Shop →</a>
+        </div>
+
+        <div class="region-banner" style="margin-top:0; margin-bottom:22px; background:var(--emerald-soft); border-color:#a7f3d0;">
+          <div>
+            <strong>Flagship Bundle — Business-in-a-Box (R399 once-off):</strong> 12 editable Excel, Google Sheets, PDF, and document templates (management dashboard, sales &amp; revenue tracker, cash flow planner, forecasting workbook, and manual). <strong>Single payment · No subscription · No auto-renewal.</strong>
+          </div>
+          <a class="btn btn-primary btn-sm" href="shop.html">Get Business-in-a-Box →</a>
+        </div>
+
+        <div class="guides-grid" id="marketplaceGrid"></div>
+      </section>
+
+      <!-- Aligned Pricing -->
       <section class="split-section" id="pricing">
         <div class="section-head">
           <div>
             <h2>Plans &amp; Once-Off Digital Products</h2>
-            <p>Existing free tools stay free. Once-off digital product purchases stay separate from subscriptions.</p>
-          </div>
-          <div class="pill-note">
-            <label for="billingCycle">Billing:</label>
-            <select id="billingCycle" aria-label="Select billing cycle">
-              <option value="monthly" selected>Monthly</option>
-              <option value="annual">Annual (Configurable)</option>
-            </select>
+            <p>Existing free tools stay free forever. Pro adds your private cloud Business Workspace. Business-in-a-Box is always once-off.</p>
           </div>
         </div>
         <div class="pricing-grid" id="pricingGrid"></div>
@@ -736,7 +798,7 @@
         <div class="section-head">
           <div>
             <h2>International Business Education Centre</h2>
-            <p>Linked directly to the 10 guides in <code>guides/</code>, paired with calculators and templates.</p>
+            <p>Practical step-by-step guides in <code>guides/</code>, paired with calculators and downloadable templates.</p>
           </div>
         </div>
         <div class="guides-grid" id="guidesGrid"></div>
@@ -746,21 +808,21 @@
         <div class="section-head">
           <div>
             <h2>Frequently Asked Questions</h2>
-            <p>Privacy, currency caching, hybrid workspace storage, and disclosures.</p>
+            <p>Privacy, currency caching, hybrid workspace storage, and billing clarity.</p>
           </div>
         </div>
         <div class="faq-list">
           <details>
             <summary>Are GlobalBizKit free tools still available without signing up?</summary>
-            <p>Yes. All 19 public tools and the FX converter remain accessible without registration, and you can optionally save drafts into your workspace.</p>
+            <p>Yes. All 19 public tools and the Live FX Converter remain accessible without registration, and you can optionally save drafts into your workspace.</p>
           </details>
           <details>
-            <summary>Is Business-in-a-Box included in a subscription?</summary>
-            <p>No. Once-off digital products like Business-in-a-Box (R399 illustrative) are separate from Free, Pro, and Business subscriptions.</p>
+            <summary>Is Business-in-a-Box (R399) included in a subscription?</summary>
+            <p>No. Business-in-a-Box is a separate once-off purchase (R399). Buying it never enrolls you in a recurring subscription.</p>
           </details>
           <details>
             <summary>Are these calculators tax, legal, or accounting advice?</summary>
-            <p>No. Outputs are educational estimates; verify local filings with a qualified practitioner.</p>
+            <p>No. Outputs are educational estimates; verify local filings with a qualified practitioner in your country.</p>
           </details>
         </div>
       </section>
@@ -773,17 +835,17 @@
             <img src="logo.png" alt="GlobalBizKit logo" width="30" height="30" />
             <span>GlobalBizKit</span>
           </a>
-          <p style="margin:0;font-size:0.9rem;color:#94a3b8;max-width:300px;">Your Business. Your Numbers. Your Growth. Hybrid resource site and business workspace.</p>
+          <p style="margin:0;font-size:0.9rem;color:#94a3b8;max-width:300px;">Everything Your Business Needs to Operate, Manage and Grow. Hybrid resource site and business workspace.</p>
         </div>
         <div>
           <h4>Core Tools &amp; Shop</h4>
           <ul>
-            <li><a href="invoice-studio.html">Document Studio</a></li>
+            <li><a href="invoice-studio.html">Invoice Studio</a></li>
             <li><a href="#pricing">Pricing &amp; Plans</a></li>
             <li><a href="invoice-generator.html">Invoice Generator</a></li>
             <li><a href="quotation-generator.html">Quotation Generator</a></li>
             <li><a href="receipt-generator.html">Receipt Generator</a></li>
-            <li><a href="shop.html">Resource Shop</a></li>
+            <li><a href="shop.html">Business Marketplace</a></li>
             <li><a href="https://chat.whatsapp.com/GZJBljxursh7NLJx2RdMfQ?s=cl&p=a&iam=2" target="_blank" rel="noopener noreferrer">WhatsApp Community</a></li>
             <li><a href="advertise.html">Advertise With Us</a></li>
           </ul>
@@ -918,19 +980,64 @@
 
     let currentAuthUser = null;
 
-    // Configurable tiers (separate from one-time R399 Business-in-a-Box)
-    const PLANS_CONFIG = {
-      monthly: [
-        { name: "FREE", price: "$0", note: "Public tools & basic generation", items: ["All 19 public tools & FX converter", "Basic document generation", "10 CSV starter templates & guides"], cta: "Use Free Tools" },
-        { name: "PRO", price: "$9.99/mo", note: "Configurable · Saved workspace", items: ["Saved documents & drafts", "Customer & product directories", "Personal dashboard & exports"], cta: "Open Workspace", featured: true },
-        { name: "BUSINESS", price: "$19.99/mo", note: "Configurable · Full suite", items: ["Everything in PRO", "Inventory, POs & financial reports", "Team roles (when backend RBAC enabled)"], cta: "Open Workspace" }
-      ],
-      annual: [
-        { name: "FREE", price: "$0", note: "Public tools & basic generation", items: ["All 19 public tools & FX converter", "Basic document generation", "10 CSV starter templates & guides"], cta: "Use Free Tools" },
-        { name: "PRO", price: "Annual (Configure)", note: "Set annual price ID in billing config", items: ["Saved documents & drafts", "Customer & product directories", "Personal dashboard & exports"], cta: "Open Workspace", featured: true },
-        { name: "BUSINESS", price: "Annual (Configure)", note: "Set annual price ID in billing config", items: ["Everything in PRO", "Inventory, POs & financial reports", "Team roles (when backend RBAC enabled)"], cta: "Open Workspace" }
-      ]
-    };
+    // Aligned Pricing Structure
+    const PLANS_LIST = [
+      {
+        name: "STARTER",
+        badgeClass: "",
+        price: "FREE",
+        note: "Public tools & starter templates forever",
+        items: [
+          "All 19 free calculators & Live FX Converter",
+          "Basic invoice, quotation & receipt generation",
+          "10 CSV starter templates & 10 business guides"
+        ],
+        cta: "Use Free Tools",
+        action: "tools"
+      },
+      {
+        name: "GROWING BUSINESS PRO",
+        badgeClass: "",
+        price: "R149/month",
+        note: "Private cloud Business Workspace",
+        items: [
+          "Saved invoices, quotations & customer directory",
+          "Income & expense tracking with P&L / Cash Flow",
+          "Financial report exports & multi-business switcher"
+        ],
+        cta: "Open Business Workspace",
+        action: "auth",
+        featured: true
+      },
+      {
+        name: "BUSINESS-IN-A-BOX",
+        badgeClass: "badge-once",
+        price: "R399 once-off",
+        note: "Single payment · No subscription · No renewal",
+        items: [
+          "12 editable Excel, Sheets, PDF & doc templates",
+          "Management dashboard, cash flow & forecast workbooks",
+          "Separate from Pro — never auto-enrols you"
+        ],
+        cta: "View in Marketplace",
+        action: "shop"
+      }
+    ];
+
+    const MARKETPLACE_PRODUCTS = [
+      ["Strategy", "Professional Business Plan Toolkit", "Editable plan template, financial model & checklist."],
+      ["Finance", "Complete Small Business Accounting Workbook", "Income, expenses, tax summary & cash tracker."],
+      ["People", "HR & Employee Management Toolkit", "Contracts, onboarding, leave & attendance trackers."],
+      ["Operations", "Inventory & Stock Management System", "Stock movements, reorder alerts & valuation."],
+      ["Procurement", "Tender Preparation Toolkit", "Compliance checklists, pricing schedules & cover sheets."],
+      ["Sales", "Business Proposal Templates", "Client-ready service and project proposal decks."],
+      ["Branding", "Company Profile Templates", "Modern editable company profiles for SMEs."],
+      ["Growth", "Marketing Strategy Toolkit", "Campaign calendar, channel budget & KPI sheet."],
+      ["Planning", "Startup Financial Planning Workbook", "12-month projections, break-even & funding plan."],
+      ["CRM", "Customer & Supplier Management System", "Centralized contacts, balances & follow-up logs."],
+      ["Delivery", "Project Management Toolkit", "Milestones, task owners, timelines & budgets."],
+      ["Systems", "Complete Business Operations Manual", "SOP templates, workflows & quality checklists."]
+    ];
 
     const PORTAL_SECTIONS = [
       { group: "OVERVIEW", items: [
@@ -949,9 +1056,9 @@
       { group: "BUSINESS MANAGEMENT", items: [
         { id: "customers", label: "Customers" },
         { id: "products", label: "Products and Services" },
-        { id: "inventory", label: "Inventory" },
-        { id: "suppliers", label: "Suppliers" },
-        { id: "pos", label: "Purchase Orders" }
+        { id: "inventory", label: "Inventory", planned: true },
+        { id: "suppliers", label: "Suppliers", planned: true },
+        { id: "pos", label: "Purchase Orders", planned: true }
       ]},
       { group: "FINANCIAL MANAGEMENT", items: [
         { id: "income", label: "Income" },
@@ -1025,7 +1132,6 @@
       currentAuthUser = user;
       portalState.userEmail = user.email;
 
-      // Apply any onboarding details captured before magic-link redirect
       let pendingOb = null;
       try { pendingOb = JSON.parse(localStorage.getItem(PENDING_ONBOARDING_KEY) || "null"); } catch {}
 
@@ -1066,7 +1172,6 @@
       portalState.documents = remote.documents;
       portalState.transactions = remote.transactions;
 
-      // Import any pending draft saved prior to signing in
       const savedDraft = window.GBKBridge.getDraft();
       if (savedDraft && ["invoice", "quotation", "receipt"].includes(savedDraft.type)) {
         const biz = activeBiz();
@@ -1084,12 +1189,9 @@
       enterPortal(portalState.activeSection || "dashboard");
     }
 
-    // Check existing session & listen for magic link sign-in
     (async () => {
       const user = await getVerifiedUser();
-      if (user) {
-        await syncWorkspaceFromSupabase(user);
-      }
+      if (user) await syncWorkspaceFromSupabase(user);
     })();
 
     supabase.auth.onAuthStateChange(async (event, session) => {
@@ -1160,12 +1262,6 @@
       activeFilter = chip.dataset.filter;
       filterTools();
     }));
-    document.querySelectorAll("[data-jump-filter]").forEach(link => {
-      link.addEventListener("click", () => {
-        const target = Array.from(chips).find(c => c.dataset.filter === link.dataset.jumpFilter);
-        if (target) target.click();
-      });
-    });
 
     // Saved / Recent Tools
     const FAV_KEY = "gbk_favs", REC_KEY = "gbk_recent";
@@ -1199,7 +1295,7 @@
     }));
     renderSaved();
 
-    // Templates (10 CSV)
+    // Free CSV Templates (10)
     const RESOURCES = [
       ["Business Plan Template", "Executive summary, market, operations & milestones", "Section,Prompt,Owner,Target Date\nExecutive Summary,Mission & value proposition,,\nMarket,Target customer & competitors,,\nFinancials,Revenue model & funding,,"],
       ["Startup Budget Spreadsheet", "Registration, equipment, legal & cash reserve", "Category,Estimated Cost,Actual Cost,Notes\nRegistration,0,0,Entity & tax setup\nEquipment,0,0,Hardware & tools\nWorking Capital,0,0,3-month buffer"],
@@ -1222,7 +1318,7 @@
     }
     resourcesGrid.innerHTML = RESOURCES.map(([title, desc], idx) => `
       <div class="guide-card">
-        <span class="badge">Template · CSV</span>
+        <span class="badge">Free · CSV</span>
         <h3>${title}</h3>
         <p style="margin-bottom:14px;">${desc}</p>
         <button class="btn btn-secondary btn-sm" type="button" data-res-idx="${idx}">Download CSV</button>
@@ -1241,59 +1337,61 @@
       window.GBKRevenue?.trackEvent("resource_download", { template: "starter_pack" });
     });
 
-    // Pricing
-    const billingCycle = document.getElementById("billingCycle");
+    // Marketplace Grid (12 Toolkits)
+    document.getElementById("marketplaceGrid").innerHTML = MARKETPLACE_PRODUCTS.map(([cat, title, desc]) => `
+      <a class="guide-card" href="shop.html">
+        <span class="badge badge-once">${cat} · Once-Off</span>
+        <h3>${title}</h3>
+        <p>${desc}</p>
+      </a>
+    `).join("");
+
+    // Pricing Grid
     const pricingGrid = document.getElementById("pricingGrid");
-    function renderPricing() {
-      const list = PLANS_CONFIG[billingCycle.value] || PLANS_CONFIG.monthly;
-      pricingGrid.innerHTML = list.map(p => `
-        <article class="price-card ${p.featured ? "featured" : ""}">
-          <div>
-            <span class="badge">${p.name}</span>
-            <div class="price-num">${p.price}</div>
-            <p class="fx-meta" style="margin:0 0 12px;">${p.note}</p>
-            <ul>${p.items.map(i => `<li>${i}</li>`).join("")}</ul>
-          </div>
-          <button class="btn ${p.featured ? "btn-primary" : "btn-secondary"}" type="button" data-plan-cta="${p.name}">${p.cta}</button>
-        </article>
-      `).join("");
-    }
-    billingCycle.addEventListener("change", renderPricing);
-    renderPricing();
+    pricingGrid.innerHTML = PLANS_LIST.map(p => `
+      <article class="price-card ${p.featured ? "featured" : ""}">
+        <div>
+          <span class="badge ${p.badgeClass}">${p.name}</span>
+          <div class="price-num">${p.price}</div>
+          <p class="fx-meta" style="margin:0 0 14px;">${p.note}</p>
+          <ul>${p.items.map(i => `<li>${i}</li>`).join("")}</ul>
+        </div>
+        <button class="btn ${p.featured ? "btn-primary" : "btn-secondary"}" type="button" data-plan-action="${p.action}">${p.cta}</button>
+      </article>
+    `).join("");
     pricingGrid.addEventListener("click", e => {
-      const btn = e.target.closest("[data-plan-cta]");
+      const btn = e.target.closest("[data-plan-action]");
       if (!btn) return;
-      if (btn.dataset.planCta === "FREE") { document.getElementById("tools").scrollIntoView({ behavior: "smooth" }); return; }
-      openAuthModal("signin");
+      const act = btn.dataset.planAction;
+      if (act === "tools") document.getElementById("tools").scrollIntoView({ behavior: "smooth" });
+      else if (act === "shop") window.location.href = "shop.html";
+      else currentAuthUser ? enterPortal() : openAuthModal("signin");
     });
 
-    // Affiliates & Guides (guarded against non-array config payloads)
+    // Affiliates & Guides
     const rawAffiliates = window.GBKRevenue?.getConfig?.().affiliates;
-    const affiliates = Array.isArray(rawAffiliates)
-      ? rawAffiliates
-      : Object.values(rawAffiliates || {});
-    const affiliateGrid = document.getElementById("affiliateGrid");
-    affiliateGrid.innerHTML = affiliates.map(partner => {
+    const affiliates = Array.isArray(rawAffiliates) ? rawAffiliates : Object.values(rawAffiliates || {});
+    document.getElementById("affiliateGrid").innerHTML = affiliates.map(partner => {
       const hasUrl = typeof partner?.url === "string" && /^https:\/\//i.test(partner.url.trim());
       const active = partner?.status === "approved" && hasUrl;
       return `<article class="card"><div><div class="partner-meta"><span class="badge" style="margin:0;">${partner?.category || "Partner"}</span><span class="partner-status ${active ? "active" : ""}">${active ? "Active Link" : "Pending Approval"}</span></div><h3>${partner?.name || "Partner"}</h3><p>${active ? "Verified affiliate partner link ready." : "Inactive until partner approval and tracking URL are saved in config."}</p></div>${active ? `<a class="btn btn-secondary" href="${partner.url}" target="_blank" rel="noopener noreferrer sponsored" data-aff-id="${partner.id || ""}">Visit Partner</a>` : `<button class="btn btn-secondary" type="button" disabled>Link Pending</button>`}</article>`;
     }).join("");
 
     const GUIDES = [
-      ["Startup", "How to Start a Business", "guides/how-to-start-a-business.html"],
-      ["Planning", "Writing Business Plans", "guides/business-plan-guide.html"],
+      ["Starting a Business", "How to Start a Business", "guides/how-to-start-a-business.html"],
+      ["Business Planning", "Writing Business Plans", "guides/business-plan-guide.html"],
       ["Compliance", "Business Registration", "guides/business-registration-guide.html"],
-      ["Pricing", "Pricing & Profit Margins", "guides/pricing-profit-margins-guide.html"],
-      ["Freelancing", "Freelancing Guide", "guides/freelancing-guide.html"],
-      ["Billing", "Invoicing & Payments", "guides/invoicing-payments-guide.html"],
-      ["Terms", "Payment Terms Playbook", "guides/invoicing-payment-terms-playbook.html"],
-      ["Marketing", "Digital Marketing Guide", "guides/digital-marketing-guide.html"],
-      ["Operations", "SME Operations Guide", "guides/sme-operations-guide.html"],
-      ["Global", "Growth & Expansion Guide", "guides/growth-expansion-guide.html"]
+      ["Business Finance", "Pricing & Profit Margins", "guides/pricing-profit-margins-guide.html"],
+      ["Entrepreneurship", "Freelancing Guide", "guides/freelancing-guide.html"],
+      ["Business Finance", "Invoicing & Payments", "guides/invoicing-payments-guide.html"],
+      ["Operations", "Payment Terms Playbook", "guides/invoicing-payment-terms-playbook.html"],
+      ["Marketing & Sales", "Digital Marketing Guide", "guides/digital-marketing-guide.html"],
+      ["Business Operations", "SME Operations Guide", "guides/sme-operations-guide.html"],
+      ["International", "Growth & Expansion Guide", "guides/growth-expansion-guide.html"]
     ];
     document.getElementById("guidesGrid").innerHTML = GUIDES.map(([tag, title, href]) => `<a class="guide-card" href="${href}"><span class="badge">${tag}</span><h3>${title}</h3><p>Step-by-step framework, formulas, linked tools, and regional checklists.</p></a>`).join("");
 
-    // Modal Calculators (with methodology notes & workspace handoff)
+    // Modal Calculators
     const modal = document.getElementById("toolModal");
     const modalTitle = document.getElementById("modalTitle");
     const modalBody = document.getElementById("modalBody");
@@ -1332,239 +1430,97 @@
     document.getElementById("modalCalcBtn").addEventListener("click", runModalCalc);
     document.getElementById("modalResetBtn").addEventListener("click", () => renderToolModal(currentToolKey));
     document.getElementById("modalCloseBtn").addEventListener("click", () => modal.close());
-    document.getElementById("modalCopyBtn").addEventListener("click", async () => { try { await navigator.clipboard.writeText(lastModalSummary); } catch {} });
-    document.getElementById("modalPdfBtn").addEventListener("click", () => { const C=window.jspdf?.jsPDF; if(!C) return; const d=new C(); d.text("GlobalBizKit Tool Summary",14,20); d.text(lastModalSummary||"",14,34,{maxWidth:180}); d.save("globalbizkit-tool-result.pdf"); });
+    document.getElementById("modalCopyBtn").addEventListener("click", async e => {
+      const btn = e.currentTarget;
+      try { await navigator.clipboard.writeText(lastModalSummary); const orig = btn.textContent; btn.textContent = "Copied!"; setTimeout(() => { btn.textContent = orig; }, 2000); } catch {}
+    });
+    document.getElementById("modalPdfBtn").addEventListener("click", () => {
+      const C = window.jspdf?.jsPDF;
+      if (!C) { const err = document.getElementById("modalError"); if (err) err.textContent = "PDF library is still loading. Please try again in a moment."; return; }
+      const d = new C(); d.text("GlobalBizKit Tool Summary", 14, 20); d.text(lastModalSummary || "", 14, 34, { maxWidth: 180 }); d.save("globalbizkit-tool-result.pdf");
+    });
     document.getElementById("modalSaveWsBtn").addEventListener("click", () => handleWorkspaceHandoff("calculator", { tool: currentToolKey, summary: lastModalSummary }));
 
-    // FX Converter (Dropdowns only, ZAR default, multi-source + fallback)
+    // FX Converter
     const CURRENCIES = [
-      ["ZAR", "South African Rand (R)"],
-      ["USD", "US Dollar ($)"],
-      ["GBP", "British Pound (£)"],
-      ["EUR", "Euro (€)"],
-      ["BWP", "Botswana Pula (P)"],
-      ["NAD", "Namibian Dollar (N$)"],
-      ["KES", "Kenyan Shilling (KSh)"],
-      ["NGN", "Nigerian Naira (₦)"],
-      ["GHS", "Ghanaian Cedi (₵)"],
-      ["ZMW", "Zambian Kwacha (ZK)"],
-      ["INR", "Indian Rupee (₹)"],
-      ["CNY", "Chinese Yuan (¥)"],
-      ["AED", "UAE Dirham (AED)"],
-      ["CAD", "Canadian Dollar (CA$)"],
-      ["AUD", "Australian Dollar (A$)"],
-      ["JPY", "Japanese Yen (¥)"],
-      ["CHF", "Swiss Franc (CHF)"],
-      ["NZD", "New Zealand Dollar (NZ$)"]
+      ["ZAR","South African Rand (R)"],["USD","US Dollar ($)"],["GBP","British Pound (£)"],["EUR","Euro (€)"],
+      ["BWP","Botswana Pula (P)"],["NAD","Namibian Dollar (N$)"],["KES","Kenyan Shilling (KSh)"],["NGN","Nigerian Naira (₦)"],
+      ["GHS","Ghanaian Cedi (₵)"],["ZMW","Zambian Kwacha (ZK)"],["INR","Indian Rupee (₹)"],["CNY","Chinese Yuan (¥)"],
+      ["AED","UAE Dirham (AED)"],["CAD","Canadian Dollar (CA$)"],["AUD","Australian Dollar (A$)"],["JPY","Japanese Yen (¥)"],
+      ["CHF","Swiss Franc (CHF)"],["NZD","New Zealand Dollar (NZ$)"]
     ];
-
-    const FALLBACK_USD_RATES = {
-      USD: 1, ZAR: 18.2, GBP: 0.79, EUR: 0.92, BWP: 13.6, NAD: 18.2,
-      KES: 129, NGN: 1550, GHS: 15.8, ZMW: 27.2, INR: 85.5, CNY: 7.28,
-      AED: 3.67, CAD: 1.44, AUD: 1.6, JPY: 157, CHF: 0.89, NZD: 1.77
-    };
-
-    const FX_CACHE_KEY = "gbk_fx_cache_v2";
-    const FX_TTL_MS = 3600000;
-
-    let fxRates = { ...FALLBACK_USD_RATES };
-    let fxUpdatedAt = null;
-    let fxSourceLabel = "Fallback reference rates";
-    let fxIsStale = true;
-
-    const fxAmount = document.getElementById("fxAmount");
-    const fxFrom = document.getElementById("fxFrom");
-    const fxTo = document.getElementById("fxTo");
-    const fxOutput = document.getElementById("fxOutput");
-    const fxRateText = document.getElementById("fxRateText");
-    const fxStatusMeta = document.getElementById("fxStatusMeta");
-    const feedbackEl = document.getElementById("actionFeedback");
+    const FALLBACK_USD_RATES = { USD:1, ZAR:18.2, GBP:0.79, EUR:0.92, BWP:13.6, NAD:18.2, KES:129, NGN:1550, GHS:15.8, ZMW:27.2, INR:85.5, CNY:7.28, AED:3.67, CAD:1.44, AUD:1.6, JPY:157, CHF:0.89, NZD:1.77 };
+    const FX_CACHE_KEY = "gbk_fx_cache_v2", FX_TTL_MS = 3600000;
+    let fxRates = { ...FALLBACK_USD_RATES }, fxUpdatedAt = null, fxSourceLabel = "Fallback reference rates", fxIsStale = true;
+    const fxAmount = document.getElementById("fxAmount"), fxFrom = document.getElementById("fxFrom"), fxTo = document.getElementById("fxTo");
+    const fxOutput = document.getElementById("fxOutput"), fxRateText = document.getElementById("fxRateText"), fxStatusMeta = document.getElementById("fxStatusMeta"), feedbackEl = document.getElementById("actionFeedback");
 
     function populateCurrencyDropdowns() {
-      const optionsHtml = CURRENCIES
-        .map(([code, label]) => `<option value="${code}">${code} — ${label}</option>`)
-        .join("");
-      fxFrom.innerHTML = optionsHtml;
-      fxTo.innerHTML = optionsHtml;
-      fxFrom.value = "ZAR";
-      fxTo.value = "USD";
+      const optionsHtml = CURRENCIES.map(([code, label]) => `<option value="${code}">${code} — ${label}</option>`).join("");
+      fxFrom.innerHTML = optionsHtml; fxTo.innerHTML = optionsHtml; fxFrom.value = "ZAR"; fxTo.value = "USD";
     }
-
     async function fetchFromErApi() {
       const res = await fetch("https://open.er-api.com/v6/latest/USD", { cache: "no-store" });
       if (!res.ok) throw new Error("ER-API HTTP " + res.status);
-      const data = await res.json();
-      if (!data?.rates?.ZAR) throw new Error("ER-API missing rates");
+      const data = await res.json(); if (!data?.rates?.ZAR) throw new Error("ER-API missing rates");
       return { rates: data.rates, source: "open.er-api.com" };
     }
-
     async function fetchFromFrankfurter() {
       const codes = CURRENCIES.map(([c]) => c).filter(c => c !== "USD").join(",");
       const res = await fetch(`https://api.frankfurter.app/latest?from=USD&to=${codes}`, { cache: "no-store" });
       if (!res.ok) throw new Error("Frankfurter HTTP " + res.status);
-      const data = await res.json();
-      if (!data?.rates) throw new Error("Frankfurter missing rates");
+      const data = await res.json(); if (!data?.rates) throw new Error("Frankfurter missing rates");
       return { rates: { USD: 1, ...data.rates }, source: "api.frankfurter.app" };
     }
-
     async function loadFxRates(force = false) {
-      let cached = null;
-      try { cached = JSON.parse(localStorage.getItem(FX_CACHE_KEY) || "null"); } catch {}
-
+      let cached = null; try { cached = JSON.parse(localStorage.getItem(FX_CACHE_KEY) || "null"); } catch {}
       if (!force && cached?.rates && (Date.now() - cached.fetchedAt) < FX_TTL_MS) {
-        fxRates = { ...FALLBACK_USD_RATES, ...cached.rates };
-        fxUpdatedAt = cached.fetchedAt;
-        fxSourceLabel = cached.source || "Cached live rate";
-        fxIsStale = false;
-        renderConversion();
-        return;
+        fxRates = { ...FALLBACK_USD_RATES, ...cached.rates }; fxUpdatedAt = cached.fetchedAt; fxSourceLabel = cached.source || "Cached live rate"; fxIsStale = false; renderConversion(); return;
       }
-
       fxStatusMeta.textContent = "Updating rates...";
       try {
-        let live;
-        try {
-          live = await fetchFromErApi();
-        } catch {
-          live = await fetchFromFrankfurter();
-        }
-        fxRates = { ...FALLBACK_USD_RATES, ...live.rates };
-        fxUpdatedAt = Date.now();
-        fxSourceLabel = live.source;
-        fxIsStale = false;
-        try {
-          localStorage.setItem(FX_CACHE_KEY, JSON.stringify({
-            rates: fxRates,
-            fetchedAt: fxUpdatedAt,
-            source: fxSourceLabel
-          }));
-        } catch {}
+        let live; try { live = await fetchFromErApi(); } catch { live = await fetchFromFrankfurter(); }
+        fxRates = { ...FALLBACK_USD_RATES, ...live.rates }; fxUpdatedAt = Date.now(); fxSourceLabel = live.source; fxIsStale = false;
+        try { localStorage.setItem(FX_CACHE_KEY, JSON.stringify({ rates: fxRates, fetchedAt: fxUpdatedAt, source: fxSourceLabel })); } catch {}
       } catch {
-        if (cached?.rates) {
-          fxRates = { ...FALLBACK_USD_RATES, ...cached.rates };
-          fxUpdatedAt = cached.fetchedAt;
-          fxSourceLabel = (cached.source || "Cache") + " (cached)";
-          fxIsStale = true;
-        } else {
-          fxRates = { ...FALLBACK_USD_RATES };
-          fxUpdatedAt = null;
-          fxSourceLabel = "Offline fallback rates";
-          fxIsStale = true;
-        }
+        if (cached?.rates) { fxRates = { ...FALLBACK_USD_RATES, ...cached.rates }; fxUpdatedAt = cached.fetchedAt; fxSourceLabel = (cached.source || "Cache") + " (cached)"; fxIsStale = true; }
+        else { fxRates = { ...FALLBACK_USD_RATES }; fxUpdatedAt = null; fxSourceLabel = "Offline fallback rates"; fxIsStale = true; }
       }
       renderConversion();
     }
-
     function getConversionSummary() {
-      const rawAmt = Number(fxAmount.value);
-      const amt = Number.isFinite(rawAmt) && rawAmt >= 0 ? rawAmt : 0;
-      const from = fxFrom.value || "ZAR";
-      const to = fxTo.value || "USD";
-      const fromRate = fxRates[from];
-      const toRate = fxRates[to];
-
-      if (!fromRate || !toRate) {
-        return { valid: false, amt, from, to, rate: 0, converted: 0, summary: "Rate unavailable." };
-      }
-
-      const rate = toRate / fromRate;
-      const converted = amt * rate;
-      const stamp = fxUpdatedAt ? new Date(fxUpdatedAt).toLocaleString() : "Offline estimate";
-      const label = fxIsStale ? "Cached / fallback rate" : "Live rate";
-
-      return {
-        valid: true,
-        amt,
-        from,
-        to,
-        rate,
-        converted,
-        stamp,
-        label,
-        summary: `GlobalBizKit FX: ${amt.toLocaleString()} ${from} = ${converted.toLocaleString(undefined, { maximumFractionDigits: 2 })} ${to} (${label})`
-      };
+      const rawAmt = Number(fxAmount.value), amt = Number.isFinite(rawAmt) && rawAmt >= 0 ? rawAmt : 0;
+      const from = fxFrom.value || "ZAR", to = fxTo.value || "USD", fromRate = fxRates[from], toRate = fxRates[to];
+      if (!fromRate || !toRate) return { valid: false, amt, from, to, rate: 0, converted: 0, summary: "Rate unavailable." };
+      const rate = toRate / fromRate, converted = amt * rate;
+      const stamp = fxUpdatedAt ? new Date(fxUpdatedAt).toLocaleString() : "Offline estimate", label = fxIsStale ? "Cached / fallback rate" : "Live rate";
+      return { valid: true, amt, from, to, rate, converted, stamp, label, summary: `GlobalBizKit FX: ${amt.toLocaleString()} ${from} = ${converted.toLocaleString(undefined, { maximumFractionDigits: 2 })} ${to} (${label})` };
     }
-
     function renderConversion() {
       const info = getConversionSummary();
-      if (!info.valid) {
-        fxOutput.textContent = "Rates unavailable";
-        fxStatusMeta.innerHTML = '<span class="fx-stale">Unavailable</span>';
-        return;
-      }
+      if (!info.valid) { fxOutput.textContent = "Rates unavailable"; fxStatusMeta.innerHTML = '<span class="fx-stale">Unavailable</span>'; return; }
       fxOutput.textContent = `${info.converted.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${info.to}`;
       fxRateText.textContent = `1 ${info.from} = ${info.rate.toFixed(4)} ${info.to} • Updated: ${info.stamp}`;
-      fxStatusMeta.innerHTML = fxIsStale
-        ? `<span class="fx-stale">${fxSourceLabel}</span>`
-        : `Source: ${fxSourceLabel}`;
+      fxStatusMeta.innerHTML = fxIsStale ? `<span class="fx-stale">${fxSourceLabel}</span>` : `Source: ${fxSourceLabel}`;
     }
-
-    [fxAmount, fxFrom, fxTo].forEach(el => {
-      el.addEventListener("input", renderConversion);
-      el.addEventListener("change", renderConversion);
-    });
-    document.getElementById("fxSwapBtn").addEventListener("click", () => {
-      const temp = fxFrom.value;
-      fxFrom.value = fxTo.value;
-      fxTo.value = temp;
-      renderConversion();
-    });
+    [fxAmount, fxFrom, fxTo].forEach(el => { el.addEventListener("input", renderConversion); el.addEventListener("change", renderConversion); });
+    document.getElementById("fxSwapBtn").addEventListener("click", () => { const temp = fxFrom.value; fxFrom.value = fxTo.value; fxTo.value = temp; renderConversion(); });
     document.getElementById("fxRefreshBtn").addEventListener("click", () => loadFxRates(true));
-    document.getElementById("saveFxWorkspaceBtn").addEventListener("click", () =>
-      handleWorkspaceHandoff("currency", getConversionSummary())
-    );
+    document.getElementById("saveFxWorkspaceBtn").addEventListener("click", () => handleWorkspaceHandoff("currency", getConversionSummary()));
     const SITE_URL = "https://www.globalbiztoolkit.com/";
-    const setFeedback = m => {
-      feedbackEl.textContent = m;
-      setTimeout(() => { if (feedbackEl.textContent === m) feedbackEl.textContent = ""; }, 4000);
-    };
-    document.getElementById("copyResultBtn").addEventListener("click", async () => {
-      try { await navigator.clipboard.writeText(getConversionSummary().summary); setFeedback("Copied."); }
-      catch { setFeedback("Clipboard blocked."); }
-    });
-    document.getElementById("shareWhatsAppBtn").addEventListener("click", () =>
-      window.open("https://wa.me/?text=" + encodeURIComponent(getConversionSummary().summary), "_blank", "noopener,noreferrer"));
-    document.getElementById("shareFacebookBtn").addEventListener("click", () =>
-      window.open("https://www.facebook.com/sharer/sharer.php?u=" + encodeURIComponent(SITE_URL), "_blank", "noopener,noreferrer"));
-    document.getElementById("shareLinkedInBtn").addEventListener("click", () =>
-      window.open("https://www.linkedin.com/sharing/share-offsite/?url=" + encodeURIComponent(SITE_URL), "_blank", "noopener,noreferrer"));
-    document.getElementById("shareXBtn").addEventListener("click", () =>
-      window.open("https://twitter.com/intent/tweet?text=" + encodeURIComponent(getConversionSummary().summary), "_blank", "noopener,noreferrer"));
-    document.getElementById("shareEmailBtn").addEventListener("click", () => {
-      window.location.href = "mailto:?subject=" + encodeURIComponent("GlobalBizKit FX") + "&body=" + encodeURIComponent(getConversionSummary().summary);
-    });
-    document.getElementById("shareNativeBtn").addEventListener("click", async () => {
-      if (navigator.share) { try { await navigator.share({ title: "GlobalBizKit", text: getConversionSummary().summary, url: SITE_URL }); } catch {} }
-    });
-    document.getElementById("downloadCsvBtn").addEventListener("click", () => {
-      const i = getConversionSummary();
-      downloadCsvFile("globalbizkit-conversion.csv", `Amount,From,To,Rate,Converted\n${i.amt},${i.from},${i.to},${i.rate},${i.converted.toFixed(2)}`);
-      setFeedback("Downloaded CSV.");
-    });
-    document.getElementById("downloadXlsxBtn").addEventListener("click", () => {
-      if (!window.XLSX) return;
-      const i = getConversionSummary();
-      const ws = XLSX.utils.aoa_to_sheet([["Amount", "From", "To", "Rate", "Converted"], [i.amt, i.from, i.to, i.rate, Number(i.converted.toFixed(2))]]);
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, "FX");
-      XLSX.writeFile(wb, "globalbizkit-conversion.xlsx");
-      setFeedback("Downloaded Excel.");
-    });
-    document.getElementById("downloadPdfBtn").addEventListener("click", () => {
-      const C = window.jspdf?.jsPDF;
-      if (!C) return;
-      const i = getConversionSummary();
-      const d = new C();
-      d.text("GlobalBizKit FX", 14, 20);
-      d.text(i.summary, 14, 32, { maxWidth: 180 });
-      d.save("globalbizkit-conversion.pdf");
-      setFeedback("Downloaded PDF.");
-    });
+    const setFeedback = m => { feedbackEl.textContent = m; setTimeout(() => { if (feedbackEl.textContent === m) feedbackEl.textContent = ""; }, 4000); };
+    document.getElementById("copyResultBtn").addEventListener("click", async () => { try { await navigator.clipboard.writeText(getConversionSummary().summary); setFeedback("Copied."); } catch { setFeedback("Clipboard blocked."); } });
+    document.getElementById("shareWhatsAppBtn").addEventListener("click", () => window.open("https://wa.me/?text=" + encodeURIComponent(getConversionSummary().summary), "_blank", "noopener,noreferrer"));
+    document.getElementById("shareFacebookBtn").addEventListener("click", () => window.open("https://www.facebook.com/sharer/sharer.php?u=" + encodeURIComponent(SITE_URL), "_blank", "noopener,noreferrer"));
+    document.getElementById("shareLinkedInBtn").addEventListener("click", () => window.open("https://www.linkedin.com/sharing/share-offsite/?url=" + encodeURIComponent(SITE_URL), "_blank", "noopener,noreferrer"));
+    document.getElementById("shareXBtn").addEventListener("click", () => window.open("https://twitter.com/intent/tweet?text=" + encodeURIComponent(getConversionSummary().summary), "_blank", "noopener,noreferrer"));
+    document.getElementById("shareEmailBtn").addEventListener("click", () => { window.location.href = "mailto:?subject=" + encodeURIComponent("GlobalBizKit FX") + "&body=" + encodeURIComponent(getConversionSummary().summary); });
+    document.getElementById("shareNativeBtn").addEventListener("click", async () => { if (navigator.share) { try { await navigator.share({ title: "GlobalBizKit", text: getConversionSummary().summary, url: SITE_URL }); } catch {} } });
+    document.getElementById("downloadCsvBtn").addEventListener("click", () => { const i = getConversionSummary(); downloadCsvFile("globalbizkit-conversion.csv", `Amount,From,To,Rate,Converted\n${i.amt},${i.from},${i.to},${i.rate},${i.converted.toFixed(2)}`); setFeedback("Downloaded CSV."); });
+    document.getElementById("downloadXlsxBtn").addEventListener("click", () => { if (!window.XLSX) { setFeedback("Excel library is still loading. Please try again in a moment."); return; } const i = getConversionSummary(); const ws = XLSX.utils.aoa_to_sheet([["Amount","From","To","Rate","Converted"],[i.amt,i.from,i.to,i.rate,Number(i.converted.toFixed(2))]]); const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "FX"); XLSX.writeFile(wb, "globalbizkit-conversion.xlsx"); setFeedback("Downloaded Excel."); });
+    document.getElementById("downloadPdfBtn").addEventListener("click", () => { const C = window.jspdf?.jsPDF; if (!C) { setFeedback("PDF library is still loading. Please try again in a moment."); return; } const i = getConversionSummary(); const d = new C(); d.text("GlobalBizKit FX", 14, 20); d.text(i.summary, 14, 32, { maxWidth: 180 }); d.save("globalbizkit-conversion.pdf"); setFeedback("Downloaded PDF."); });
     document.getElementById("printPageBtn").addEventListener("click", () => window.print());
-
-    populateCurrencyDropdowns();
-    renderConversion();
-    loadFxRates(false);
+    populateCurrencyDropdowns(); renderConversion(); loadFxRates(false);
 
     // Newsletter
     document.getElementById("newsletterForm").addEventListener("submit", async e => {
@@ -1579,7 +1535,7 @@
       } catch { msgEl.textContent = "Could not reach /api/subscribe. Check deployment logs."; }
     });
 
-    // Auth, Onboarding & Hybrid Handoff (Supabase Magic Link)
+    // Auth, Onboarding & Hybrid Handoff
     function getAuthEls() {
       return {
         authModal: document.getElementById("authModal"),
@@ -1590,56 +1546,37 @@
         authSubmitBtn: document.getElementById("authSubmitBtn")
       };
     }
-
     function openAuthModal(mode = "signin") {
       const { authModal, authMode, onboardingFields, authModalTitle, authError, authSubmitBtn } = getAuthEls();
       if (!authModal || !authMode || !onboardingFields) return;
-      authMode.value = mode;
-      onboardingFields.classList.toggle("hidden", mode !== "register");
-      if (authModalTitle) {
-        authModalTitle.textContent = mode === "register"
-          ? "Get Started — Account & Business Onboarding"
-          : "Sign In to GlobalBizKit Workspace";
-      }
+      authMode.value = mode; onboardingFields.classList.toggle("hidden", mode !== "register");
+      if (authModalTitle) authModalTitle.textContent = mode === "register" ? "Get Started — Account & Business Onboarding" : "Sign In to GlobalBizKit Workspace";
       if (authSubmitBtn) authSubmitBtn.textContent = "Send Magic Link";
-      if (authError) authError.textContent = "";
+      if (authError) { authError.style.color = ""; authError.textContent = ""; }
       if (!authModal.open) authModal.showModal();
     }
-
     document.getElementById("authMode")?.addEventListener("change", e => openAuthModal(e.target.value));
     document.getElementById("authCloseBtn")?.addEventListener("click", () => document.getElementById("authModal")?.close());
     document.getElementById("openSignInBtn")?.addEventListener("click", () => currentAuthUser ? enterPortal() : openAuthModal("signin"));
     document.getElementById("openGetStartedBtn")?.addEventListener("click", () => openAuthModal("register"));
     document.getElementById("heroWorkspaceBtn")?.addEventListener("click", () => currentAuthUser ? enterPortal() : openAuthModal("signin"));
+    document.getElementById("pillarWorkspaceBtn")?.addEventListener("click", () => currentAuthUser ? enterPortal() : openAuthModal("signin"));
 
     async function handleWorkspaceHandoff(type, payload) {
       const draft = saveDraft(type, payload);
-      if (!currentAuthUser) {
-        openAuthModal("signin");
-        return;
-      }
+      if (!currentAuthUser) { openAuthModal("signin"); return; }
       if (["invoice", "quotation", "receipt"].includes(draft.type)) {
         const biz = activeBiz();
-        const { data: docRow } = await insertDocumentRecord(currentAuthUser.id, biz.id, {
-          type: draft.type,
-          title: draft.payload?.label || `${draft.type.toUpperCase()} Draft`,
-          status: "Draft",
-          amount: 0
-        });
+        const { data: docRow } = await insertDocumentRecord(currentAuthUser.id, biz.id, { type: draft.type, title: draft.payload?.label || `${draft.type.toUpperCase()} Draft`, status: "Draft", amount: 0 });
         if (docRow) portalState.documents.unshift(docRow);
       }
-      savePortalState();
-      enterPortal("doc-invoices");
+      savePortalState(); enterPortal("doc-invoices");
     }
 
     document.getElementById("authSubmitBtn")?.addEventListener("click", async () => {
       const { authMode, authError, authSubmitBtn } = getAuthEls();
       const email = document.getElementById("authEmail")?.value.trim() || "";
-      if (!email) {
-        if (authError) authError.textContent = "Enter an email address to continue.";
-        return;
-      }
-
+      if (!email) { if (authError) authError.textContent = "Enter an email address to continue."; return; }
       if (authMode?.value === "register") {
         const obBiz = {
           name: document.getElementById("obBizName")?.value.trim() || "My Business",
@@ -1652,53 +1589,24 @@
         };
         try { localStorage.setItem(PENDING_ONBOARDING_KEY, JSON.stringify(obBiz)); } catch {}
       }
-
-      if (authSubmitBtn) {
-        authSubmitBtn.disabled = true;
-        authSubmitBtn.textContent = "Sending...";
-      }
+      if (authSubmitBtn) { authSubmitBtn.disabled = true; authSubmitBtn.textContent = "Sending..."; }
       if (authError) authError.textContent = "";
-
       const { error } = await sendMagicLink(email, window.location.origin + window.location.pathname);
-
-      if (authSubmitBtn) {
-        authSubmitBtn.disabled = false;
-        authSubmitBtn.textContent = "Send Magic Link";
-      }
-
-      if (error) {
-        if (authError) authError.textContent = error.message || "Could not send magic link.";
-        return;
-      }
-
-      if (authError) {
-        authError.style.color = "#15803d";
-        authError.textContent = "Check your email inbox for your GlobalBizKit sign-in link.";
-      }
+      if (authSubmitBtn) { authSubmitBtn.disabled = false; authSubmitBtn.textContent = "Send Magic Link"; }
+      if (error) { if (authError) authError.textContent = error.message || "Could not send magic link."; return; }
+      if (authError) { authError.style.color = "#15803d"; authError.textContent = "Check your email inbox for your GlobalBizKit sign-in link."; }
     });
-
     document.querySelectorAll("[data-save-workspace]").forEach(btn => btn.addEventListener("click", () => handleWorkspaceHandoff(btn.dataset.saveWorkspace, { label: btn.dataset.label })));
 
     // Portal Rendering
-    const publicShell = document.getElementById("publicShell");
-    const portalShell = document.getElementById("portalShell");
-    const portalNavContainer = document.getElementById("portalNavContainer");
-    const portalStage = document.getElementById("portalStage");
-    const bizSwitcher = document.getElementById("bizSwitcher");
-
-    function activeBiz() {
-      return portalState.businesses.find(b => b.id === portalState.activeBizId) || portalState.businesses[0];
-    }
-
+    const publicShell = document.getElementById("publicShell"), portalShell = document.getElementById("portalShell");
+    const portalNavContainer = document.getElementById("portalNavContainer"), portalStage = document.getElementById("portalStage"), bizSwitcher = document.getElementById("bizSwitcher");
+    function activeBiz() { return portalState.businesses.find(b => b.id === portalState.activeBizId) || portalState.businesses[0]; }
     function enterPortal(sectionId) {
       if (sectionId) portalState.activeSection = sectionId;
-      savePortalState();
-      publicShell.classList.add("hidden");
-      portalShell.classList.add("active");
-      renderPortalChrome();
-      renderPortalSection();
+      savePortalState(); publicShell.classList.add("hidden"); portalShell.classList.add("active");
+      renderPortalChrome(); renderPortalSection();
     }
-
     function renderPortalChrome() {
       const biz = activeBiz();
       document.getElementById("portalBizName").textContent = biz.name;
@@ -1711,17 +1619,13 @@
         </div>
       `).join("");
       portalNavContainer.querySelectorAll("[data-portal-nav]").forEach(btn => btn.addEventListener("click", () => {
-        portalState.activeSection = btn.dataset.portalNav;
-        savePortalState();
+        portalState.activeSection = btn.dataset.portalNav; savePortalState();
         document.getElementById("portalSidebar").classList.remove("mobile-open");
-        renderPortalChrome();
-        renderPortalSection();
+        renderPortalChrome(); renderPortalSection();
       }));
     }
-
     function renderPortalSection() {
-      const biz = activeBiz();
-      const s = portalState.activeSection;
+      const biz = activeBiz(), s = portalState.activeSection;
       const income = portalState.transactions.filter(t => t.kind === "income").reduce((a, b) => a + Number(b.amount || 0), 0);
       const expense = portalState.transactions.filter(t => t.kind === "expense").reduce((a, b) => a + Number(b.amount || 0), 0);
       const outstanding = portalState.documents.filter(d => ["Draft","Sent","Partially Paid","Overdue"].includes(d.status)).reduce((a, b) => a + Number(b.amount || 0), 0);
@@ -1736,7 +1640,6 @@
                 <button class="btn btn-secondary btn-sm" type="button" data-quick-nav="doc-quote">Create Quotation</button>
                 <button class="btn btn-secondary btn-sm" type="button" data-quick-nav="expenses">Record Expense</button>
                 <button class="btn btn-secondary btn-sm" type="button" data-quick-nav="customers">Add Customer</button>
-                <button class="btn btn-secondary btn-sm" type="button" data-quick-nav="products">Add Product</button>
                 <button class="btn btn-secondary btn-sm" type="button" data-quick-nav="reports">Generate Report</button>
               </div>
             </div>
@@ -1752,45 +1655,55 @@
             <div class="kpi-card"><div class="kpi-label">Estimated Profit</div><div class="kpi-value">${biz.currency} ${(income-expense).toFixed(2)}</div></div>
             <div class="kpi-card"><div class="kpi-label">Outstanding Invoices</div><div class="kpi-value">${biz.currency} ${outstanding.toFixed(2)}</div></div>
           </div>` : ""}
-          ${portalState.widgets.docs ? `<div class="portal-panel"><h3>Recent Documents</h3>${portalState.documents.length ? `<table class="portal-table"><thead><tr><th>Title</th><th>Type</th><th>Status</th></tr></thead><tbody>${portalState.documents.map(d=>`<tr><td>${d.title}</td><td>${d.type}</td><td>${d.status}</td></tr>`).join("")}</tbody></table>` : `<p class="fx-meta">No documents saved yet. Create one in Document Studio or save a draft from a public tool.</p>`}</div>` : ""}
+          ${portalState.widgets.docs ? `<div class="portal-panel"><h3>Recent Documents</h3>${portalState.documents.length ? `<table class="portal-table"><thead><tr><th>Title</th><th>Type</th><th>Status</th></tr></thead><tbody>${portalState.documents.map(d=>`<tr><td>${d.title}</td><td>${d.type}</td><td>${d.status}</td></tr>`).join("")}</tbody></table>` : `<p class="fx-meta">No documents saved yet. Create one in Invoice Studio or save a draft from a public tool.</p>`}</div>` : ""}
           ${portalState.widgets.tx ? `<div class="portal-panel"><h3>Recent Transactions</h3>${portalState.transactions.length ? `<table class="portal-table"><thead><tr><th>Type</th><th>Note</th><th>Amount</th></tr></thead><tbody>${portalState.transactions.map(t=>`<tr><td>${t.kind}</td><td>${t.note}</td><td>${biz.currency} ${Number(t.amount).toFixed(2)}</td></tr>`).join("")}</tbody></table>` : `<p class="fx-meta">No income or expense transactions recorded yet.</p>`}</div>` : ""}
         `;
         portalStage.querySelectorAll("[data-quick-nav]").forEach(b => b.addEventListener("click", () => enterPortal(b.dataset.quickNav)));
-        ["wKpi","wDocs","wTx"].forEach((id, idx) => {
-          const key = ["kpis","docs","tx"][idx];
-          document.getElementById(id)?.addEventListener("change", e => { portalState.widgets[key] = e.target.checked; savePortalState(); renderPortalSection(); });
-        });
+        ["wKpi","wDocs","wTx"].forEach((id, idx) => { const key = ["kpis","docs","tx"][idx]; document.getElementById(id)?.addEventListener("change", e => { portalState.widgets[key] = e.target.checked; savePortalState(); renderPortalSection(); }); });
         return;
       }
 
       if (s === "profile") {
         portalStage.innerHTML = `<div class="portal-panel"><h2>Business Profile</h2><div class="modal-grid"><div class="field"><label>Business Name</label><input id="pName" value="${biz.name}" /></div><div class="field"><label>Currency</label><input id="pCurr" value="${biz.currency}" /></div><div class="field"><label>Country</label><input id="pCountry" value="${biz.country}" /></div><div class="field"><label>Tax Setting</label><input id="pTax" value="${biz.tax}" /></div></div><div class="action-bar"><button class="btn btn-primary btn-sm" id="saveProfileBtn">Save Profile</button></div></div>`;
-        document.getElementById("saveProfileBtn").addEventListener("click", () => {
-          biz.name = document.getElementById("pName").value.trim() || biz.name;
-          biz.currency = document.getElementById("pCurr").value.trim() || biz.currency;
-          biz.country = document.getElementById("pCountry").value.trim() || biz.country;
-          biz.tax = document.getElementById("pTax").value.trim() || biz.tax;
-          savePortalState(); renderPortalChrome(); alert("Business profile updated.");
+        document.getElementById("saveProfileBtn").addEventListener("click", () => { biz.name = document.getElementById("pName").value.trim() || biz.name; biz.currency = document.getElementById("pCurr").value.trim() || biz.currency; biz.country = document.getElementById("pCountry").value.trim() || biz.country; biz.tax = document.getElementById("pTax").value.trim() || biz.tax; savePortalState(); renderPortalChrome(); alert("Business profile updated locally."); });
+        return;
+      }
+
+      if (["doc-invoice","doc-quote","doc-receipt"].includes(s)) {
+        const docLabel = s === "doc-invoice" ? "Invoice" : s === "doc-quote" ? "Quotation" : "Receipt";
+        portalStage.innerHTML = `<div class="portal-panel"><h2>Create ${docLabel}</h2><p class="fx-meta">Launch the full Invoice Studio to build, customize, and export your ${docLabel.toLowerCase()} as PDF.</p><div class="action-bar"><a class="btn btn-primary btn-sm" href="invoice-studio.html">Open Invoice Studio →</a></div></div>`;
+        return;
+      }
+
+      if (["doc-invoices","doc-quotes","outstanding"].includes(s)) {
+        const heading = s === "doc-invoices" ? "Manage Invoices" : s === "doc-quotes" ? "Manage Quotations" : "Outstanding Payments";
+        const docs = portalState.documents.filter(d => s === "doc-invoices" ? d.type === "invoice" : s === "doc-quotes" ? d.type === "quotation" : ["Draft","Sent","Partially Paid","Overdue"].includes(d.status));
+        portalStage.innerHTML = `<div class="portal-panel"><div class="section-head" style="margin-bottom:12px;"><h2>${heading}</h2><a class="btn btn-primary btn-sm" href="invoice-studio.html">+ New Document</a></div>${docs.length ? `<table class="portal-table"><thead><tr><th>Title</th><th>Type</th><th>Status</th><th>Amount</th></tr></thead><tbody>${docs.map(d => `<tr><td>${d.title}</td><td>${d.type}</td><td>${d.status}</td><td>${biz.currency} ${Number(d.amount || 0).toFixed(2)}</td></tr>`).join("")}</tbody></table>` : `<p class="fx-meta">No matching documents yet.</p>`}</div>`;
+        return;
+      }
+
+      if (["cashflow","pnl","reports"].includes(s)) {
+        const net = income - expense, margin = income > 0 ? ((net / income) * 100).toFixed(1) : "0.0";
+        const heading = s === "cashflow" ? "Cash Flow Summary" : s === "pnl" ? "Profit and Loss Statement" : "Financial Reports";
+        portalStage.innerHTML = `<div class="portal-panel"><h2>${heading}</h2><p class="fx-meta">Calculated estimates from your recorded Income and Expense transactions (${biz.currency}).</p><div class="kpi-grid" style="margin-top:16px;"><div class="kpi-card"><div class="kpi-label">Total Inflow / Income</div><div class="kpi-value">${biz.currency} ${income.toFixed(2)}</div></div><div class="kpi-card"><div class="kpi-label">Total Outflow / Expenses</div><div class="kpi-value">${biz.currency} ${expense.toFixed(2)}</div></div><div class="kpi-card"><div class="kpi-label">Net Cash / Profit</div><div class="kpi-value">${biz.currency} ${net.toFixed(2)}</div></div><div class="kpi-card"><div class="kpi-label">Profit Margin</div><div class="kpi-value">${margin}%</div></div></div><div class="action-bar"><button class="btn btn-secondary btn-sm" id="exportReportCsvBtn">Export Transactions CSV</button></div></div>`;
+        document.getElementById("exportReportCsvBtn")?.addEventListener("click", () => {
+          const rows = ["Type,Description,Amount", ...portalState.transactions.map(t => `${t.kind},"${(t.note || "").replace(/"/g, '""')}",${Number(t.amount || 0).toFixed(2)}`)];
+          downloadCsvFile("globalbizkit-financial-report.csv", rows.join("\n"));
         });
         return;
       }
 
       if (["income","expenses"].includes(s)) {
-        const kind = s === "income" ? "income" : "expense";
-        const rows = portalState.transactions.filter(t => t.kind === kind);
+        const kind = s === "income" ? "income" : "expense", rows = portalState.transactions.filter(t => t.kind === kind);
         portalStage.innerHTML = `<div class="portal-panel"><h2>${kind === "income" ? "Income" : "Expenses"}</h2><div class="modal-grid"><div class="field"><label>Description</label><input id="txNote" placeholder="e.g. Client retainer or hosting" /></div><div class="field"><label>Amount (${biz.currency})</label><input id="txAmt" type="number" step="0.01" min="0" /></div></div><div class="action-bar"><button class="btn btn-primary btn-sm" id="addTxBtn">Record ${kind}</button></div><table class="portal-table" style="margin-top:16px;"><thead><tr><th>Description</th><th>Amount</th></tr></thead><tbody>${rows.length?rows.map(r=>`<tr><td>${r.note}</td><td>${biz.currency} ${Number(r.amount).toFixed(2)}</td></tr>`).join(""):`<tr><td colspan="2" class="fx-meta">No ${kind} entries yet.</td></tr>`}</tbody></table></div>`;
         document.getElementById("addTxBtn").addEventListener("click", async () => {
-          const note = document.getElementById("txNote").value.trim() || kind;
-          const amount = Number(document.getElementById("txAmt").value || 0);
+          const note = document.getElementById("txNote").value.trim() || kind, amount = Number(document.getElementById("txAmt").value || 0);
           if (amount <= 0) return;
-
           if (currentAuthUser) {
             const { data, error } = await insertTransactionRecord(currentAuthUser.id, biz.id, { kind, note, amount });
             if (error) { alert(error.message || "Could not save transaction."); return; }
             portalState.transactions.unshift(data);
-          } else {
-            portalState.transactions.unshift({ kind, note, amount });
-          }
+          } else portalState.transactions.unshift({ kind, note, amount });
           savePortalState(); renderPortalSection();
         });
         return;
@@ -1801,25 +1714,22 @@
         document.getElementById("addCustBtn").addEventListener("click", async () => {
           const name = document.getElementById("cName").value.trim(); if (!name) return;
           const email = document.getElementById("cEmail").value.trim();
-
           if (currentAuthUser) {
             const { data, error } = await insertCustomerRecord(currentAuthUser.id, biz.id, { name, email });
             if (error) { alert(error.message || "Could not save customer."); return; }
             portalState.customers.unshift(data);
-          } else {
-            portalState.customers.unshift({ name, email });
-          }
+          } else portalState.customers.unshift({ name, email });
           savePortalState(); renderPortalSection();
         });
         return;
       }
 
-      if (s === "team") {
-        portalStage.innerHTML = `<div class="portal-panel"><h2>Team Management <span class="badge-planned">Planned</span></h2><p class="fx-meta">Multi-user RBAC, invitations, and audit logs require server-side auth &amp; RLS policies before enabling in production.</p></div>`;
+      if (["team","inventory","suppliers","pos"].includes(s)) {
+        portalStage.innerHTML = `<div class="portal-panel"><h2>${s.toUpperCase()} <span class="badge-planned">Planned</span></h2><p class="fx-meta">Requires dedicated Supabase tables and Row Level Security (RLS) policies before enabling in production.</p></div>`;
         return;
       }
 
-      portalStage.innerHTML = `<div class="portal-panel"><h2>Workspace Module: ${s}</h2><p class="fx-meta">Connected to your GlobalBizKit workspace state. Use <a href="invoice-studio.html">Document Studio</a> for full invoices, quotations, and receipts, or export a JSON backup below.</p><div class="action-bar"><button class="btn btn-secondary btn-sm" id="exportStateBtn">Export Workspace JSON</button></div></div>`;
+      portalStage.innerHTML = `<div class="portal-panel"><h2>Workspace Module: ${s}</h2><p class="fx-meta">Connected to your GlobalBizKit workspace state. Use <a href="invoice-studio.html">Invoice Studio</a> for full documents, or export a JSON backup below.</p><div class="action-bar"><button class="btn btn-secondary btn-sm" id="exportStateBtn">Export Workspace JSON</button></div></div>`;
       document.getElementById("exportStateBtn")?.addEventListener("click", () => {
         const blob = new Blob([JSON.stringify(portalState, null, 2)], { type: "application/json" });
         const url = URL.createObjectURL(blob); const a = document.createElement("a");
@@ -1833,12 +1743,8 @@
     document.getElementById("mobileDrawerBtn").addEventListener("click", () => document.getElementById("portalSidebar").classList.toggle("mobile-open"));
     document.getElementById("backToPublicBtn").addEventListener("click", () => { portalShell.classList.remove("active"); publicShell.classList.remove("hidden"); });
     document.getElementById("signOutBtn").addEventListener("click", async () => {
-      await signOutSupabase();
-      currentAuthUser = null;
-      portalState.userEmail = null;
-      savePortalState();
-      portalShell.classList.remove("active");
-      publicShell.classList.remove("hidden");
+      await signOutSupabase(); currentAuthUser = null; portalState.userEmail = null; savePortalState();
+      portalShell.classList.remove("active"); publicShell.classList.remove("hidden");
     });
 
     // PWA Install
@@ -1859,7 +1765,8 @@
       const scene = new THREE.Scene();
       const camera = new THREE.PerspectiveCamera(55, canvas.clientWidth / Math.max(1, canvas.clientHeight), 0.1, 500);
       camera.position.z = 95;
-      const count = 2400, geo = new THREE.BufferGeometry(), positions = new Float32Array(count * 3);
+      const count = window.innerWidth < 768 ? 800 : 2400;
+      const geo = new THREE.BufferGeometry(), positions = new Float32Array(count * 3);
       for (let i = 0; i < count; i++) {
         const r = 18 + Math.random() * 42, theta = Math.random() * Math.PI * 2, phi = Math.acos(2 * Math.random() - 1);
         positions[i*3] = r*Math.sin(phi)*Math.cos(theta); positions[i*3+1] = r*Math.sin(phi)*Math.sin(theta)*0.55; positions[i*3+2] = r*Math.cos(phi);
