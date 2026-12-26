@@ -1,0 +1,32 @@
+{
+  "name": "GlobalBizKit Portal",
+  "short_name": "GlobalBizKit",
+  "description": "Your Business. Your Numbers. Your Growth. Academy, Markets, Action Centre, and Business Shop.",
+  "start_url": "/portal/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0f172a",
+  "theme_color": "#2563eb",
+  "icons": [
+    {
+      "src": "/logo.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    { "name": "Portal Dashboard", "url": "/portal/", "description": "Open your GlobalBizKit Portal" },
+    { "name": "Academy", "url": "/academy/index.html", "description": "Global Business Academy" },
+    { "name": "Action Centre", "url": "/invoice-studio.html", "description": "Invoice Studio & Business Tools" },
+    { "name": "Shop", "url": "/shop.html", "description": "Business Toolkits & Reports" }
+  ]
+}
+
