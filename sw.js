@@ -1,85 +1,53 @@
 const CACHE_NAME = "gbk-shell-v3";
-const ASSETS = [
+const STATIC_ASSETS = [
   "/",
   "/index.html",
-  "/invoice-generator.html",
-  "/quotation-generator.html",
-  "/receipt-generator.html",
-  "/freelance-rate-calculator.html",
-  "/profit-margin-calculator.html",
-  "/break-even-calculator.html",
-  "/salary-to-hourly-calculator.html",
-  "/compound-interest-calculator.html",
-  "/assets/gbk-export.js",
-  "/manifest.json",
+  "/portal/",
+  "/portal/index.html",
+  "/academy/index.html",
+  "/academy/masterclass.html",
+  "/pricing.html",
+  "/shop.html",
+  "/manifest.webmanifest",
   "/logo.png"
 ];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then(async (cache) => {
-      await Promise.allSettled(
-        ASSETS.map((asset) => cache.add(asset).catch(() => null))
-      );
-      return self.skipWaiting();
-    })
+    caches.open(CACHE_NAME).then((cache) =>
+      cache.addAll(STATIC_ASSETS).catch(() => {})
+    )
   );
+  self.skipWaiting();
 });
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
-    caches
-      .keys()
-      .then((keys) =>
-        Promise.all(
-          keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))
-        )
-      )
-      .then(() => self.clients.claim())
+    caches.keys().then((keys) =>
+      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+    )
   );
+  self.clients.claim();
 });
 
 self.addEventListener("fetch", (event) => {
-  if (event.request.method !== "GET") return;
+  const req = event.request;
+  if (req.method !== "GET") return;
 
-  const url = new URL(event.request.url);
-  if (url.origin !== self.location.origin) return;
+  const url = new URL(req.url);
+  // Never cache cross-origin APIs (Supabase, Paystack, market feeds) or server API routes
+  if (url.origin !== self.location.origin || url.pathname.startsWith("/api/")) return;
 
-  // Never serve stale cached HTML for page navigations; let Academy/Resource routes load fresh.
-  if (event.request.mode === "navigate") {
-    event.respondWith(
-      fetch(new Request(event.request, { cache: "no-store" }))
-        .then((res) => {
-          if (res.ok && !url.search) {
-            const copy = res.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
-          }
-          return res;
-        })
-        .catch(() =>
-          caches
-            .match(event.request, { ignoreSearch: true })
-            .then((cached) => cached || caches.match("/index.html"))
-        )
-    );
-    return;
-  }
-
-  // Static assets: cache-first with background refresh.
   event.respondWith(
-    caches.match(event.request).then((cached) => {
-      const networkFetch = fetch(event.request)
-        .then((res) => {
-          if (res.ok) {
-            const copy = res.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
-          }
-          return res;
-        })
-        .catch(() => cached);
-
-      return cached || networkFetch;
-    })
+    fetch(req)
+      .then((res) => {
+        if (res.ok && (req.destination === "document" || req.destination === "style" || req.destination === "script" || req.destination === "image")) {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
+        }
+        return res;
+      })
+      .catch(() => caches.match(req).then((cached) => cached || caches.match("/portal/index.html")))
   );
 });
 
