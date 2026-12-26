@@ -42,6 +42,11 @@
     h1 { margin:0 0 4px; font-size:1.55rem; }
     h2 { margin:0 0 8px; font-size:1.25rem; }
     .sub { color:var(--muted); font-size:0.9rem; margin:0 0 18px; }
+    .kpi-row { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin-bottom:18px; }
+    @media (max-width:900px) { .kpi-row { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+    .kpi { background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:14px; }
+    .kpi strong { display:block; font-size:1.25rem; color:var(--navy); }
+    .kpi span { font-size:0.78rem; color:var(--muted); font-weight:600; }
     .grid-2 { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
     .grid-3 { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; }
     @media (max-width:860px) { .grid-2, .grid-3 { grid-template-columns:1fr; } }
@@ -53,15 +58,18 @@
     .btn-secondary { background:#fff; color:var(--navy); border-color:#cbd5e1; }
     .btn-secondary:hover { background:#f1f5f9; }
     .badge { display:inline-block; padding:2px 8px; border-radius:999px; font-size:0.74rem; font-weight:700; background:var(--blue-soft); color:var(--blue-dark); width:fit-content; }
+    .badge.ok { background:var(--ok-bg); color:var(--ok); }
+    .badge.warn { background:var(--warn-bg); color:var(--warn); }
     .install-box { margin-top:18px; background:var(--blue-soft); border:1px solid #bfdbfe; border-radius:12px; padding:14px 16px; font-size:0.86rem; color:#1e3a8a; }
     .hidden { display:none !important; }
     .auth-gate { max-width:440px; margin:64px auto; background:var(--surface); border:1px solid var(--border); border-radius:18px; padding:28px; }
     .field { margin-bottom:12px; }
     .field label { display:block; font-size:0.82rem; font-weight:700; color:var(--slate); margin-bottom:4px; }
-    .field input { width:100%; padding:10px 12px; border:1px solid #cbd5e1; border-radius:9px; font-size:0.92rem; }
+    .field input, .field select { width:100%; padding:10px 12px; border:1px solid #cbd5e1; border-radius:9px; font-size:0.92rem; background:#fff; }
     .msg { margin-top:10px; padding:9px 12px; border-radius:9px; font-size:0.85rem; font-weight:600; display:none; }
     .msg.ok { display:block; background:var(--ok-bg); color:var(--ok); }
     .msg.err { display:block; background:var(--err-bg); color:var(--err); }
+    .link-btn { background:none; border:none; color:var(--blue); font-weight:700; font-size:0.83rem; cursor:pointer; padding:0; text-decoration:underline; }
   </style>
 </head>
 <body>
@@ -81,7 +89,8 @@
         <a href="/invoice-studio.html">Action Centre</a>
         <a href="/shop.html">Shop</a>
       </nav>
-      <div style="display:flex;gap:8px;align-items:center;">
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+        <span id="planBadge" class="badge hidden">STARTER</span>
         <button id="installBtn" class="btn btn-primary hidden" type="button" style="min-height:34px;padding:6px 12px;font-size:0.8rem;">Install App</button>
         <span id="userBadge" class="badge hidden"></span>
         <button id="signOutBtn" class="btn btn-secondary hidden" type="button" style="min-height:34px;padding:6px 12px;font-size:0.8rem;">Sign Out</button>
@@ -91,7 +100,7 @@
 
   <section id="authGate" class="auth-gate hidden">
     <h1 style="font-size:1.35rem;margin-bottom:4px;">Enter GlobalBizKit Portal</h1>
-    <p class="sub" style="margin-bottom:16px;">Sign in with your existing GlobalBizKit account to access learning, workspaces, and purchases.</p>
+    <p class="sub" style="margin-bottom:16px;">Sign in with your existing GlobalBizKit account to sync learning, workspaces, and purchases.</p>
     <div class="field">
       <label for="pEmail">Email</label>
       <input id="pEmail" type="email" autocomplete="email" placeholder="you@business.co.za" />
@@ -104,10 +113,11 @@
       <button id="pSignInBtn" class="btn btn-primary" type="button" style="flex:1;">Sign In</button>
       <button id="pSignUpBtn" class="btn btn-secondary" type="button" style="flex:1;">Create Account</button>
     </div>
+    <div style="margin-top:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+      <button id="pResetBtn" class="link-btn" type="button">Forgot password?</button>
+      <a class="sub" style="margin:0;font-size:0.8rem;" href="/index.html">Return to public site</a>
+    </div>
     <div id="pAuthMsg" class="msg" role="status"></div>
-    <p class="sub" style="margin:14px 0 0;font-size:0.8rem;">
-      Prefer browsing first? <a href="/index.html">Return to public site</a>
-    </p>
   </section>
 
   <div id="portalShell" class="shell">
@@ -126,6 +136,12 @@
       <section class="panel active" id="tab-overview">
         <h1 id="welcomeHeading">Welcome to GlobalBizKit Portal</h1>
         <p class="sub"><strong>Your Business. Your Numbers. Your Growth.</strong> Jump directly into your connected workspaces.</p>
+        <div class="kpi-row">
+          <div class="kpi"><strong id="kpiCompleted">0</strong><span>Courses Completed</span></div>
+          <div class="kpi"><strong id="kpiBookmarks">0</strong><span>Saved Bookmarks</span></div>
+          <div class="kpi"><strong id="kpiProjects">0</strong><span>Saved Projects</span></div>
+          <div class="kpi"><strong id="kpiPurchases">0</strong><span>Verified Packs</span></div>
+        </div>
         <div class="grid-2">
           <div class="card">
             <div><span class="badge">Academy</span><strong>My Learning</strong><p class="sub" style="margin:4px 0 0;">Resume courses, checklists, and assessments across the 7 departments.</p></div>
@@ -137,22 +153,27 @@
           </div>
           <div class="card">
             <div><span class="badge">Markets</span><strong>Market Intelligence</strong><p class="sub" style="margin:4px 0 0;">Structured JSE, FX, commodity, crypto, and economic briefing hub (server-backed).</p></div>
-            <button class="btn btn-secondary" type="button" onclick="openTab('markets')">View Status</button>
+            <button class="btn btn-secondary" type="button" data-goto-tab="markets">View Status</button>
           </div>
           <div class="card">
             <div><span class="badge">Shop</span><strong>My Purchases</strong><p class="sub" style="margin:4px 0 0;">Verified once-off toolkits and Pro membership entitlements.</p></div>
-            <a class="btn btn-secondary" href="/shop.html">Open Shop</a>
+            <button class="btn btn-secondary" type="button" data-goto-tab="purchases">View Purchases</button>
           </div>
         </div>
         <div class="install-box">
           <strong>Install GlobalBizKit on your device:</strong>
-          Android &amp; Desktop (Chrome/Edge): click <strong>Install App</strong> when prompted. iPhone/iPad (Safari): tap <strong>Share → Add to Home Screen</strong>.
+          Android &amp; Desktop (Chrome/Edge): click <strong>Install App</strong> when prompted. iPhone/iPad (Safari): tap <strong>Share -&gt; Add to Home Screen</strong>.
         </div>
       </section>
 
       <section class="panel" id="tab-learning">
-        <h2>My Learning</h2>
-        <p class="sub">Bookmarks and completed checkpoints saved in this browser (cloud sync connects in Stage 3).</p>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+          <div>
+            <h2>My Learning</h2>
+            <p class="sub" id="learningSyncNote" style="margin-bottom:12px;">Bookmarks and completed checkpoints synced with Supabase when signed in.</p>
+          </div>
+          <a class="btn btn-primary" href="/academy/index.html">Browse Academy</a>
+        </div>
         <div id="learningList" class="grid-2"></div>
       </section>
 
@@ -172,26 +193,29 @@
         <p class="sub">Stage 4 connects authorised server-side feeds (CoinGecko, FX, indices, commodities, economic calendar) with source attribution and delayed/unavailable labels. No mock live prices are displayed here.</p>
         <div class="card">
           <strong>Feed Status: Pending Stage 4 Backend Wiring</strong>
-          <p class="sub" style="margin:4px 0 0;">API keys will stay strictly in Vercel Environment Variables—never in frontend JavaScript.</p>
+          <p class="sub" style="margin:4px 0 0;">API keys stay strictly in Vercel Environment Variables—never in frontend JavaScript.</p>
+          <a class="btn btn-secondary" href="/markets/">Open Markets Hub</a>
         </div>
       </section>
 
       <section class="panel" id="tab-purchases">
         <h2>My Purchases &amp; Membership</h2>
-        <p class="sub">Verified one-time digital packs and Growing Business Pro billing stay tied to your account.</p>
-        <div class="card">
-          <strong>Manage Orders &amp; Plans</strong>
-          <p class="sub" style="margin:4px 0 10px;">Once-off Business-in-a-Box purchases never auto-enrol into subscriptions.</p>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <a class="btn btn-primary" href="/pricing.html">View Plans</a>
-            <a class="btn btn-secondary" href="/shop.html">Browse Toolkits</a>
-          </div>
+        <p class="sub" id="purchasesSyncNote">Verified one-time digital packs and Growing Business Pro billing stay tied to your account.</p>
+        <div id="purchasesList" class="grid-2" style="margin-bottom:14px;"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <a class="btn btn-primary" href="/pricing.html">View Plans</a>
+          <a class="btn btn-secondary" href="/shop.html">Browse Toolkits</a>
         </div>
       </section>
 
       <section class="panel" id="tab-saved">
-        <h2>Saved Projects &amp; Recent Items</h2>
-        <p class="sub">Quick access to tools you opened recently in this browser.</p>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+          <div>
+            <h2>Saved Projects &amp; Recent Items</h2>
+            <p class="sub" id="savedSyncNote" style="margin-bottom:12px;">Saved calculator snapshots and recently used tools.</p>
+          </div>
+          <button id="saveDemoProjectBtn" class="btn btn-secondary" type="button">Save Quick Snapshot</button>
+        </div>
         <div id="recentList" class="grid-2"></div>
       </section>
 
@@ -206,9 +230,26 @@
 
       <section class="panel" id="tab-settings">
         <h2>Account &amp; App Install</h2>
-        <p class="sub">Installation instructions and session controls.</p>
+        <p class="sub">Profile preferences, installation instructions, and session controls.</p>
+        <div class="card" style="margin-bottom:16px;max-width:440px;">
+          <div class="field">
+            <label for="profileName">Display Name</label>
+            <input id="profileName" type="text" placeholder="Your name or business name" />
+          </div>
+          <div class="field">
+            <label for="profileCurrency">Default Billing Currency</label>
+            <select id="profileCurrency">
+              <option value="ZAR" selected>ZAR (R)</option>
+              <option value="USD">USD ($)</option>
+              <option value="GBP">GBP (£)</option>
+              <option value="EUR">EUR (€)</option>
+            </select>
+          </div>
+          <button id="saveProfileBtn" class="btn btn-primary" type="button">Save Profile Preferences</button>
+          <div id="profileMsg" class="msg" role="status"></div>
+        </div>
         <div class="grid-3">
-          <div class="card"><strong>Android</strong><p class="sub" style="margin:4px 0 0;">Open in Chrome and tap <em>Install App</em> or menu → <em>Add to Home screen</em>.</p></div>
+          <div class="card"><strong>Android</strong><p class="sub" style="margin:4px 0 0;">Open in Chrome and tap <em>Install App</em> or menu -&gt; <em>Add to Home screen</em>.</p></div>
           <div class="card"><strong>iPhone / iPad</strong><p class="sub" style="margin:4px 0 0;">Open in Safari, tap <em>Share</em>, then <em>Add to Home Screen</em>.</p></div>
           <div class="card"><strong>Desktop</strong><p class="sub" style="margin:4px 0 0;">Use the install icon in the Chrome/Edge address bar.</p></div>
         </div>
@@ -218,24 +259,29 @@
 
   <script src="/js/gbk-config.js"></script>
   <script>
-    const openTab = (id) => {
-      document.querySelectorAll(".side-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === id));
-      document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === `tab-${id}`));
-    };
-    document.querySelectorAll(".side-btn").forEach(b => b.addEventListener("click", () => openTab(b.dataset.tab)));
+    const esc = v => String(v ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+    const VALID_TABS = new Set(["overview","learning","workspace","markets","purchases","saved","notifications","settings"]);
 
-    // Online / offline indicator
+    const openTab = (id, updateHash = true) => {
+      const safeId = VALID_TABS.has(id) ? id : "overview";
+      document.querySelectorAll(".side-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === safeId));
+      document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === `tab-${safeId}`));
+      if (updateHash) history.replaceState(null, "", `#${safeId}`);
+    };
+
+    document.querySelectorAll(".side-btn").forEach(b => b.addEventListener("click", () => openTab(b.dataset.tab)));
+    document.querySelectorAll("[data-goto-tab]").forEach(b => b.addEventListener("click", () => openTab(b.dataset.gotoTab)));
+    window.addEventListener("hashchange", () => openTab(window.location.hash.replace(/^#/, ""), false));
+
     const syncNet = () => document.getElementById("netBanner").classList.toggle("show", !navigator.onLine);
     window.addEventListener("online", syncNet);
     window.addEventListener("offline", syncNet);
     syncNet();
 
-    // Register service worker
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
     }
 
-    // Install prompt (Android / Desktop)
     let deferredPrompt = null;
     const installBtn = document.getElementById("installBtn");
     window.addEventListener("beforeinstallprompt", (e) => {
@@ -251,19 +297,6 @@
       installBtn.classList.add("hidden");
     });
 
-    // Local learning bookmarks & recents
-    try {
-      const bms = JSON.parse(localStorage.getItem("gbk_academy_bookmarks_v1") || "[]");
-      document.getElementById("learningList").innerHTML = bms.length
-        ? bms.map(id => `<div class="card"><strong>Course ${String(id).padStart(2,"0")}</strong><a class="btn btn-secondary" href="/academy/masterclass.html?course=${id}">Resume Course</a></div>`).join("")
-        : `<div class="card"><strong>No bookmarked courses yet</strong><p class="sub" style="margin:4px 0 8px;">Bookmark any masterclass in the Academy to see it here.</p><a class="btn btn-primary" href="/academy/index.html">Browse Academy</a></div>`;
-      const recs = JSON.parse(localStorage.getItem("gbk_recent_tools_v1") || "[]");
-      document.getElementById("recentList").innerHTML = recs.length
-        ? recs.map(id => `<div class="card"><strong>${String(id).toUpperCase()}</strong><a class="btn btn-secondary" href="/index.html?calc=${encodeURIComponent(id)}#liveCalcPanel">Open Tool</a></div>`).join("")
-        : `<div class="card"><strong>No recent tools yet</strong><p class="sub" style="margin:4px 0 0;">Tools you open from the homepage will appear here.</p></div>`;
-    } catch {}
-
-    // Reuse existing Supabase session from js/gbk-config.js
     const cfg = window.GBK_CONFIG || {};
     const sbUrl = String(cfg.supabaseUrl || cfg.url || "https://jpykiffkzuyvdjmdcttb.supabase.co").trim();
     const sbKey = String(cfg.supabaseAnonKey || cfg.anonKey || "").trim();
@@ -274,10 +307,97 @@
     const gate = document.getElementById("authGate");
     const shell = document.getElementById("portalShell");
     const badge = document.getElementById("userBadge");
+    const planBadge = document.getElementById("planBadge");
     const signOutBtn = document.getElementById("signOutBtn");
+    let activeUser = null;
+
     const pMsg = (t, type = "err") => { const el = document.getElementById("pAuthMsg"); el.textContent = t; el.className = `msg ${type}`; };
+    const profMsg = (t, type = "ok") => { const el = document.getElementById("profileMsg"); el.textContent = t; el.className = `msg ${type}`; };
+
+    function renderLocalFallback() {
+      let bms = [], recs = [];
+      try {
+        bms = JSON.parse(localStorage.getItem("gbk_academy_bookmarks_v1") || "[]");
+        recs = JSON.parse(localStorage.getItem("gbk_recent_tools_v1") || "[]");
+      } catch {}
+      document.getElementById("kpiBookmarks").textContent = String(bms.length);
+      document.getElementById("learningList").innerHTML = bms.length
+        ? bms.map(id => `<div class="card"><strong>Course ${esc(String(id).padStart(2,"0"))}</strong><a class="btn btn-secondary" href="/academy/masterclass.html?course=${encodeURIComponent(id)}">Resume Course</a></div>`).join("")
+        : `<div class="card"><strong>No bookmarked courses yet</strong><p class="sub" style="margin:4px 0 8px;">Bookmark any masterclass in the Academy to see it here.</p><a class="btn btn-primary" href="/academy/index.html">Browse Academy</a></div>`;
+      document.getElementById("recentList").innerHTML = recs.length
+        ? recs.map(id => `<div class="card"><strong>${esc(String(id).toUpperCase())}</strong><a class="btn btn-secondary" href="/index.html?calc=${encodeURIComponent(id)}#liveCalcPanel">Open Tool</a></div>`).join("")
+        : `<div class="card"><strong>No recent tools yet</strong><p class="sub" style="margin:4px 0 0;">Tools you open from the homepage will appear here.</p></div>`;
+      document.getElementById("purchasesList").innerHTML = `<div class="card"><strong>No verified purchases yet</strong><p class="sub" style="margin:4px 0 0;">Once-off packs appear here after server-side Paystack verification.</p></div>`;
+    }
+
+    async function hydratePortalData(user) {
+      renderLocalFallback();
+      if (!sb || !user) return;
+
+      const [profRes, progRes, bmRes, projRes, purRes] = await Promise.all([
+        sb.from("profiles").select("full_name, default_currency, plan_tier").eq("id", user.id).maybeSingle(),
+        sb.from("academy_progress").select("course_slug, status, progress_pct").eq("user_id", user.id),
+        sb.from("bookmarks").select("item_type, item_id, title, url").eq("user_id", user.id),
+        sb.from("saved_projects").select("id, tool_id, title, currency, result_summary").eq("user_id", user.id).order("updated_at", { ascending: false }).limit(12),
+        sb.from("purchases").select("sku, amount_zar, status, purchased_at").eq("user_id", user.id).order("purchased_at", { ascending: false })
+      ]);
+
+      const prof = profRes.data;
+      if (prof) {
+        const tier = String(prof.plan_tier || "starter").toUpperCase();
+        planBadge.textContent = tier;
+        planBadge.className = `badge ${tier === "PRO" ? "ok" : ""}`;
+        planBadge.classList.remove("hidden");
+        document.getElementById("profileName").value = prof.full_name || "";
+        document.getElementById("profileCurrency").value = prof.default_currency || "ZAR";
+        if (prof.full_name) {
+          document.getElementById("welcomeHeading").textContent = `Welcome back, ${prof.full_name}`;
+        }
+      }
+
+      const progress = progRes.data || [];
+      const completed = progress.filter(r => r.status === "completed").length;
+      document.getElementById("kpiCompleted").textContent = String(completed);
+
+      const bookmarks = bmRes.data || [];
+      if (bookmarks.length) {
+        document.getElementById("kpiBookmarks").textContent = String(bookmarks.length);
+        document.getElementById("learningSyncNote").textContent = "Synced with Supabase academy bookmarks & progress.";
+        document.getElementById("learningList").innerHTML = bookmarks.map(b => `
+          <div class="card">
+            <div><span class="badge">${esc(b.item_type)}</span><strong>${esc(b.title)}</strong></div>
+            <a class="btn btn-secondary" href="${esc(b.url || "/academy/index.html")}">Open</a>
+          </div>
+        `).join("");
+      }
+
+      const projects = projRes.data || [];
+      document.getElementById("kpiProjects").textContent = String(projects.length);
+      if (projects.length) {
+        document.getElementById("savedSyncNote").textContent = "Synced with Supabase saved_projects.";
+        document.getElementById("recentList").innerHTML = projects.map(p => `
+          <div class="card">
+            <div><span class="badge">${esc(p.currency || "ZAR")}</span><strong>${esc(p.title)}</strong><p class="sub" style="margin:4px 0 0;">${esc(p.result_summary || p.tool_id)}</p></div>
+            <a class="btn btn-secondary" href="/index.html?calc=${encodeURIComponent(p.tool_id)}#liveCalcPanel">Open Calculator</a>
+          </div>
+        `).join("");
+      }
+
+      const purchases = purRes.data || [];
+      const paid = purchases.filter(p => p.status === "paid");
+      document.getElementById("kpiPurchases").textContent = String(paid.length);
+      if (purchases.length) {
+        document.getElementById("purchasesSyncNote").textContent = "Verified records from Supabase purchases.";
+        document.getElementById("purchasesList").innerHTML = purchases.map(p => `
+          <div class="card">
+            <div><span class="badge ${p.status === "paid" ? "ok" : "warn"}">${esc(p.status)}</span><strong>${esc(p.sku)}</strong><p class="sub" style="margin:4px 0 0;">R${esc(p.amount_zar)} ZAR</p></div>
+          </div>
+        `).join("");
+      }
+    }
 
     function applyUser(user) {
+      activeUser = user || null;
       if (user) {
         gate.classList.add("hidden");
         shell.classList.remove("hidden");
@@ -285,17 +405,23 @@
         badge.classList.remove("hidden");
         signOutBtn.classList.remove("hidden");
         document.getElementById("welcomeHeading").textContent = `Welcome back, ${user.email.split("@")[0]}`;
+        hydratePortalData(user).catch(() => {});
       } else if (sb) {
         shell.classList.add("hidden");
         gate.classList.remove("hidden");
         badge.classList.add("hidden");
+        planBadge.classList.add("hidden");
         signOutBtn.classList.add("hidden");
+      } else {
+        renderLocalFallback();
       }
     }
 
     if (sb) {
-      sb.auth.getSession().then(({ data }) => applyUser(data?.session?.user || null)).catch(() => {});
+      sb.auth.getSession().then(({ data }) => applyUser(data?.session?.user || null)).catch(() => renderLocalFallback());
       sb.auth.onAuthStateChange((_ev, s) => applyUser(s?.user || null));
+    } else {
+      renderLocalFallback();
     }
 
     document.getElementById("pSignInBtn").addEventListener("click", async () => {
@@ -309,7 +435,41 @@
       if (error) return pMsg(error.message);
       if (!data?.session) pMsg("Account created — check your email to confirm, then sign in.", "ok");
     });
-    signOutBtn.addEventListener("click", async () => { if (sb) await sb.auth.signOut(); });
+    document.getElementById("pResetBtn").addEventListener("click", async () => {
+      if (!sb) return pMsg("Configure supabaseAnonKey in /js/gbk-config.js first.");
+      const email = pEmail.value.trim();
+      if (!email) return pMsg("Enter your email address first.");
+      const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/portal/` });
+      pMsg(error ? error.message : "Password reset email sent.", error ? "err" : "ok");
+    });
+    signOutBtn.addEventListener("click", async () => { if (sb) await sb.auth.signOut().catch(() => {}); });
+
+    document.getElementById("saveProfileBtn").addEventListener("click", async () => {
+      if (!sb || !activeUser) return profMsg("Sign in to sync profile preferences.", "err");
+      const full_name = document.getElementById("profileName").value.trim();
+      const default_currency = document.getElementById("profileCurrency").value;
+      const { error } = await sb.from("profiles").update({ full_name, default_currency, updated_at: new Date().toISOString() }).eq("id", activeUser.id);
+      if (error) return profMsg(error.message, "err");
+      if (full_name) document.getElementById("welcomeHeading").textContent = `Welcome back, ${full_name}`;
+      profMsg("Profile preferences saved.", "ok");
+    });
+
+    document.getElementById("saveDemoProjectBtn").addEventListener("click", async () => {
+      if (!sb || !activeUser) return;
+      const currency = document.getElementById("profileCurrency").value || "ZAR";
+      const { error } = await sb.from("saved_projects").insert({
+        user_id: activeUser.id,
+        tool_id: "margin",
+        title: "Margin Snapshot",
+        currency,
+        inputs: { cost: 600, price: 1000 },
+        result_summary: "40.0% margin · 66.7% markup"
+      });
+      if (!error) hydratePortalData(activeUser);
+    });
+
+    const initialHash = window.location.hash.replace(/^#/, "");
+    if (VALID_TABS.has(initialHash)) openTab(initialHash, false);
   </script>
 </body>
 </html>
