@@ -3,17 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Global Business Knowledge Academy | GlobalBizKit</title>
-  <meta name="description" content="Practical Knowledge. Real Business Skills. Better Decisions. Explore all 12 pillars of the GlobalBizKit Knowledge Academy connected to calculators, Invoice Studio, and templates." />
-  <link rel="canonical" href="https://globalbiztoolkit.com/academy/index.html" />
-  <script type="application/ld+json">
+  <title>Course Player | Global Biz Toolkit Business Masterclass</title>
+  <meta name="description" content="Interactive course player for the Global Biz Toolkit Business Masterclass with modules, assessments, completion tracking, and certificate view." />
+  <link rel="canonical" href="https://globalbiztoolkit.com/academy/masterclass.html" />
+  <script type="application/ld+json" id="courseSchema">
     {
       "@context": "https://schema.org",
-      "@type": "CollectionPage",
-      "name": "Global Business Knowledge Academy",
-      "url": "https://globalbiztoolkit.com/academy/index.html",
-      "tagline": "Practical Knowledge. Real Business Skills. Better Decisions.",
-      "publisher": {
+      "@type": "Course",
+      "name": "Global Biz Toolkit Business Masterclass",
+      "provider": {
         "@type": "Organization",
         "name": "GlobalBizKit",
         "url": "https://globalbiztoolkit.com/"
@@ -24,226 +22,323 @@
     :root {
       --navy:#0f172a; --slate:#334155; --muted:#64748b; --blue:#2563eb; --blue-dark:#1d4ed8;
       --blue-soft:#eff6ff; --bg:#f8fafc; --surface:#ffffff; --border:#e2e8f0;
-      --ok:#166534; --ok-bg:#dcfce7; --radius:16px;
+      --ok:#166534; --ok-bg:#dcfce7; --err:#991b1b; --err-bg:#fee2e2; --radius:16px;
     }
     * { box-sizing:border-box; }
     html { scroll-behavior:smooth; }
-    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,Arial,sans-serif; background:var(--bg); color:var(--navy); line-height:1.6; }
-    header { position:sticky; top:0; z-index:40; background:rgba(255,255,255,0.96); backdrop-filter:blur(10px); border-bottom:1px solid var(--border); }
-    .nav { max-width:1240px; margin:0 auto; padding:12px 20px; display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; }
-    .brand { display:inline-flex; align-items:center; gap:10px; text-decoration:none; color:var(--navy); font-weight:800; font-size:1.08rem; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,Arial,sans-serif; background:var(--bg); color:var(--navy); line-height:1.68; }
+    .progress-wrap { position:fixed; top:0; left:0; right:0; height:4px; background:#e2e8f0; z-index:60; }
+    .progress-bar { height:100%; width:0%; background:var(--blue); transition:width 0.1s linear; }
+    header { position:sticky; top:4px; z-index:40; background:rgba(255,255,255,0.96); backdrop-filter:blur(10px); border-bottom:1px solid var(--border); }
+    .nav { max-width:1240px; margin:0 auto; padding:12px 20px; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+    .brand { display:inline-flex; align-items:center; gap:10px; text-decoration:none; color:var(--navy); font-weight:800; }
     .brand img { width:32px; height:32px; border-radius:8px; object-fit:contain; }
     .brand span b { color:var(--blue); }
     .nav-links { display:flex; align-items:center; gap:4px; flex-wrap:wrap; }
     .nav-links a { text-decoration:none; color:var(--slate); font-weight:600; font-size:0.9rem; padding:8px 10px; border-radius:8px; }
     .nav-links a:hover, .nav-links a.active { background:var(--blue-soft); color:var(--blue); }
-    .container { max-width:1240px; margin:0 auto; padding:0 20px; }
-    .hero { padding:40px 0 24px; display:grid; grid-template-columns:1.2fr 0.8fr; gap:24px; align-items:start; }
-    @media (max-width:940px) { .hero { grid-template-columns:1fr; } }
-    .eyebrow { display:inline-flex; gap:8px; align-items:center; background:var(--blue-soft); color:var(--blue-dark); border:1px solid #bfdbfe; padding:5px 12px; border-radius:999px; font-size:0.78rem; font-weight:700; }
-    h1 { font-size:clamp(2rem,3.8vw,2.9rem); line-height:1.12; letter-spacing:-0.02em; margin:12px 0 10px; }
-    .tagline { font-size:1.08rem; font-weight:700; color:var(--blue-dark); margin:0 0 8px; }
-    .hero p { color:var(--slate); margin:0 0 18px; }
-    .search-box { display:flex; gap:8px; background:#fff; border:1px solid #cbd5e1; border-radius:12px; padding:6px; }
-    .search-box input { flex:1; border:none; outline:none; padding:8px 12px; font-size:0.95rem; background:transparent; }
-    .btn { display:inline-flex; align-items:center; justify-content:center; min-height:40px; padding:9px 14px; border-radius:10px; font-weight:700; font-size:0.88rem; text-decoration:none; border:1px solid transparent; cursor:pointer; gap:6px; }
+    .layout { max-width:1240px; margin:0 auto; padding:28px 20px 72px; display:grid; grid-template-columns:270px minmax(0,1fr); gap:28px; align-items:start; }
+    @media (max-width:960px) { .layout { grid-template-columns:1fr; } }
+    aside.toc { position:sticky; top:76px; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:18px; }
+    @media (max-width:960px) { aside.toc { position:static; } }
+    .toc h2 { margin:0 0 10px; font-size:0.86rem; text-transform:uppercase; letter-spacing:0.04em; color:var(--muted); }
+    .toc a { display:block; padding:6px 8px; border-radius:8px; text-decoration:none; color:var(--slate); font-size:0.88rem; font-weight:600; }
+    .toc a:hover { background:var(--blue-soft); color:var(--blue); }
+    article.reader { background:var(--surface); border:1px solid var(--border); border-radius:20px; padding:32px; }
+    @media (max-width:640px) { article.reader { padding:20px; } }
+    .crumbs { font-size:0.84rem; color:var(--muted); margin-bottom:10px; }
+    .crumbs a { color:var(--blue); text-decoration:none; font-weight:600; }
+    .meta-row { display:flex; flex-wrap:wrap; gap:10px; align-items:center; font-size:0.85rem; color:var(--muted); margin:10px 0 18px; }
+    .pill { background:var(--blue-soft); color:var(--blue-dark); border:1px solid #bfdbfe; padding:3px 10px; border-radius:999px; font-weight:700; font-size:0.78rem; }
+    .toolbar { display:flex; flex-wrap:wrap; gap:8px; margin:16px 0 24px; padding-bottom:18px; border-bottom:1px solid var(--border); }
+    .btn { display:inline-flex; align-items:center; justify-content:center; min-height:38px; padding:8px 14px; border-radius:10px; font-weight:700; font-size:0.86rem; text-decoration:none; border:1px solid transparent; cursor:pointer; gap:6px; }
     .btn-primary { background:var(--blue); color:#fff; }
     .btn-primary:hover { background:var(--blue-dark); }
     .btn-secondary { background:#fff; color:var(--navy); border-color:#cbd5e1; }
     .btn-secondary:hover { background:#f1f5f9; }
-    .btn-sm { min-height:34px; padding:6px 11px; font-size:0.82rem; }
-    .pathway-card { background:var(--surface); border:1px solid var(--border); border-radius:18px; padding:22px; }
-    .pathway-card h2 { margin:0 0 6px; font-size:1.15rem; }
-    .step-list { list-style:none; padding:0; margin:12px 0 0; display:grid; gap:8px; font-size:0.88rem; color:var(--slate); }
-    .step-list li { background:var(--bg); border:1px solid var(--border); border-radius:10px; padding:10px 12px; display:flex; justify-content:space-between; gap:8px; align-items:center; }
-    .step-list strong { color:var(--navy); }
-    .toolbar { display:flex; gap:8px; flex-wrap:wrap; margin:16px 0 20px; }
-    .chip { background:#fff; border:1px solid #cbd5e1; color:var(--slate); border-radius:999px; padding:6px 13px; font-size:0.83rem; font-weight:700; cursor:pointer; }
-    .chip.active { background:var(--blue); border-color:var(--blue); color:#fff; }
-    .pillars-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; margin-bottom:44px; }
-    @media (max-width:860px) { .pillars-grid { grid-template-columns:1fr; } }
-    .pillar-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:22px; display:flex; flex-direction:column; justify-content:space-between; gap:14px; }
-    .pillar-top { display:flex; justify-content:space-between; align-items:center; gap:8px; }
-    .pillar-num { font-size:0.75rem; font-weight:800; text-transform:uppercase; color:var(--blue); letter-spacing:0.04em; }
-    .level-pill { font-size:0.75rem; font-weight:700; padding:3px 9px; border-radius:999px; background:#f1f5f9; color:var(--slate); }
-    .pillar-card h3 { margin:4px 0 4px; font-size:1.2rem; }
-    .topics { margin:10px 0 0; padding-left:18px; color:var(--slate); font-size:0.88rem; columns:2; column-gap:18px; }
-    @media (max-width:540px) { .topics { columns:1; } }
-    .topics li { break-inside:avoid; margin-bottom:3px; }
-    .meta-strip { display:flex; flex-wrap:wrap; gap:8px; font-size:0.8rem; color:var(--muted); padding-top:10px; border-top:1px solid var(--border); }
-    .card-actions { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
-    .standards-box { background:var(--surface); border:1px solid var(--border); border-radius:18px; padding:24px; margin-bottom:44px; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
-    @media (max-width:860px) { .standards-box { grid-template-columns:1fr; } }
-    .standards-box h3 { margin:0 0 6px; font-size:1rem; }
-    .standards-box p { margin:0; font-size:0.88rem; color:var(--slate); }
-    footer { border-top:1px solid var(--border); background:#fff; padding:28px 0 40px; color:var(--slate); font-size:0.88rem; }
-    .muted { color:var(--muted); font-size:0.85rem; }
+    h1 { margin:4px 0 8px; font-size:clamp(1.75rem,3.4vw,2.45rem); line-height:1.15; }
+    h2.sec { margin:28px 0 10px; font-size:1.35rem; scroll-margin-top:84px; }
+    .callout { background:var(--blue-soft); border:1px solid #bfdbfe; border-radius:12px; padding:14px 16px; margin:16px 0; font-size:0.92rem; color:#1e3a8a; }
+    .warn { background:#fffbeb; border:1px solid #fde68a; border-radius:12px; padding:14px 16px; margin:16px 0; font-size:0.9rem; color:#78350f; }
+    .modules-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin:12px 0 18px; }
+    @media (max-width:640px) { .modules-grid { grid-template-columns:1fr; } }
+    .mod-card { background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:12px 14px; font-size:0.88rem; }
+    .mod-card strong { display:block; color:var(--navy); margin-bottom:2px; }
+    table { width:100%; border-collapse:collapse; margin:14px 0; font-size:0.9rem; }
+    th, td { border:1px solid var(--border); padding:10px 12px; text-align:left; }
+    th { background:var(--bg); }
+    .check-list { list-style:none; padding:0; margin:10px 0 18px; display:grid; gap:8px; }
+    .check-list label { display:flex; gap:10px; align-items:flex-start; background:var(--bg); border:1px solid var(--border); border-radius:10px; padding:10px 12px; font-size:0.9rem; cursor:pointer; }
+    .quiz-box { background:var(--bg); border:1px solid var(--border); border-radius:14px; padding:18px; margin-top:16px; }
+    .quiz-opt { display:flex; gap:8px; align-items:center; margin:8px 0; font-size:0.92rem; cursor:pointer; }
+    .feedback { margin-top:10px; padding:10px 12px; border-radius:10px; font-size:0.88rem; font-weight:700; display:none; }
+    .feedback.ok { display:block; background:var(--ok-bg); color:var(--ok); }
+    .feedback.err { display:block; background:var(--err-bg); color:var(--err); }
+    .cert-box { margin-top:18px; border:2px dashed #93c5fd; background:#f8fafc; border-radius:16px; padding:20px; display:none; }
+    .cert-box.show { display:block; }
+    .course-nav { display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-top:30px; padding-top:20px; border-top:1px solid var(--border); }
+    .muted { color:var(--muted); font-size:0.86rem; }
+    @media print {
+      .progress-wrap, header, aside.toc, .toolbar, .course-nav, #shareStatus { display:none !important; }
+      .layout { grid-template-columns:1fr; padding:0; }
+      article.reader { border:none; padding:0; }
+    }
   </style>
 </head>
 <body>
+  <div class="progress-wrap" aria-hidden="true"><div class="progress-bar" id="readProgress"></div></div>
   <header>
     <div class="nav">
-      <a class="brand" href="../index.html"><img src="../logo.png" alt="GlobalBizKit logo" onerror="this.style.display='none'" /><span>Global<b>BizKit</b></span></a>
+      <a class="brand" href="/index.html"><img src="/logo.png" alt="GlobalBizKit logo" onerror="this.style.display='none'" /><span>Global<b>BizKit</b></span></a>
       <nav class="nav-links" aria-label="Primary navigation">
-        <a href="../index.html#tools">Tools</a>
-        <a href="../invoice-studio.html">Invoice Studio</a>
-        <a href="index.html" class="active">Academy</a>
-        <a href="../resources/index.html">Resources</a>
-        <a href="../pricing.html">Pricing</a>
-        <a href="../shop.html">Shop</a>
-        <a href="../contact.html">Contact</a>
+        <a href="/index.html#tools">Tools</a>
+        <a href="/invoice-studio.html">Invoice Studio</a>
+        <a href="/academy/index.html" class="active">Masterclass</a>
+        <a href="/academy/case-studies.html">Case Studies</a>
+        <a href="/resources/index.html">Resources</a>
+        <a href="/pricing.html">Pricing</a>
+        <a href="/shop.html">Shop</a>
+        <a href="/contact.html">Contact</a>
       </nav>
-      <a class="btn btn-primary btn-sm" href="../invoice-studio.html">Open Workspace</a>
+      <select id="courseJump" aria-label="Jump to course" style="padding:7px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:0.85rem;font-weight:600;"></select>
     </div>
   </header>
 
-  <main class="container">
-    <section class="hero">
-      <div>
-        <span class="eyebrow">12 PILLARS · LONG-FORM MASTERCLASSES · ZAR DEFAULT</span>
-        <h1>Global Business Knowledge Academy</h1>
-        <p class="tagline">Practical Knowledge. Real Business Skills. Better Decisions.</p>
-        <p>Structured masterclasses (3,000–6,000 words per flagship guide) wired directly to GlobalBizKit calculators, Invoice Studio, and downloadable templates—with country-aware notes for South Africa (ZAR/SARS/CIPC) and international markets.</p>
-        <div class="search-box">
-          <input id="academySearch" type="search" placeholder="Search pillars, topics (e.g. tenders, cash flow, SOPs, franchising, automotive)..." aria-label="Search Academy pillars and topics" />
-          <button class="btn btn-primary btn-sm" type="button" id="clearSearchBtn">Reset</button>
-        </div>
-        <div class="muted" style="margin-top:8px;">Saved bookmarks: <span id="bookmarkCount">0</span> · Last reviewed: 2026-12</div>
+  <div class="layout">
+    <aside class="toc" aria-label="Table of contents">
+      <h2>Course Contents</h2>
+      <a href="#sec-overview">1. Overview &amp; Outcomes</a>
+      <a href="#sec-syllabus">2. Module Syllabus</a>
+      <a href="#sec-example">3. Worked ZAR Example</a>
+      <a href="#sec-project">4. Final Project &amp; Controls</a>
+      <a href="#sec-checklist">5. Completion Checklist</a>
+      <a href="#sec-quiz">6. Final Assessment</a>
+      <a href="#sec-tools">7. Resources &amp; Certificate</a>
+    </aside>
+
+    <article class="reader">
+      <div class="crumbs"><a href="/index.html">Home</a> / <a href="/academy/index.html">Masterclass</a> / <span id="crumbCourse">Course 01</span></div>
+      <h1 id="mcTitle">Loading Course...</h1>
+      <p class="muted" style="margin:0;font-weight:700;color:var(--blue-dark);">Learn the Business. Master the Numbers. Build for Growth.</p>
+      <div class="meta-row">
+        <span class="pill" id="mcLevel">Foundational</span>
+        <span id="mcModulesMeta">10 Modules · 3–6 lessons each</span>
+        <span>·</span>
+        <span>Reviewed 2026-12</span>
+        <span>·</span>
+        <span>ZAR Default</span>
       </div>
 
-      <aside class="pathway-card" aria-label="Recommended learning pathway">
-        <h2>Recommended Learning Pathway</h2>
-        <p class="muted" style="margin:0;">Progress from foundations to commercial execution.</p>
-        <ol class="step-list">
-          <li><span><strong>Stage 1:</strong> Foundations &amp; Capital</span><a class="btn btn-secondary btn-sm" href="masterclass.html?pillar=1">Start</a></li>
-          <li><span><strong>Stage 2:</strong> Finance, Cash Flow &amp; Billing</span><a class="btn btn-secondary btn-sm" href="masterclass.html?pillar=2">Start</a></li>
-          <li><span><strong>Stage 3:</strong> Acquisition, SOPs &amp; Tenders</span><a class="btn btn-secondary btn-sm" href="masterclass.html?pillar=6">Start</a></li>
-          <li><span><strong>Stage 4:</strong> Scaling, Trade &amp; Playbooks</span><a class="btn btn-secondary btn-sm" href="masterclass.html?pillar=12">Start</a></li>
-        </ol>
-      </aside>
-    </section>
-
-    <div class="toolbar" id="levelFilters">
-      <button class="chip active" type="button" data-level="all">All 12 Pillars</button>
-      <button class="chip" type="button" data-level="Foundations">Foundations</button>
-      <button class="chip" type="button" data-level="Operations">Operations &amp; HR</button>
-      <button class="chip" type="button" data-level="Growth">Growth &amp; Digital</button>
-      <button class="chip" type="button" data-level="Compliance">Risk, Trade &amp; Tenders</button>
-      <button class="chip" type="button" data-level="Industry">Industry Playbooks</button>
-      <button class="chip" type="button" data-level="bookmarks">Bookmarked</button>
-    </div>
-
-    <section class="pillars-grid" id="pillarsGrid" aria-label="Academy pillars"></section>
-
-    <section class="standards-box" aria-label="Editorial and fact-checking standards">
-      <div>
-        <h3>Editorial &amp; Verification Rule</h3>
-        <p>Every masterclass distinguishes verified facts from worked illustrations, avoids fabricated statistics, and dates regulatory/tax notes by jurisdiction.</p>
+      <div class="toolbar">
+        <button class="btn btn-primary btn-sm" type="button" id="bookmarkBtn">Bookmark Course</button>
+        <button class="btn btn-secondary btn-sm" type="button" id="printBtn">Print / Save PDF</button>
+        <button class="btn btn-secondary btn-sm" type="button" id="shareBtn">Copy Share Link</button>
+        <a class="btn btn-secondary btn-sm" href="/academy/index.html">All 15 Courses</a>
       </div>
-      <div>
-        <h3>Tool-Connected Learning</h3>
-        <p>Pricing guides link to margin/hourly calculators, invoicing guides link to Invoice Studio, and procurement guides link to quotation/proposal packs.</p>
-      </div>
-      <div>
-        <h3>Commercial Integrity</h3>
-        <p>Completing a procurement or tender guide does not guarantee a contract award; all calculations require professional reconciliation.</p>
-      </div>
-    </section>
-  </main>
+      <div id="shareStatus" class="muted" role="status" style="margin:-14px 0 18px;"></div>
 
-  <footer>
-    <div class="container" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;">
-      <span><strong>GlobalBizKit Academy</strong> · ZAR default · Verified templates in <a href="../resources/index.html">Resource Library</a>.</span>
-      <span><a href="../index.html">Home</a> · <a href="../shop.html">Shop</a> · <a href="../pricing.html">Pricing</a> · <a href="../contact.html">Contact</a></span>
-    </div>
-  </footer>
+      <h2 class="sec" id="sec-overview">1. Overview &amp; Outcomes</h2>
+      <p id="mcAudience"></p>
+      <p id="mcIntro"></p>
+      <div class="callout" id="mcJurisdiction"></div>
+
+      <h2 class="sec" id="sec-syllabus">2. Module-by-Module Syllabus</h2>
+      <div class="modules-grid" id="mcModules"></div>
+
+      <h2 class="sec" id="sec-example">3. Worked ZAR Example</h2>
+      <p id="mcExampleIntro"></p>
+      <table>
+        <thead>
+          <tr><th>Line Item</th><th>ZAR Basis (Default)</th><th>Operational Notes</th></tr>
+        </thead>
+        <tbody id="mcTableBody"></tbody>
+      </table>
+
+      <h2 class="sec" id="sec-project">4. Final Project &amp; Controls</h2>
+      <div class="callout" id="mcProjectBox"></div>
+      <ul id="mcMistakes"></ul>
+      <div class="warn"><strong>Governance Note:</strong> Figures above are worked illustrations, not live market statistics. Completion certificates issued here are internal course-completion records, not accredited qualifications or guarantees of tender awards.</div>
+
+      <h2 class="sec" id="sec-checklist">5. Completion Checklist</h2>
+      <ul class="check-list" id="mcChecklist"></ul>
+
+      <h2 class="sec" id="sec-quiz">6. Final Assessment</h2>
+      <div class="quiz-box">
+        <div id="quizQuestion" style="font-weight:700;"></div>
+        <div id="quizOptions"></div>
+        <button class="btn btn-primary btn-sm" type="button" id="quizCheckBtn" style="margin-top:8px;">Submit Assessment</button>
+        <div id="quizFeedback" class="feedback" role="status"></div>
+      </div>
+
+      <h2 class="sec" id="sec-tools">7. Resources &amp; Certificate</h2>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;">
+        <a class="btn btn-primary btn-sm" id="mcToolLink" href="/index.html#liveCalcPanel">Open Calculator</a>
+        <a class="btn btn-secondary btn-sm" id="mcResLink" href="/resources/index.html">Download Templates</a>
+        <a class="btn btn-secondary btn-sm" href="/academy/case-studies.html">Case Studies</a>
+        <a class="btn btn-secondary btn-sm" href="/shop.html#business-in-a-box">Business-in-a-Box (R399)</a>
+      </div>
+
+      <div class="cert-box" id="certBox">
+        <div style="font-size:0.78rem;font-weight:800;text-transform:uppercase;color:var(--blue);">Internal Completion Record (Non-Accredited)</div>
+        <h3 style="margin:6px 0 4px;">Certificate of Course Completion</h3>
+        <p id="certText" style="margin:0 0 12px;color:var(--slate);"></p>
+        <button class="btn btn-primary btn-sm" type="button" onclick="window.print()">Print / Save Certificate PDF</button>
+      </div>
+
+      <div class="course-nav">
+        <a class="btn btn-secondary" id="prevCourseLink" href="/academy/masterclass.html?course=15">← Previous Course</a>
+        <a class="btn btn-primary" id="nextCourseLink" href="/academy/masterclass.html?course=2">Next Course →</a>
+      </div>
+    </article>
+  </div>
 
   <script>
-    const PILLARS = [
-      { id:1, group:"Foundations", level:"Foundational", title:"Entrepreneurship and Business Foundations", toolLabel:"Startup Cost Estimator", toolHref:"../index.html#liveCalcPanel", templateHref:"../resources/index.html#business-plan", topics:["Profitable opportunities","Idea validation","Market research","Competitor analysis","Business models","Business plans","Startup capital","Lean launch","Informal to structured","Sustainability"] },
-      { id:2, group:"Foundations", level:"Core Finance", title:"Business Finance and Accounting", toolLabel:"Cash Flow Calculator", toolHref:"../index.html#liveCalcPanel", templateHref:"../resources/index.html#finance", topics:["Income statements","Balance sheets","Cash flow management","Profit vs. revenue","Gross vs. net profit","Working capital","Budgeting & forecasting","Cost control","Break-even","Financial ratios","Debt management","Reporting & health"] },
-      { id:3, group:"Growth", level:"Commercial", title:"Sales, Marketing and Customer Acquisition", toolLabel:"ROI & CAC Calculators", toolHref:"../index.html#liveCalcPanel", templateHref:"../resources/index.html#marketing", topics:["Marketing strategy","Customer behaviour","Segmentation","Brand building","Digital marketing","SEO","Social media","Email marketing","WhatsApp business","Sales funnels","Lead generation","Retention & pricing"] },
-      { id:4, group:"Operations", level:"Operational", title:"Business Operations and Management", toolLabel:"Stock Reorder Calculator", toolHref:"../index.html#liveCalcPanel", templateHref:"../resources/index.html#sop", topics:["SOPs","Process management","Inventory management","Procurement","Supplier management","Quality control","Productivity","Customer service","Business continuity","Operational risk","Internal controls","Performance management"] },
-      { id:5, group:"Operations", level:"Leadership", title:"Human Resources and Leadership", toolLabel:"Employee Cost Calculator", toolHref:"../index.html#liveCalcPanel", templateHref:"../resources/index.html#hr", topics:["Recruitment","Onboarding","Job descriptions","Performance management","Productivity","Leadership","Conflict resolution","Workplace policies","Staff development","Team management","Retention (country-aware)"] },
-      { id:6, group:"Compliance", level:"Applied B2B", title:"Procurement, Tenders and Corporate Supply", toolLabel:"Invoice Studio Quotes", toolHref:"../invoice-studio.html", templateHref:"../resources/index.html#tenders", topics:["Procurement mechanics","RFQs & RFPs","Tender opportunities","Supplier registration","Compliance documents","Quotations","Tender requirements","Bid preparation","Pricing a tender","Due diligence","Contract management","Corporate relationships"] },
-      { id:7, group:"Growth", level:"Digital", title:"Digital Business and E-commerce", toolLabel:"Profit Margin Calculator", toolHref:"../index.html#liveCalcPanel", templateHref:"../resources/index.html#finance", topics:["Online launch","Website architecture","E-commerce models","Online payments","Product sourcing","Dropshipping","Digital products","Affiliate marketing","Acquisition","Monetisation","Cybersecurity","Digital transformation"] },
-      { id:8, group:"Growth", level:"Executive", title:"Business Strategy and Growth", toolLabel:"Business Growth Calculator", toolHref:"../index.html#liveCalcPanel", templateHref:"../resources/index.html#business-plan", topics:["Growth strategies","Competitive advantage","Strategic planning","Market expansion","Franchising","Partnerships","Valuation","M&A","Scaling operations","Succession","Owner-independent systems"] },
-      { id:9, group:"Foundations", level:"Advisory", title:"Freelancing and Professional Services", toolLabel:"Freelance Hourly Rate", toolHref:"../index.html#liveCalcPanel", templateHref:"../invoice-studio.html", topics:["Consulting setup","Client acquisition","Fee setting","Proposals","Service packages","Client management","Contracting","Personal branding","Portfolio","Freelance finances"] },
-      { id:10, group:"Compliance", level:"Governance", title:"Risk, Compliance and Business Protection", toolLabel:"Break-Even Calculator", toolHref:"../index.html#liveCalcPanel", templateHref:"../resources/index.html#risk", topics:["Enterprise risk","Risk assessments","Fraud prevention","Internal controls","Cybersecurity","Data protection","Contractual risk","Supplier risks","Insurance","Continuity planning"] },
-      { id:11, group:"Compliance", level:"Cross-Border", title:"International Business and Trade", toolLabel:"VAT / Tax Calculator", toolHref:"../index.html#liveCalcPanel", templateHref:"../resources/index.html#procurement", topics:["Market entry","Importing & exporting","International payments","FX exposure","Cross-border logistics","Trade documentation","Foreign suppliers","Customs & duties","Global expansion"] },
-      { id:12, group:"Industry", level:"Playbooks", title:"Industry-Specific Business Playbooks", toolLabel:"Open Invoice Studio", toolHref:"../invoice-studio.html", templateHref:"../resources/index.html#sop", topics:["Automotive workshops","Retail","Wholesale & distribution","Construction","Beauty & personal care","Food businesses","Transport & logistics","Agriculture","Cleaning","Security","Professional services","Manufacturing"] }
+    const COURSES = [
+      { id:1, level:"Foundational", modules:10, title:"The Complete Entrepreneurship Masterclass", audience:"First-time founders, informal traders formalising operations, and business students.", intro:"Move from opportunity screening and validation to a structured launch plan and sustainable operating model.", jurisdiction:"South Africa (CIPC/SARS) notes shown alongside international equivalents; verify current filings on 2026-12-26.", project:"Produce a complete business launch plan with validated ICP, startup capital budget, and 90-day milestones.", rows:[["Fixed Monthly Overhead","R15,000","Rent, core software, utilities"],["Variable Cost / Job","R300","Materials & consumables"],["Target Price / Job","R800","R500 contribution margin"],["Break-Even Volume","30 jobs/month","Before net profit"]], mistakes:["Launching before confirming paid demand","Mixing personal and company accounts","Under-budgeting 90-day runway"], quiz:{ q:"What must be validated before committing major startup capital?", opts:["Buyer demand & unit contribution margin","Custom signage","Long-term retainers"], ans:0, ok:"Passed — unit economics and demand anchor survival.", err:"Not quite — confirm demand and contribution margin first." }, toolLabel:"Startup Estimator", toolHref:"/index.html?calc=startup-cost#liveCalcPanel", resHref:"/resources/index.html#business-plan" },
+      { id:2, level:"Core Finance", modules:10, title:"Business Finance and Financial Management", audience:"SME owners, finance leads, and operators managing cash flow and budgets.", intro:"Connect income statements, balance sheets, working capital, and ratios to real cash decisions.", jurisdiction:"ZAR default with 15% VAT reference where applicable; reconcile with a qualified accountant.", project:"Develop a 12-month financial plan covering revenue, COGS, overhead, and cash buffers.", rows:[["Opening Cash","R20,000","Verified bank balance"],["Collected Cash","R85,000","Excludes overdue receivables"],["Outflows & Tax Reserve","R74,000","Suppliers, payroll, VAT set-aside"],["Closing Cash","R31,000","+R11,000 movement"]], mistakes:["Spending collected tax as operating cash","Ignoring 30/60/90-day debtor ageing","Relying on profit without cash forecasts"], quiz:{ q:"Why can a profitable firm still face a cash crunch?", opts:["Slow collections & upfront inventory","Too many templates","Logo file size"], ans:0, ok:"Passed — timing gaps drive liquidity risk.", err:"Review working capital and debtor ageing." }, toolLabel:"Cash Flow Calculator", toolHref:"/index.html?calc=cashflow#liveCalcPanel", resHref:"/resources/index.html#finance" },
+      { id:3, level:"Executive", modules:9, title:"Business Strategy and Management", audience:"Founders, directors, and managers building competitive positioning.", intro:"Apply SWOT, PESTLE, Porter's Five Forces, and execution cadences to measurable goals.", jurisdiction:"Strategic frameworks are universal; regulatory drivers vary by country.", project:"Develop a complete business strategy with 12-month KPIs and ownership.", rows:[["Core Segment","SME & Fleet","Defensible service scope"],["Target Gross Margin","55%","Protected by SOPs"],["Quarterly Review","4 cycles/yr","Adjusting channels & costs"]], mistakes:["Writing strategy decks with no owners","Chasing every market segment at once","Skipping post-mortem reviews"], quiz:{ q:"What turns a strategy framework into execution?", opts:["Assigned owners, KPIs & review cadence","Slide animations","Generic mission slogans"], ans:0, ok:"Passed — accountability makes strategy real.", err:"Strategy requires owners and measurable KPIs." }, toolLabel:"Growth Calculator", toolHref:"/index.html?calc=growth#liveCalcPanel", resHref:"/resources/index.html#business-plan" },
+      { id:4, level:"Commercial", modules:10, title:"Sales and Marketing Mastery", audience:"Growth leads, founders, and agencies building repeatable acquisition.", intro:"Align segmentation, branding, funnels, WhatsApp/email retention, and CAC payback.", jurisdiction:"Messaging and data consent rules apply (e.g. POPIA, GDPR, CAN-SPAM).", project:"Create a 90-day marketing and sales plan with channel budgets and KPIs.", rows:[["Channel Spend","R4,500","Search + follow-up"],["New Customers","6","R750 CAC"],["Gross LTV","R3,750","5:1 gross ratio"]], mistakes:["Scaling ads before fixing conversion","Sending unsolicited bulk messages","Discounting core prices instead of bundling"], quiz:{ q:"What anchors healthy ad spend?", opts:["CAC relative to gross-profit LTV & payback","Follower count","Post frequency alone"], ans:0, ok:"Passed — payback and margin govern scale.", err:"Compare CAC against gross-profit LTV." }, toolLabel:"ROI & CAC Calculators", toolHref:"/index.html?calc=roi#liveCalcPanel", resHref:"/resources/index.html#marketing" },
+      { id:5, level:"Applied B2B", modules:10, title:"Procurement and Tender Management", audience:"Suppliers preparing RFQs, RFPs, compliance packs, and commercial bids.", intro:"Structure bid pricing, compliance checks, supplier scoring, and contract risk controls.", jurisdiction:"Rules vary by buyer and jurisdiction; completing this course never guarantees a tender award.", project:"Prepare a simulated professional tender submission with BOQ and compliance checklist.", rows:[["Direct Costs","R62,000","Verified quotes"],["Contingency & SLA","R6,500","Risk & logistics buffer"],["Margin (18%)","R15,050","Protected floor"],["Bid Total","R83,550","Auditable submission"]], mistakes:["Under-bidding just to win volume","Missing mandatory declarations","Ignoring penalty/SLA clauses"], quiz:{ q:"What protects margins on a tender bid?", opts:["Itemised costing, contingencies & floor","Guessing competitor prices","Skipping SLA review"], ans:0, ok:"Passed — disciplined costing prevents loss bids.", err:"Anchor bids on itemized costs and risks." }, toolLabel:"Invoice Studio Quotes", toolHref:"/invoice-studio.html", resHref:"/resources/index.html#tenders" },
+      { id:6, level:"Operational", modules:9, title:"Business Operations and Process Management", audience:"Operations managers, workshop owners, and team leads.", intro:"Standardise SOPs, reorder points, QA checks, and business continuity.", jurisdiction:"Internal SOPs are universal; safety/licensing rules are jurisdiction-specific.", project:"Design an operational management system with core SOPs and reorder controls.", rows:[["Daily Usage","4 units","30-day average"],["Lead Time","7 days","Supplier transit"],["Safety Stock","10 units","Spike buffer"],["Reorder Point","38 units","PO trigger"]], mistakes:["Relying on tribal knowledge","Ordering without lead-time buffers","Skipping handover QA"], quiz:{ q:"Reorder point equals demand × lead time plus:", opts:["Safety stock","Ad budget","Share capital"], ans:0, ok:"Passed — buffers absorb variance.", err:"Include safety stock in reorder points." }, toolLabel:"Stock Reorder Calculator", toolHref:"/index.html?calc=reorder#liveCalcPanel", resHref:"/resources/index.html#sop" },
+      { id:7, level:"Leadership", modules:9, title:"Leadership and Human Resource Management", audience:"Managers hiring, onboarding, and retaining staff.", intro:"Build scorecards, onboarding checklists, feedback loops, and full CTC budgets.", jurisdiction:"Verify local labour laws, statutory deductions, and leave rules before issuing contracts.", project:"Build a practical HR management framework with onboarding and review templates.", rows:[["Base Salary","R18,000","Gross pay"],["On-Costs (15%)","R2,700","Statutory & allowances"],["Total CTC","R20,700","Monthly commitment"]], mistakes:["Budgeting base pay without on-costs","Unclear expectations at hiring","Delayed performance coaching"], quiz:{ q:"What should hiring budgets include?", opts:["Base salary plus employer on-costs","Net pay only","Hoped-for bonuses"], ans:0, ok:"Passed — total CTC reflects real cost.", err:"Include employer statutory/on-costs." }, toolLabel:"Employee Cost Calculator", toolHref:"/index.html?calc=emp-cost#liveCalcPanel", resHref:"/resources/index.html#hr" },
+      { id:8, level:"Governance", modules:9, title:"Business Risk and Fraud Management", audience:"Founders, risk officers, and operators safeguarding assets.", intro:"Identify, score, and mitigate financial, cyber, supplier, and operational risks.", jurisdiction:"Data protection and insurance mandates vary by jurisdiction.", project:"Produce a business risk register and mitigation plan with owners and review dates.", rows:[["Payout Controls","Dual check","Prevents unauthorised transfers"],["Backups","3-2-1 tested","Recovery verified"],["Access","Least privilege","Revoke leavers fast"]], mistakes:["Sharing admin passwords","Skipping vendor SLAs","Ignoring insurance exclusions"], quiz:{ q:"Which control best deters payment fraud?", opts:["Segregation of duties & verification","Disabling logs","Shared admin login"], ans:0, ok:"Passed — separation of duties is foundational.", err:"Use verification and least privilege." }, toolLabel:"Break-Even Calculator", toolHref:"/index.html?calc=breakeven#liveCalcPanel", resHref:"/resources/index.html#risk" },
+      { id:9, level:"Digital", modules:10, title:"Digital Business and E-commerce", audience:"Online merchants, creators, and digital-product operators.", intro:"Align checkout currency, payment security, fulfilment, and retention.", jurisdiction:"Payment rails (e.g. ZAR on Paystack) depend on merchant setup.", project:"Develop a complete digital business launch strategy with checkout and security checks.", rows:[["Bundle Price","R399 once-off","Verified delivery"],["Settlement Currency","ZAR","Matches gateway"],["Support SLA","Written","Receipt & dispute path"]], mistakes:["Client-side unlock links for paid files","Currency mismatches at checkout","Skipping mobile checkout tests"], quiz:{ q:"When should paid files unlock?", opts:["After server-side payment verification","On button click","Via query string"], ans:0, ok:"Passed — verify payment server-side.", err:"Never trust client-side redirects." }, toolLabel:"Margin Calculator", toolHref:"/index.html?calc=margin#liveCalcPanel", resHref:"/resources/index.html#finance" },
+      { id:10, level:"Scaling", modules:10, title:"Business Growth and Scaling", audience:"Operators expanding capacity, branches, partnerships, or valuation readiness.", intro:"Scale through delegation, automation, recurring revenue, and clean records.", jurisdiction:"Valuation and M&A structures require qualified legal/tax advice.", project:"Create a three-year business growth plan with capacity and cash triggers.", rows:[["Base Revenue","R50,000/mo","Verified baseline"],["Growth Rate","10%/period","Disciplined expansion"],["12-Period Target","R156,921","Backed by capacity"]], mistakes:["Hiring ahead of repeatable demand","Mixing personal/business ledgers","Key-person bottlenecks"], quiz:{ q:"What strengthens valuation readiness?", opts:["Documented SOPs & clean books","Manual owner approvals","Unrecorded cash"], ans:0, ok:"Passed — verifiable systems reduce risk.", err:"Auditable systems support valuation." }, toolLabel:"Growth Calculator", toolHref:"/index.html?calc=growth#liveCalcPanel", resHref:"/resources/index.html#business-plan" },
+      { id:11, level:"Accounting", modules:9, title:"Accounting for Business Owners", audience:"Owners and bookkeepers preparing monthly management accounts.", intro:"Master AP/AR, bank reconciliations, journals, and month-end close checklists.", jurisdiction:"Accounting standards and tax deadlines depend on jurisdiction.", project:"Produce a sample monthly management accounts pack with reconciliation notes.", rows:[["Bank vs. Ledger","Reconciled","Explain every timing diff"],["AR Ageing","Tracked","7 / 14 / 30 / 60+ days"],["Close Deadline","Day 5","Monthly review"]], mistakes:["Skipping bank reconciliations","Booking unverified estimates","Leaving suspense accounts open"], quiz:{ q:"What confirms ledger accuracy each month?", opts:["Bank reconciliation","Guessing balances","Deleting old entries"], ans:0, ok:"Passed — reconciliation anchors reporting.", err:"Always reconcile bank to ledger." }, toolLabel:"Invoice Studio", toolHref:"/invoice-studio.html", resHref:"/resources/index.html#finance" },
+      { id:12, level:"Cross-Border", modules:9, title:"International Trade and Global Business", audience:"Importers, exporters, and cross-border service providers.", intro:"Manage FX exposure, Incoterms, customs documents, and cross-border collections.", jurisdiction:"Duties, tariffs, and FX controls depend on origin and destination.", project:"Develop an international market entry plan with landed-cost and FX rules.", rows:[["Currency Basis","Explicit","State FX & due date"],["Transfer Fees","Allocated","Clear payer rule"],["Docs","Complete","Invoice & packing list"]], mistakes:["Ambiguous bank-fee allocation","Ignoring duties in landed cost","Shipping before payment terms"], quiz:{ q:"What reduces cross-border billing disputes?", opts:["Explicit currency, fees & terms","Assuming flat FX rates","Omitting invoice IDs"], ans:0, ok:"Passed — clear terms prevent friction.", err:"Specify currency and fee allocation." }, toolLabel:"VAT / Tax Calculator", toolHref:"/index.html?calc=vat#liveCalcPanel", resHref:"/resources/index.html#procurement" },
+      { id:13, level:"Advisory", modules:9, title:"Business Consulting and Professional Services", audience:"Consultants, studios, and independent specialists.", intro:"Productise retainers, set hourly floors, write SOWs, and protect IP/revisions.", jurisdiction:"Contracting and IP terms should match local commercial law.", project:"Develop a professional consulting business proposal with scope and deposit terms.", rows:[["Income + Overhead","R480,000","Annual target"],["Billable Hours","1,200 hrs","25/wk × 48 wks"],["Hourly Floor","R400/hr","Before tax/buffer"]], mistakes:["Starting without a deposit","Unlimited revision loops","Ignoring admin overhead"], quiz:{ q:"Why divide by billable hours instead of 2,080?", opts:["Non-billable time lowers capacity","Rounding error","Higher optics"], ans:0, ok:"Passed — utilisation sets real rates.", err:"Account for non-billable hours." }, toolLabel:"Hourly Rate Calculator", toolHref:"/index.html?calc=hourly#liveCalcPanel", resHref:"/resources/index.html#tenders" },
+      { id:14, level:"Analytics", modules:10, title:"Business Intelligence and Data-Driven Decision Making", audience:"Founders, analysts, and managers building KPI dashboards.", intro:"Design clean KPIs, sales/finance reporting, and weekly operational reviews.", jurisdiction:"Data governance and privacy rules apply to customer metrics.", project:"Build a sample business performance dashboard with definitions and cadence.", rows:[["Leading KPI","Quotes sent","Pipeline health"],["Lagging KPI","Collected cash","Liquidity"],["Data Check","Weekly","Source-verified"]], mistakes:["Tracking vanity metrics without actions","Inconsistent date definitions","Unverified spreadsheet edits"], quiz:{ q:"What makes a business dashboard useful?", opts:["Actionable KPIs & consistent definitions","Maximum chart colours","Raw uncleaned dumps"], ans:0, ok:"Passed — clarity drives decisions.", err:"Focus on actionable, consistent KPIs." }, toolLabel:"Open Workspace", toolHref:"/invoice-studio.html", resHref:"/resources/index.html#finance" },
+      { id:15, level:"Oversight", modules:9, title:"Corporate Governance and Business Compliance", audience:"Directors, founders, and compliance leads formalising oversight.", intro:"Establish board/management accountability, ethical codes, policy reviews, and audits.", jurisdiction:"Statutory filings and governance codes vary by country.", project:"Develop a governance and compliance framework with an annual review calendar.", rows:[["Policy Cycle","Annual","Dated & owned"],["Conflicts","Disclosed","Register maintained"],["Audit Trail","Archived","Invoices & approvals"]], mistakes:["Treating policies as shelfware","Missing review dates","Unclear escalation paths"], quiz:{ q:"What keeps compliance current?", opts:["Named owners & scheduled reviews","One-time copy-paste","Verbal rules"], ans:0, ok:"Passed — scheduled reviews prevent drift.", err:"Assign owners and review dates." } }
     ];
 
     const BM_KEY = "gbk_academy_bookmarks_v1";
-    let activeGroup = "all";
+    const params = new URLSearchParams(window.location.search);
+    const rawId = Number(params.get("course") || params.get("pillar") || 1);
+    const courseId = Number.isFinite(rawId) ? Math.min(15, Math.max(1, rawId)) : 1;
+    const course = COURSES.find(c => c.id === courseId) || COURSES[0];
+
     const getBookmarks = () => { try { return JSON.parse(localStorage.getItem(BM_KEY) || "[]"); } catch { return []; } };
     const setBookmarks = v => { try { localStorage.setItem(BM_KEY, JSON.stringify(v)); } catch {} };
 
-    function renderPillars() {
-      const q = document.getElementById("academySearch").value.trim().toLowerCase();
-      const bms = getBookmarks();
-      document.getElementById("bookmarkCount").textContent = String(bms.length);
+    function renderCourse() {
+      const pad = String(course.id).padStart(2, "0");
+      document.title = `${course.title} | Global Biz Toolkit Business Masterclass`;
+      document.getElementById("crumbCourse").textContent = `Course ${pad}`;
+      document.getElementById("mcTitle").textContent = `Course ${pad}: ${course.title}`;
+      document.getElementById("mcLevel").textContent = course.level;
+      document.getElementById("mcModulesMeta").textContent = `${course.modules} Modules · 3–6 lessons each`;
+      document.getElementById("mcAudience").innerHTML = `<strong>Intended for:</strong> ${course.audience}`;
+      document.getElementById("mcIntro").textContent = course.intro;
+      document.getElementById("mcJurisdiction").innerHTML = `<strong>Jurisdiction &amp; Date Note:</strong> ${course.jurisdiction}`;
+      document.getElementById("mcProjectBox").innerHTML = `<strong>Final Project:</strong> ${course.project}`;
 
-      const list = PILLARS.filter(p => {
-        if (activeGroup === "bookmarks" && !bms.includes(p.id)) return false;
-        if (activeGroup !== "all" && activeGroup !== "bookmarks" && p.group !== activeGroup) return false;
-        return !q || `${p.title} ${p.level} ${p.topics.join(" ")}`.toLowerCase().includes(q);
+      document.getElementById("mcModules").innerHTML = Array.from({ length: course.modules }, (_, i) => `
+        <div class="mod-card"><strong>Module ${String(i + 1).padStart(2, "0")}</strong>Lessons, worked example &amp; module check</div>
+      `).join("");
+
+      document.getElementById("mcExampleIntro").textContent = `Worked ZAR illustration for ${course.title}:`;
+      document.getElementById("mcTableBody").innerHTML = course.rows.map(r => `<tr><td><strong>${r[0]}</strong></td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join("");
+      document.getElementById("mcMistakes").innerHTML = course.mistakes.map(m => `<li>${m}</li>`).join("");
+
+      const checklistItems = [
+        "Completed core modules & worked ZAR calculation",
+        "Reviewed related templates in the Resource Library",
+        "Drafted the final project deliverable",
+        "Passed the final assessment"
+      ];
+      const chkKey = `gbk_mc_chk_${course.id}`;
+      let savedChk = [];
+      try { savedChk = JSON.parse(localStorage.getItem(chkKey) || "[]"); } catch {}
+
+      document.getElementById("mcChecklist").innerHTML = checklistItems.map((label, idx) => `
+        <li><label><input type="checkbox" data-chk="${idx}" ${savedChk.includes(idx) ? "checked" : ""} /><span>${label}</span></label></li>
+      `).join("");
+
+      document.getElementById("mcChecklist").addEventListener("change", () => {
+        const checked = [...document.querySelectorAll("[data-chk]:checked")].map(el => Number(el.dataset.chk));
+        try { localStorage.setItem(chkKey, JSON.stringify(checked)); } catch {}
+        updateCertificate();
       });
 
-      document.getElementById("pillarsGrid").innerHTML = list.map(p => {
-        const saved = bms.includes(p.id);
-        return `
-          <article class="pillar-card">
-            <div>
-              <div class="pillar-top">
-                <span class="pillar-num">Pillar ${String(p.id).padStart(2, "0")}</span>
-                <span class="level-pill">${p.level}</span>
-              </div>
-              <h3>${p.title}</h3>
-              <ul class="topics">${p.topics.map(t => `<li>${t}</li>`).join("")}</ul>
-            </div>
-            <div>
-              <div class="meta-strip" style="margin-bottom:10px;">
-                <span>Target: 3,000–6,000-word masterclasses</span>
-                <span>·</span>
-                <span>Reviewed 2026-12</span>
-              </div>
-              <div class="card-actions">
-                <a class="btn btn-primary btn-sm" href="masterclass.html?pillar=${p.id}">Open Masterclass</a>
-                <a class="btn btn-secondary btn-sm" href="${p.toolHref}">${p.toolLabel}</a>
-                <a class="btn btn-secondary btn-sm" href="${p.templateHref}">Templates</a>
-                <button class="btn btn-secondary btn-sm" type="button" data-bm="${p.id}">${saved ? "Saved ✓" : "Bookmark"}</button>
-              </div>
-            </div>
-          </article>
-        `;
-      }).join("") || '<p class="muted">No pillars match your filter.</p>';
+      document.getElementById("quizQuestion").textContent = course.quiz.q;
+      document.getElementById("quizOptions").innerHTML = course.quiz.opts.map((o, idx) => `
+        <label class="quiz-opt"><input type="radio" name="mcQuiz" value="${idx}" /><span>${o}</span></label>
+      `).join("");
+
+      const toolLink = document.getElementById("mcToolLink");
+      toolLink.textContent = course.toolLabel;
+      toolLink.href = course.toolHref;
+      document.getElementById("mcResLink").href = course.resHref;
+
+      const prevId = course.id === 1 ? 15 : course.id - 1;
+      const nextId = course.id === 15 ? 1 : course.id + 1;
+      document.getElementById("prevCourseLink").href = `/academy/masterclass.html?course=${prevId}`;
+      document.getElementById("prevCourseLink").textContent = `← Course ${String(prevId).padStart(2, "0")}`;
+      document.getElementById("nextCourseLink").href = `/academy/masterclass.html?course=${nextId}`;
+      document.getElementById("nextCourseLink").textContent = `Course ${String(nextId).padStart(2, "0")} →`;
+
+      const sel = document.getElementById("courseJump");
+      sel.innerHTML = COURSES.map(c => `<option value="${c.id}" ${c.id === course.id ? "selected" : ""}>Course ${String(c.id).padStart(2, "0")}: ${c.title}</option>`).join("");
+      sel.addEventListener("change", () => { window.location.href = `/academy/masterclass.html?course=${sel.value}`; });
+
+      syncBookmarkBtn();
+      updateCertificate();
     }
 
-    document.getElementById("levelFilters").addEventListener("click", e => {
-      const chip = e.target.closest("[data-level]");
-      if (!chip) return;
-      activeGroup = chip.dataset.level;
-      document.querySelectorAll("#levelFilters .chip").forEach(c => c.classList.toggle("active", c === chip));
-      renderPillars();
-    });
+    function updateCertificate() {
+      let checkedCount = 0;
+      try { checkedCount = (JSON.parse(localStorage.getItem(`gbk_mc_chk_${course.id}`) || "[]") || []).length; } catch {}
+      const passed = localStorage.getItem(`gbk_mc_quiz_${course.id}`) === "1";
+      const box = document.getElementById("certBox");
+      if (checkedCount >= 4 && passed) {
+        box.classList.add("show");
+        document.getElementById("certText").textContent = `Completed Course ${String(course.id).padStart(2, "0")}: ${course.title} (checklist & assessment verified on this browser, 2026-12).`;
+      } else {
+        box.classList.remove("show");
+      }
+    }
 
-    document.getElementById("pillarsGrid").addEventListener("click", e => {
-      const btn = e.target.closest("[data-bm]");
-      if (!btn) return;
-      const id = Number(btn.dataset.bm);
+    function syncBookmarkBtn() {
+      const saved = getBookmarks().includes(course.id);
+      document.getElementById("bookmarkBtn").textContent = saved ? "Bookmarked ✓" : "Bookmark Course";
+    }
+
+    document.getElementById("bookmarkBtn").addEventListener("click", () => {
       const bms = getBookmarks();
-      setBookmarks(bms.includes(id) ? bms.filter(x => x !== id) : [...bms, id]);
-      renderPillars();
+      setBookmarks(bms.includes(course.id) ? bms.filter(x => x !== course.id) : [...bms, course.id]);
+      syncBookmarkBtn();
     });
 
-    document.getElementById("academySearch").addEventListener("input", renderPillars);
-    document.getElementById("clearSearchBtn").addEventListener("click", () => {
-      document.getElementById("academySearch").value = "";
-      renderPillars();
+    document.getElementById("printBtn").addEventListener("click", () => window.print());
+
+    document.getElementById("shareBtn").addEventListener("click", async () => {
+      const status = document.getElementById("shareStatus");
+      try {
+        await navigator.clipboard.writeText(window.location.href);
+        status.textContent = "Share link copied to clipboard.";
+      } catch {
+        status.textContent = `Copy link manually: ${window.location.href}`;
+      }
     });
 
-    renderPillars();
+    document.getElementById("quizCheckBtn").addEventListener("click", () => {
+      const chosen = document.querySelector('input[name="mcQuiz"]:checked');
+      const fb = document.getElementById("quizFeedback");
+      if (!chosen) { fb.textContent = "Select an answer first."; fb.className = "feedback err"; return; }
+      const ok = Number(chosen.value) === course.quiz.ans;
+      try { localStorage.setItem(`gbk_mc_quiz_${course.id}`, ok ? "1" : "0"); } catch {}
+      fb.textContent = ok ? course.quiz.ok : course.quiz.err;
+      fb.className = `feedback ${ok ? "ok" : "err"}`;
+      updateCertificate();
+    });
+
+    window.addEventListener("scroll", () => {
+      const doc = document.documentElement;
+      const max = Math.max(1, doc.scrollHeight - window.innerHeight);
+      document.getElementById("readProgress").style.width = `${Math.min(100, (window.scrollY / max) * 100)}%`;
+    }, { passive: true });
+
+    renderCourse();
   </script>
 </body>
 </html>
