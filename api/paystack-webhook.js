@@ -28,31 +28,63 @@ export default async function handler(req, res) {
 
   const reference = event.data?.reference;
   const amountZar = (Number(event.data?.amount) || 0) / 100;
-  const items = Array.isArray(event.data?.metadata?.items) ? event.data.metadata.items : [];
-  const userId = event.data?.metadata?.user_id || null;
+  const metadata = event.data?.metadata || {};
+  const userId = metadata.user_id || null;
+  const plan = metadata.plan || null;
+  const items = Array.isArray(metadata.items) ? metadata.items : [];
 
-  if (!userId || !items.length || !reference) {
-    return res.status(200).json({ received: true, note: "Missing metadata user_id/items" });
+  if (!userId || !reference) {
+    return res.status(200).json({ received: true, note: "Missing metadata user_id or reference" });
   }
 
-  const rows = items.map((sku, idx) => ({
-    user_id: userId,
-    sku,
-    amount_zar: amountZar / items.length,
-    paystack_reference: idx === 0 ? reference : `${reference}-${idx}`,
-    status: "paid"
-  }));
+  const sbHeaders = {
+    apikey: sbServiceKey,
+    Authorization: `Bearer ${sbServiceKey}`,
+    "Content-Type": "application/json"
+  };
 
-  await fetch(`${sbUrl}/rest/v1/purchases`, {
-    method: "POST",
-    headers: {
-      apikey: sbServiceKey,
-      Authorization: `Bearer ${sbServiceKey}`,
-      "Content-Type": "application/json",
-      Prefer: "resolution=ignore-duplicates"
-    },
-    body: JSON.stringify(rows)
-  });
+  // 1. Handle Growing Business Pro upgrade
+  if (plan === "pro_monthly" || plan === "pro_annual") {
+    await fetch(`${sbUrl}/rest/v1/profiles?id=eq.${encodeURIComponent(userId)}`, {
+      method: "PATCH",
+      headers: sbHeaders,
+      body: JSON.stringify({
+        plan_tier: "pro",
+        updated_at: new Date().toISOString()
+      })
+    });
+
+    await fetch(`${sbUrl}/rest/v1/purchases`, {
+      method: "POST",
+      headers: { ...sbHeaders, Prefer: "resolution=ignore-duplicates" },
+      body: JSON.stringify([{
+        user_id: userId,
+        sku: plan,
+        amount_zar: amountZar,
+        paystack_reference: reference,
+        status: "paid"
+      }])
+    });
+
+    return res.status(200).json({ received: true, upgraded: "pro" });
+  }
+
+  // 2. Handle one-time toolkit purchases
+  if (items.length) {
+    const rows = items.map((sku, idx) => ({
+      user_id: userId,
+      sku,
+      amount_zar: amountZar / items.length,
+      paystack_reference: idx === 0 ? reference : `${reference}-${idx}`,
+      status: "paid"
+    }));
+
+    await fetch(`${sbUrl}/rest/v1/purchases`, {
+      method: "POST",
+      headers: { ...sbHeaders, Prefer: "resolution=ignore-duplicates" },
+      body: JSON.stringify(rows)
+    });
+  }
 
   return res.status(200).json({ received: true });
 }
