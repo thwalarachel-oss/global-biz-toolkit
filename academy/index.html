@@ -3,309 +3,224 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Global Biz Toolkit Business Masterclass | GlobalBizKit</title>
-  <meta name="description" content="Learn the Business. Master the Numbers. Build for Growth. 15 flagship business masterclasses connected to calculators, Invoice Studio, case studies, and downloadable templates." />
-  <link rel="canonical" href="https://globalbiztoolkit.com/academy/index.html" />
-  <meta property="og:title" content="Global Biz Toolkit Business Masterclass | GlobalBizKit" />
-  <meta property="og:description" content="Learn the Business. Master the Numbers. Build for Growth. 15 flagship courses with modules, assessments, case studies, and resource packs." />
-  <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://globalbiztoolkit.com/academy/index.html" />
-  <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "CollectionPage",
-      "name": "Global Biz Toolkit Business Masterclass",
-      "description": "Learn the Business. Master the Numbers. Build for Growth.",
-      "url": "https://globalbiztoolkit.com/academy/index.html",
-      "publisher": {
-        "@type": "Organization",
-        "name": "GlobalBizKit",
-        "url": "https://globalbiztoolkit.com/"
-      }
-    }
-  </script>
+  <title>Business Knowledge Academy | GlobalBizKit</title>
+  <meta name="description" content="Frequently searched South African and global business compliance modules with Harvard-standard citations." />
+  <link rel="canonical" href="https://www.globalbiztoolkit.com/academy/" />
   <style>
     :root {
       --navy:#0f172a; --slate:#334155; --muted:#64748b; --blue:#2563eb; --blue-dark:#1d4ed8;
-      --blue-soft:#eff6ff; --bg:#f8fafc; --surface:#ffffff; --border:#e2e8f0;
-      --ok:#166534; --ok-bg:#dcfce7; --radius:16px;
+      --bg:#f4f7fb; --surface:#ffffff; --border:#dbe3ee; --ok:#166534; --ok-bg:#dcfce7;
     }
     * { box-sizing:border-box; }
-    html { scroll-behavior:smooth; }
-    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,Arial,sans-serif; background:var(--bg); color:var(--navy); line-height:1.6; }
-    header { position:sticky; top:0; z-index:40; background:rgba(255,255,255,0.96); backdrop-filter:blur(10px); border-bottom:1px solid var(--border); }
-    .nav { max-width:1240px; margin:0 auto; padding:12px 20px; display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; }
-    .brand { display:inline-flex; align-items:center; gap:10px; text-decoration:none; color:var(--navy); font-weight:800; font-size:1.08rem; }
-    .brand img { width:32px; height:32px; border-radius:8px; object-fit:contain; }
-    .brand span b { color:var(--blue); }
-    .nav-links { display:flex; align-items:center; gap:4px; flex-wrap:wrap; }
-    .nav-links a { text-decoration:none; color:var(--slate); font-weight:600; font-size:0.9rem; padding:8px 10px; border-radius:8px; }
-    .nav-links a:hover, .nav-links a.active { background:var(--blue-soft); color:var(--blue); }
-    .container { max-width:1240px; margin:0 auto; padding:0 20px; }
-    .hero { padding:38px 0 22px; display:grid; grid-template-columns:1.2fr 0.8fr; gap:24px; align-items:start; }
-    @media (max-width:940px) { .hero { grid-template-columns:1fr; } }
-    .eyebrow { display:inline-flex; gap:8px; align-items:center; background:var(--blue-soft); color:var(--blue-dark); border:1px solid #bfdbfe; padding:5px 12px; border-radius:999px; font-size:0.78rem; font-weight:700; }
-    h1 { font-size:clamp(2rem,3.8vw,2.85rem); line-height:1.12; letter-spacing:-0.02em; margin:12px 0 10px; }
-    .tagline { font-size:1.06rem; font-weight:700; color:var(--blue-dark); margin:0 0 8px; }
-    .hero p { color:var(--slate); margin:0 0 16px; }
-    .search-box { display:flex; gap:8px; background:#fff; border:1px solid #cbd5e1; border-radius:12px; padding:6px; }
-    .search-box input { flex:1; border:none; outline:none; padding:8px 12px; font-size:0.95rem; background:transparent; }
-    .btn { display:inline-flex; align-items:center; justify-content:center; min-height:40px; padding:9px 14px; border-radius:10px; font-weight:700; font-size:0.88rem; text-decoration:none; border:1px solid transparent; cursor:pointer; gap:6px; }
-    .btn-primary { background:var(--blue); color:#fff; }
-    .btn-primary:hover { background:var(--blue-dark); }
-    .btn-secondary { background:#fff; color:var(--navy); border-color:#cbd5e1; }
-    .btn-secondary:hover { background:#f1f5f9; }
-    .btn-sm { min-height:34px; padding:6px 11px; font-size:0.82rem; }
-    .pathway-card { background:var(--surface); border:1px solid var(--border); border-radius:18px; padding:22px; }
-    .pathway-card h2 { margin:0 0 6px; font-size:1.15rem; }
-    .step-list { list-style:none; padding:0; margin:12px 0 0; display:grid; gap:8px; font-size:0.88rem; color:var(--slate); }
-    .step-list li { background:var(--bg); border:1px solid var(--border); border-radius:10px; padding:10px 12px; display:flex; justify-content:space-between; gap:8px; align-items:center; }
-    .step-list strong { color:var(--navy); }
-    .dashboard-strip { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:16px 20px; margin:18px 0 12px; display:flex; flex-wrap:wrap; gap:14px; justify-content:space-between; align-items:center; }
-    .dash-stats { display:flex; flex-wrap:wrap; gap:16px; font-size:0.88rem; color:var(--slate); }
-    .dash-stats strong { color:var(--navy); }
-    .toolbar { display:flex; gap:8px; flex-wrap:wrap; margin:14px 0 20px; }
-    .chip { background:#fff; border:1px solid #cbd5e1; color:var(--slate); border-radius:999px; padding:6px 13px; font-size:0.83rem; font-weight:700; cursor:pointer; }
-    .chip.active { background:var(--blue); border-color:var(--blue); color:#fff; }
-    .courses-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; margin-bottom:40px; }
-    @media (max-width:860px) { .courses-grid { grid-template-columns:1fr; } }
-    .course-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:22px; display:flex; flex-direction:column; justify-content:space-between; gap:14px; }
-    .course-top { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; }
-    .course-num { font-size:0.75rem; font-weight:800; text-transform:uppercase; color:var(--blue); letter-spacing:0.04em; }
-    .level-pill { font-size:0.75rem; font-weight:700; padding:3px 9px; border-radius:999px; background:#f1f5f9; color:var(--slate); }
-    .done-pill { font-size:0.74rem; font-weight:700; padding:2px 8px; border-radius:999px; background:var(--ok-bg); color:var(--ok); }
-    .course-card h3 { margin:4px 0 6px; font-size:1.18rem; }
-    .project-note { font-size:0.86rem; color:var(--slate); background:var(--bg); border:1px solid var(--border); border-radius:10px; padding:9px 12px; margin:8px 0; }
-    .topics { margin:8px 0 0; padding-left:18px; color:var(--slate); font-size:0.86rem; columns:2; column-gap:18px; }
-    @media (max-width:540px) { .topics { columns:1; } }
-    .topics li { break-inside:avoid; margin-bottom:3px; }
-    .meta-strip { display:flex; flex-wrap:wrap; gap:8px; font-size:0.8rem; color:var(--muted); padding-top:10px; border-top:1px solid var(--border); }
-    .card-actions { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
-    .standards-box { background:var(--surface); border:1px solid var(--border); border-radius:18px; padding:24px; margin-bottom:44px; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
-    @media (max-width:860px) { .standards-box { grid-template-columns:1fr; } }
-    .standards-box h3 { margin:0 0 6px; font-size:1rem; }
-    .standards-box p { margin:0; font-size:0.88rem; color:var(--slate); }
-    footer { border-top:1px solid var(--border); background:#fff; padding:28px 0 40px; color:var(--slate); font-size:0.88rem; }
-    footer a { color:var(--slate); text-decoration:none; }
-    footer a:hover { color:var(--blue); }
-    .muted { color:var(--muted); font-size:0.85rem; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,Arial,sans-serif; background:var(--bg); color:var(--navy); line-height:1.55; }
+    header { background:rgba(255,255,255,0.95); border-bottom:1px solid var(--border); padding:12px 20px; position:sticky; top:0; z-index:20; }
+    .nav { max-width:1200px; margin:0 auto; display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
+    .brand { display:inline-flex; align-items:center; gap:10px; text-decoration:none; color:var(--navy); font-weight:800; }
+    .brand img { width:30px; height:30px; border-radius:6px; object-fit:contain; }
+    .nav-links { display:flex; gap:14px; align-items:center; flex-wrap:wrap; }
+    .nav-links a { text-decoration:none; color:var(--slate); font-weight:600; font-size:0.9rem; }
+    main { max-width:1200px; margin:0 auto; padding:26px 18px 72px; }
+    .hero { background:var(--surface); border:1px solid var(--border); border-radius:18px; padding:24px; margin-bottom:18px; }
+    .hero h1 { margin:0 0 6px; font-size:1.75rem; }
+    .hero p { margin:0; color:var(--slate); max-width:74ch; }
+    .controls { display:flex; gap:10px; flex-wrap:wrap; margin-top:16px; align-items:center; }
+    .controls input { flex:1; min-width:240px; padding:10px 12px; border:1px solid #cbd5e1; border-radius:10px; font-size:0.92rem; }
+    .chip { border:1px solid var(--border); background:#fff; color:var(--slate); padding:8px 12px; border-radius:999px; font-weight:700; font-size:0.82rem; cursor:pointer; }
+    .chip.active { background:var(--blue); color:#fff; border-color:var(--blue); }
+    .grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+    @media (max-width:860px) { .grid { grid-template-columns:1fr; } }
+    .card { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:20px; display:flex; flex-direction:column; gap:12px; }
+    .meta { display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; font-size:0.78rem; color:var(--muted); font-weight:700; }
+    .pillar { background:#eff6ff; color:var(--blue-dark); padding:2px 9px; border-radius:999px; }
+    .card h2 { margin:0; font-size:1.15rem; }
+    .card p { margin:0; color:var(--slate); font-size:0.92rem; }
+    .bullets { margin:0; padding-left:18px; color:var(--navy); font-size:0.89rem; }
+    .bullets li { margin-bottom:5px; }
+    .cite-box { background:#f8fafc; border:1px solid var(--border); border-radius:10px; padding:10px 12px; font-size:0.82rem; color:var(--slate); }
+    .btn { display:inline-flex; align-items:center; gap:6px; padding:7px 11px; border-radius:8px; border:1px solid #cbd5e1; background:#fff; color:var(--navy); font-weight:700; font-size:0.8rem; cursor:pointer; }
+    .btn:hover { background:#f1f5f9; }
+    details.refs { border-top:1px solid var(--border); padding-top:10px; font-size:0.83rem; }
+    details.refs summary { cursor:pointer; font-weight:700; color:var(--blue-dark); }
+    details.refs p { margin:8px 0 0; color:var(--slate); }
+    .ref-list { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:20px; margin-top:22px; }
+    .ref-list h2 { margin:0 0 10px; font-size:1.15rem; }
+    .ref-entry { margin:0 0 8px; font-size:0.86rem; color:var(--slate); padding-left:24px; text-indent:-24px; }
+    .toast { position:fixed; bottom:18px; right:18px; background:var(--ok-bg); color:var(--ok); border:1px solid #86efac; padding:10px 14px; border-radius:10px; font-weight:700; font-size:0.86rem; display:none; z-index:40; }
   </style>
 </head>
 <body>
   <header>
     <div class="nav">
-      <a class="brand" href="/index.html"><img src="/logo.png" alt="GlobalBizKit logo" onerror="this.style.display='none'" /><span>Global<b>BizKit</b></span></a>
-      <nav class="nav-links" aria-label="Primary navigation">
-        <a href="/index.html#tools">Tools</a>
+      <a class="brand" href="/index.html"><img src="/logo.png" alt="GlobalBizKit logo" /><span>Global<b>BizKit</b> Academy</span></a>
+      <div class="nav-links">
+        <a href="/portal/#workspace">Action Centre</a>
         <a href="/invoice-studio.html">Invoice Studio</a>
-        <a href="/academy/index.html" class="active">Masterclass</a>
-        <a href="/academy/case-studies.html">Case Studies</a>
-        <a href="/resources/index.html">Resources</a>
-        <a href="/pricing.html">Pricing</a>
+        <a href="/markets/">Markets</a>
         <a href="/shop.html">Shop</a>
-        <a href="/contact.html">Contact</a>
-      </nav>
-      <a class="btn btn-primary btn-sm" href="/invoice-studio.html">Open Workspace</a>
+        <a href="/pricing.html">Pricing</a>
+      </div>
     </div>
   </header>
 
-  <main class="container">
+  <main>
     <section class="hero">
-      <div>
-        <span class="eyebrow">15 FLAGSHIP COURSES · MODULES &amp; ASSESSMENTS · ZAR DEFAULT</span>
-        <h1>Global Biz Toolkit Business Masterclass</h1>
-        <p class="tagline">Learn the Business. Master the Numbers. Build for Growth.</p>
-        <p>Structured courses (8–12 modules per course, 3–6 lessons per module) wired directly to calculators, Invoice Studio, case studies, and downloadable templates—with country-aware notes (including South Africa ZAR/SARS/CIPC) and non-accredited completion certificates when requirements are met.</p>
-        <div class="search-box">
-          <input id="courseSearch" type="search" placeholder="Search 15 courses, modules, or skills (e.g. tenders, cash flow, BI, governance, exports)..." aria-label="Search Masterclass courses" />
-          <button class="btn btn-primary btn-sm" type="button" id="clearSearchBtn">Reset</button>
-        </div>
-        <div class="muted" style="margin-top:8px;">
-          Last reviewed: 2026-12 · Completion certificates are internal course-completion records, not accredited qualifications.
-        </div>
-      </div>
-
-      <aside class="pathway-card" aria-label="Recommended learning pathway">
-        <h2>Recommended Learning Pathway</h2>
-        <p class="muted" style="margin:0;">Follow the 4-stage track or jump straight into any course.</p>
-        <ol class="step-list">
-          <li><span><strong>Stage 1:</strong> Entrepreneurship &amp; Accounting</span><a class="btn btn-secondary btn-sm" href="/academy/masterclass.html?course=1">Start</a></li>
-          <li><span><strong>Stage 2:</strong> Finance, Strategy &amp; Marketing</span><a class="btn btn-secondary btn-sm" href="/academy/masterclass.html?course=2">Start</a></li>
-          <li><span><strong>Stage 3:</strong> Tenders, Operations &amp; Risk</span><a class="btn btn-secondary btn-sm" href="/academy/masterclass.html?course=5">Start</a></li>
-          <li><span><strong>Stage 4:</strong> Scaling, Trade, BI &amp; Governance</span><a class="btn btn-secondary btn-sm" href="/academy/masterclass.html?course=10">Start</a></li>
-        </ol>
-      </aside>
-    </section>
-
-    <section class="dashboard-strip" aria-label="Learner dashboard summary">
-      <div class="dash-stats">
-        <span><strong>Saved / Bookmarked:</strong> <span id="bookmarkCount">0</span></span>
-        <span><strong>Courses Started:</strong> <span id="startedCount">0/15</span></span>
-        <span><strong>Certificates Earned:</strong> <span id="certCount">0/15</span></span>
-        <span><strong>Overall Progress:</strong> <span id="overallPct">0%</span></span>
-      </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <a class="btn btn-secondary btn-sm" href="/academy/case-studies.html">10-Industry Case Studies</a>
-        <a class="btn btn-secondary btn-sm" href="/resources/index.html">Resource Library</a>
+      <h1>Business Knowledge Academy</h1>
+      <p>High-demand regulatory, tax, and tender guides structured for practical execution—backed by Harvard-standard in-text citations and an alphabetical reference list.</p>
+      <div class="controls">
+        <input id="searchInput" type="search" placeholder="Search VAT, CIPC, beneficial ownership, B-BBEE, interest..." />
+        <button class="chip active" type="button" data-pillar="all">All Modules</button>
+        <button class="chip" type="button" data-pillar="Tax & SARS">Tax &amp; SARS</button>
+        <button class="chip" type="button" data-pillar="CIPC & Governance">CIPC &amp; Governance</button>
+        <button class="chip" type="button" data-pillar="Tenders & B-BBEE">Tenders &amp; B-BBEE</button>
       </div>
     </section>
 
-    <div class="toolbar" id="trackFilters" role="group" aria-label="Filter courses by track">
-      <button class="chip active" type="button" data-track="all" aria-pressed="true">All 15 Courses</button>
-      <button class="chip" type="button" data-track="Foundations" aria-pressed="false">Foundations &amp; Accounting</button>
-      <button class="chip" type="button" data-track="Finance" aria-pressed="false">Finance &amp; BI</button>
-      <button class="chip" type="button" data-track="Growth" aria-pressed="false">Strategy, Marketing &amp; Digital</button>
-      <button class="chip" type="button" data-track="Operations" aria-pressed="false">Operations, HR &amp; Consulting</button>
-      <button class="chip" type="button" data-track="Governance" aria-pressed="false">Tenders, Risk, Trade &amp; Governance</button>
-      <button class="chip" type="button" data-track="bookmarks" aria-pressed="false">Bookmarked</button>
-    </div>
+    <section class="grid" id="modulesGrid" aria-live="polite"></section>
 
-    <section class="courses-grid" id="coursesGrid" aria-label="Masterclass courses"></section>
-
-    <section class="standards-box" aria-label="Editorial and assessment standards">
-      <div>
-        <h3>Substantial Course Architecture</h3>
-        <p>Each flagship course spans 8–12 modules with lessons, worked calculations, module quizzes, a final project, and downloadable workbooks.</p>
-      </div>
-      <div>
-        <h3>Case Studies &amp; Tool Links</h3>
-        <p>Every course connects to relevant templates in the Resource Library and calculators or Invoice Studio so learners apply skills immediately.</p>
-      </div>
-      <div>
-        <h3>Transparent Governance</h3>
-        <p>Jurisdiction-specific tax, labour, and procurement rules are dated and require local verification; no tender awards or accreditations are implied.</p>
-      </div>
+    <section class="ref-list" id="harvardBibliography">
+      <h2>Master Reference List (Harvard)</h2>
+      <div id="bibliographyEntries"></div>
     </section>
   </main>
 
-  <footer>
-    <div class="container" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;">
-      <span><strong>GlobalBizKit Business Masterclass</strong> · ZAR default · <a href="/resources/index.html">Resource Library</a></span>
-      <span><a href="/index.html">Home</a> · <a href="/academy/case-studies.html">Case Studies</a> · <a href="/shop.html">Shop</a> · <a href="/contact.html">Contact</a></span>
-    </div>
-  </footer>
+  <div class="toast" id="copyToast">Copied Harvard citation</div>
 
   <script>
-    const COURSES = [
-      { id:1, track:"Foundations", level:"Foundational", modules:10, title:"The Complete Entrepreneurship Masterclass", project:"Produce a complete business launch plan.", toolLabel:"Startup Estimator", toolHref:"/index.html?calc=startup-cost#liveCalcPanel", resHref:"/resources/index.html#business-plan", topics:["Opportunities & validation","Market & competitor analysis","Business models & plans","Startup capital & registration","Launch & sustainability"] },
-      { id:2, track:"Finance", level:"Core Finance", modules:10, title:"Business Finance and Financial Management", project:"Develop a 12-month financial plan.", toolLabel:"Cash Flow Calculator", toolHref:"/index.html?calc=cashflow#liveCalcPanel", resHref:"/resources/index.html#finance", topics:["Financial statements","Revenue, profit & cash flow","Working capital & budgets","Forecasting & cost control","Ratios & reporting"] },
-      { id:3, track:"Growth", level:"Executive", modules:9, title:"Business Strategy and Management", project:"Develop a complete business strategy.", toolLabel:"Growth Calculator", toolHref:"/index.html?calc=growth#liveCalcPanel", resHref:"/resources/index.html#business-plan", topics:["Strategic management","SWOT & PESTLE","Porter's Five Forces","Objectives & structure","Execution & review"] },
-      { id:4, track:"Growth", level:"Commercial", modules:10, title:"Sales and Marketing Mastery", project:"Create a 90-day marketing and sales plan.", toolLabel:"ROI & CAC Calculators", toolHref:"/index.html?calc=roi#liveCalcPanel", resHref:"/resources/index.html#marketing", topics:["Segmentation & branding","Digital & sales psychology","Lead generation & funnels","Retention & budgets","Performance KPIs"] },
-      { id:5, track:"Governance", level:"Applied B2B", modules:10, title:"Procurement and Tender Management", project:"Prepare a simulated professional tender submission.", toolLabel:"Invoice Studio Quotes", toolHref:"/invoice-studio.html", resHref:"/resources/index.html#tenders", topics:["RFQs, RFPs & registration","Bid prep & costing","Compliance & evaluation","Contract management","Bid risk controls"] },
-      { id:6, track:"Operations", level:"Operational", modules:9, title:"Business Operations and Process Management", project:"Design an operational management system.", toolLabel:"Stock Reorder Calculator", toolHref:"/index.html?calc=reorder#liveCalcPanel", resHref:"/resources/index.html#sop", topics:["SOPs & process mapping","Inventory & procurement","QA & workflow optimisation","Internal controls","Continuity planning"] },
-      { id:7, track:"Operations", level:"Leadership", modules:9, title:"Leadership and Human Resource Management", project:"Build a practical HR management framework.", toolLabel:"Employee Cost Calculator", toolHref:"/index.html?calc=emp-cost#liveCalcPanel", resHref:"/resources/index.html#hr", topics:["Recruitment & onboarding","Leadership & conflict","Performance & culture","Workplace communication","Workforce planning"] },
-      { id:8, track:"Governance", level:"Governance", modules:9, title:"Business Risk and Fraud Management", project:"Produce a business risk register and mitigation plan.", toolLabel:"Break-Even Calculator", toolHref:"/index.html?calc=breakeven#liveCalcPanel", resHref:"/resources/index.html#risk", topics:["ERM & risk assessment","Fraud prevention","Internal controls","Cybersecurity & compliance","Continuity & reporting"] },
-      { id:9, track:"Growth", level:"Digital", modules:10, title:"Digital Business and E-commerce", project:"Develop a complete digital business launch strategy.", toolLabel:"Margin Calculator", toolHref:"/index.html?calc=margin#liveCalcPanel", resHref:"/resources/index.html#finance", topics:["Digital models & stores","Payments & security","Acquisition & funnels","Digital products","Scaling online"] },
-      { id:10, track:"Growth", level:"Scaling", modules:10, title:"Business Growth and Scaling", project:"Create a three-year business growth plan.", toolLabel:"Growth Calculator", toolHref:"/index.html?calc=growth#liveCalcPanel", resHref:"/resources/index.html#business-plan", topics:["Scaling & diversification","Teams & delegation","Automation & partnerships","Market expansion","Valuation & succession"] },
-      { id:11, track:"Foundations", level:"Accounting", modules:9, title:"Accounting for Business Owners", project:"Produce a sample monthly management accounts pack.", toolLabel:"Invoice Studio", toolHref:"/invoice-studio.html", resHref:"/resources/index.html#finance", topics:["Bookkeeping & AP/AR","Bank reconciliation","Income & balance sheets","Management accounts","Month-end close"] },
-      { id:12, track:"Governance", level:"Cross-Border", modules:9, title:"International Trade and Global Business", project:"Develop an international market entry plan.", toolLabel:"VAT / Tax Calculator", toolHref:"/index.html?calc=vat#liveCalcPanel", resHref:"/resources/index.html#procurement", topics:["Global market research","Import/export & FX","Logistics & customs","Cross-border payments","Expansion risks"] },
-      { id:13, track:"Operations", level:"Advisory", modules:9, title:"Business Consulting and Professional Services", project:"Develop a professional consulting business proposal.", toolLabel:"Hourly Rate Calculator", toolHref:"/index.html?calc=hourly#liveCalcPanel", resHref:"/resources/index.html#tenders", topics:["Consulting models & fees","Service packages","Client acquisition","Proposals & delivery","Reputation & reporting"] },
-      { id:14, track:"Finance", level:"Analytics", modules:10, title:"Business Intelligence and Data-Driven Decision Making", project:"Build a sample business performance dashboard.", toolLabel:"Open Workspace", toolHref:"/invoice-studio.html", resHref:"/resources/index.html#finance", topics:["KPIs & data hygiene","Sales & financial analytics","Operational dashboards","Reporting cadence","Decision workflows"] },
-      { id:15, track:"Governance", level:"Oversight", modules:9, title:"Corporate Governance and Business Compliance", project:"Develop a governance and compliance framework.", toolLabel:"Break-Even Calculator", toolHref:"/index.html?calc=breakeven#liveCalcPanel", resHref:"/resources/index.html#risk", topics:["Accountability & controls","Policies & ethics","Compliance & oversight","Corporate reporting","Documentation audits"] }
+    const MODULES = [
+      {
+        id: "vat-thresholds-2026",
+        pillar: "Tax & SARS",
+        effective: "Effective 1 April 2026",
+        title: "VAT Registration Thresholds & Compliance",
+        summary: "Compulsory VAT registration applies once annual taxable turnover exceeds R2.3 million, while voluntary registration starts from R120 000 (South African Revenue Service, 2026a, 2026b).",
+        inText: "(South African Revenue Service, 2026a)",
+        points: [
+          "Compulsory threshold increased from R1 million to R2.3 million on 1 April 2026.",
+          "Voluntary registration threshold increased from R50 000 to R120 000.",
+          "Confirm whether your invoicing and quoting templates clearly separate VAT-exclusive vs. VAT-inclusive pricing."
+        ],
+        harvard: "South African Revenue Service (2026a) What is the new Threshold for VAT Registration?. Available at: https://www.sars.gov.za/faq/what-is-the-new-threshold-for-vat-registration/ (Accessed: 27 December 2026)."
+      },
+      {
+        id: "sars-interest-2026",
+        pillar: "Tax & SARS",
+        effective: "2026 Schedule",
+        title: "SARS Interest Rates & Cash-Flow Buffers",
+        summary: "Late or underpaid tax balances attract statutory interest—reflected at 10.25% per annum in SARS's 2026 interest guidance (South African Revenue Service, 2026c, 2026d).",
+        inText: "(South African Revenue Service, 2026c)",
+        points: [
+          "Track provisional and VAT due dates inside your monthly cash-flow reserve.",
+          "Verify the exact effective interest window on SARS's current rate table before disputing assessments.",
+          "Use Invoice Studio payment reminders to shorten debtor days before tax periods close."
+        ],
+        harvard: "South African Revenue Service (2026c) Government Connect Issue 37 (August 2026). Available at: https://www.sars.gov.za/businesses-and-employers/government/government-connect-issue-37-august-2026/ (Accessed: 27 December 2026)."
+      },
+      {
+        id: "cipc-annual-bo-2026",
+        pillar: "CIPC & Governance",
+        effective: "Hard Stop Active",
+        title: "CIPC Annual Returns & Beneficial Ownership",
+        summary: "Annual returns confirm entity status separately from SARS tax returns, and beneficial ownership disclosures are required ahead of lodgement to avoid portal refusals (Companies and Intellectual Property Commission, 2026; Govchain, 2026).",
+        inText: "(Companies and Intellectual Property Commission, 2026)",
+        points: [
+          "File on CIPC eServices or BizPortal around your registration anniversary; manual filings are not accepted.",
+          "Disclose natural persons holding 5% or more ownership/control, and re-verify calendar-year filing currency.",
+          "Keep AFS/FAS records and confirmation certificates ready for banking and tender packs."
+        ],
+        harvard: "Companies and Intellectual Property Commission (2026) Company and Close Corporation Annual Returns. Available at: https://www.cipc.co.za/wp-content/uploads/2026/07/Company-and-Close-Corporation-Annual-Returns-Presentation.pdf (Accessed: 27 December 2026)."
+      },
+      {
+        id: "bbbee-eme-qse-2026",
+        pillar: "Tenders & B-BBEE",
+        effective: "General Codes",
+        title: "B-BBEE Thresholds: EME vs. QSE vs. Generic",
+        summary: "Turnover determines your baseline B-BBEE path—EME (R10m or less), QSE (over R10m to under R50m), and Generic (R50m+)—with ownership driving recognition levels (ClearComply, 2026).",
+        inText: "(ClearComply, 2026)",
+        points: [
+          "EMEs generally qualify for automatic Level 4 recognition and may elevate with black ownership.",
+          "Verify whether sector-specific codes override generic thresholds for your industry.",
+          "Align CSD supplier records, affidavits, and SANAS certificates before submitting RFQ quotes."
+        ],
+        harvard: "ClearComply (2026) EME vs QSE: B-BBEE Guide for South African SMEs (2026). Available at: https://www.clearcomply.co.za/blog/b-bbee-sme-guide-south-africa (Accessed: 27 December 2026)."
+      }
     ];
 
-    const BM_KEY = "gbk_academy_bookmarks_v1";
-    let activeTrack = "all";
-    const getBookmarks = () => { try { return JSON.parse(localStorage.getItem(BM_KEY) || "[]"); } catch { return []; } };
-    const setBookmarks = v => { try { localStorage.setItem(BM_KEY, JSON.stringify(v)); } catch {} };
-    const getProgress = (id) => {
-      try {
-        const chk = JSON.parse(localStorage.getItem(`gbk_mc_chk_${id}`) || "[]") || [];
-        const passed = localStorage.getItem(`gbk_mc_quiz_${id}`) === "1";
-        return { chkCount: chk.length, passed };
-      } catch { return { chkCount: 0, passed: false }; }
-    };
+    const BIBLIOGRAPHY = [
+      "ClearComply (2026) EME vs QSE: B-BBEE Guide for South African SMEs (2026). Available at: https://www.clearcomply.co.za/blog/b-bbee-sme-guide-south-africa (Accessed: 27 December 2026).",
+      "Companies and Intellectual Property Commission (2026) Company and Close Corporation Annual Returns. Available at: https://www.cipc.co.za/wp-content/uploads/2026/07/Company-and-Close-Corporation-Annual-Returns-Presentation.pdf (Accessed: 27 December 2026).",
+      "Govchain (2026) CIPC Beneficial Ownership: The Calendar-Year Rule (2026). Available at: https://www.govchain.co.za/guides/beneficial-ownership (Accessed: 27 December 2026).",
+      "South African Revenue Service (2026a) What is the new Threshold for VAT Registration?. Available at: https://www.sars.gov.za/faq/what-is-the-new-threshold-for-vat-registration/ (Accessed: 27 December 2026).",
+      "South African Revenue Service (2026b) Value-Added Tax. Available at: https://www.sars.gov.za/types-of-tax/value-added-tax/ (Accessed: 27 December 2026).",
+      "South African Revenue Service (2026c) Government Connect Issue 37 (August 2026). Available at: https://www.sars.gov.za/businesses-and-employers/government/government-connect-issue-37-august-2026/ (Accessed: 27 December 2026).",
+      "South African Revenue Service (2026d) Interest Rates – Table 1. Available at: https://www.sars.gov.za/wp-content/uploads/Legal/Rates/Legal-Pub-IRT-01-Interest-Rates-Table-1.pdf (Accessed: 27 December 2026)."
+    ];
 
-    function renderCourses() {
-      const q = document.getElementById("courseSearch").value.trim().toLowerCase();
-      const bms = getBookmarks();
+    let activePillar = "all";
 
-      let started = 0, certs = 0, totalPct = 0;
-      COURSES.forEach(c => {
-        const p = getProgress(c.id);
-        const coursePct = Math.min(100, Math.round((p.chkCount / 4) * 70 + (p.passed ? 30 : 0)));
-        if (coursePct > 0) started++;
-        if (p.chkCount >= 4 && p.passed) certs++;
-        totalPct += coursePct;
-      });
-
-      document.getElementById("bookmarkCount").textContent = String(bms.length);
-      document.getElementById("startedCount").textContent = `${started}/15`;
-      document.getElementById("certCount").textContent = `${certs}/15`;
-      document.getElementById("overallPct").textContent = `${Math.round(totalPct / COURSES.length)}%`;
-
-      const list = COURSES.filter(c => {
-        if (activeTrack === "bookmarks" && !bms.includes(c.id)) return false;
-        if (activeTrack !== "all" && activeTrack !== "bookmarks" && c.track !== activeTrack) return false;
-        return !q || `${c.title} ${c.level} ${c.project} ${c.topics.join(" ")}`.toLowerCase().includes(q);
-      });
-
-      document.getElementById("coursesGrid").innerHTML = list.map(c => {
-        const saved = bms.includes(c.id);
-        const p = getProgress(c.id);
-        const earned = p.chkCount >= 4 && p.passed;
-        return `
-          <article class="course-card">
-            <div>
-              <div class="course-top">
-                <span class="course-num">Course ${String(c.id).padStart(2, "0")} · ${c.modules} Modules</span>
-                <div style="display:flex;gap:6px;align-items:center;">
-                  ${earned ? '<span class="done-pill">Certificate Ready ✓</span>' : (p.chkCount > 0 ? `<span class="done-pill">${p.chkCount}/4 steps</span>` : "")}
-                  <span class="level-pill">${c.level}</span>
-                </div>
-              </div>
-              <h3>${c.title}</h3>
-              <div class="project-note"><strong>Final Project:</strong> ${c.project}</div>
-              <ul class="topics">${c.topics.map(t => `<li>${t}</li>`).join("")}</ul>
-            </div>
-            <div>
-              <div class="meta-strip" style="margin-bottom:10px;">
-                <span>3–6 lessons/module</span>
-                <span>·</span>
-                <span>Quiz + Workbook</span>
-                <span>·</span>
-                <span>Reviewed 2026-12</span>
-              </div>
-              <div class="card-actions">
-                <a class="btn btn-primary btn-sm" href="/academy/masterclass.html?course=${c.id}">Start Course</a>
-                <a class="btn btn-secondary btn-sm" href="${c.toolHref}">${c.toolLabel}</a>
-                <a class="btn btn-secondary btn-sm" href="${c.resHref}">Templates</a>
-                <button class="btn btn-secondary btn-sm" type="button" data-bm="${c.id}" aria-pressed="${saved}">${saved ? "Saved ✓" : "Bookmark"}</button>
-              </div>
-            </div>
-          </article>
-        `;
-      }).join("") || '<p class="muted">No courses match your filter.</p>';
+    function escapeHtml(v) {
+      return String(v ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
     }
 
-    document.getElementById("trackFilters").addEventListener("click", e => {
-      const chip = e.target.closest("[data-track]");
-      if (!chip) return;
-      activeTrack = chip.dataset.track;
-      document.querySelectorAll("#trackFilters .chip").forEach(c => {
-        const isActive = c === chip;
-        c.classList.toggle("active", isActive);
-        c.setAttribute("aria-pressed", String(isActive));
+    function showToast(msg) {
+      const t = document.getElementById("copyToast");
+      t.textContent = msg;
+      t.style.display = "block";
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => { t.style.display = "none"; }, 2000);
+    }
+
+    function renderModules() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const filtered = MODULES.filter(m => {
+        const pillarOk = activePillar === "all" || m.pillar === activePillar;
+        const text = `${m.title} ${m.summary} ${m.points.join(" ")} ${m.pillar}`.toLowerCase();
+        return pillarOk && (!q || text.includes(q));
       });
-      renderCourses();
+
+      document.getElementById("modulesGrid").innerHTML = filtered.map(m => `
+        <article class="card">
+          <div class="meta">
+            <span class="pillar">${escapeHtml(m.pillar)}</span>
+            <span>${escapeHtml(m.effective)}</span>
+          </div>
+          <h2>${escapeHtml(m.title)}</h2>
+          <p>${escapeHtml(m.summary)}</p>
+          <ul class="bullets">
+            ${m.points.map(p => `<li>${escapeHtml(p)}</li>`).join("")}
+          </ul>
+          <div class="cite-box">
+            <strong>In-text:</strong> <code>${escapeHtml(m.inText)}</code>
+            <button class="btn" type="button" data-copy="${escapeHtml(m.inText)}" style="margin-left:8px;">Copy Citation</button>
+          </div>
+          <details class="refs">
+            <summary>Harvard Reference</summary>
+            <p>${escapeHtml(m.harvard)}</p>
+          </details>
+        </article>
+      `).join("") || `<p style="color:var(--muted);">No modules match your search.</p>`;
+
+      document.querySelectorAll("[data-copy]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          await navigator.clipboard?.writeText(btn.dataset.copy);
+          showToast(`Copied ${btn.dataset.copy}`);
+        });
+      });
+    }
+
+    document.getElementById("bibliographyEntries").innerHTML = BIBLIOGRAPHY
+      .map(entry => `<p class="ref-entry">${escapeHtml(entry)}</p>`)
+      .join("");
+
+    document.getElementById("searchInput").addEventListener("input", renderModules);
+    document.querySelectorAll(".chip").forEach(chip => {
+      chip.addEventListener("click", () => {
+        activePillar = chip.dataset.pillar;
+        document.querySelectorAll(".chip").forEach(c => c.classList.toggle("active", c === chip));
+        renderModules();
+      });
     });
 
-    document.getElementById("coursesGrid").addEventListener("click", e => {
-      const btn = e.target.closest("[data-bm]");
-      if (!btn) return;
-      const id = Number(btn.dataset.bm);
-      const bms = getBookmarks();
-      setBookmarks(bms.includes(id) ? bms.filter(x => x !== id) : [...bms, id]);
-      renderCourses();
-    });
-
-    document.getElementById("courseSearch").addEventListener("input", renderCourses);
-    document.getElementById("clearSearchBtn").addEventListener("click", () => {
-      document.getElementById("courseSearch").value = "";
-      renderCourses();
-    });
-
-    renderCourses();
+    renderModules();
   </script>
 </body>
 </html>
