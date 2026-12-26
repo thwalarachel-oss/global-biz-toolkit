@@ -1,94 +1,58 @@
-// api/paystack/webhook.js
 import crypto from "crypto";
-
-const CATALOG_ZAR = {
-  "business-in-a-box": 399,
-  "starter-pack": 199,
-  "doc-bundle": 149,
-  "finance-control": 129,
-  "growth-kit": 199,
-};
-
-function readRawBody(req) {
-  return new Promise((resolve, reject) => {
-    const chunks = [];
-    req.on("data", (chunk) => chunks.push(chunk));
-    req.on("end", () => resolve(Buffer.concat(chunks)));
-    req.on("error", reject);
-  });
-}
 
 export default async function handler(req, res) {
   if (req.method !== "POST") {
-    res.setHeader("Allow", "POST");
-    return res.status(405).send("Method not allowed");
+    return res.status(405).end();
   }
 
-  const secretKey = process.env.PAYSTACK_SECRET_KEY;
-  const supabaseUrl = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!secretKey || !supabaseUrl || !serviceKey) {
-    return res.status(500).json({ error: "Missing server environment variables." });
+  const secret = process.env.PAYSTACK_SECRET_KEY;
+  const sbUrl = process.env.SUPABASE_URL;
+  const sbServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+
+  if (!secret || !sbUrl || !sbServiceKey) {
+    return res.status(500).json({ error: "Server webhook environment variables missing." });
   }
 
-  const rawBody = await readRawBody(req);
   const signature = req.headers["x-paystack-signature"];
-  const expected = crypto
-    .createHmac("sha512", secretKey)
-    .update(rawBody)
-    .digest("hex");
+  const rawBody = JSON.stringify(req.body || {});
+  const hash = crypto.createHmac("sha512", secret).update(rawBody).digest("hex");
 
-  if (!signature || signature !== expected) {
-    return res.status(401).json({ error: "Invalid Paystack signature." });
+  if (!signature || signature !== hash) {
+    return res.status(401).json({ error: "Invalid signature" });
   }
 
-  let event;
-  try {
-    event = JSON.parse(rawBody.toString("utf8"));
-  } catch {
-    return res.status(400).json({ error: "Invalid JSON payload." });
-  }
-
+  const event = req.body;
   if (event?.event !== "charge.success") {
-    return res.status(200).json({ received: true, ignored: event?.event || "unknown" });
+    return res.status(200).json({ received: true });
   }
 
-  const tx = event.data || {};
-  const sku = tx.metadata?.product_code;
-  const expectedZar = CATALOG_ZAR[sku];
-  const paidZar = Number(tx.amount || 0) / 100;
-  const email = String(tx.customer?.email || "").trim().toLowerCase();
+  const reference = event.data?.reference;
+  const amountZar = (Number(event.data?.amount) || 0) / 100;
+  const items = Array.isArray(event.data?.metadata?.items) ? event.data.metadata.items : [];
+  const userId = event.data?.metadata?.user_id || null;
 
-  if (!sku || !expectedZar || tx.currency !== "ZAR" || paidZar < expectedZar) {
-    return res.status(400).json({ error: "Amount, currency, or SKU mismatch." });
+  if (!userId || !items.length || !reference) {
+    return res.status(200).json({ received: true, note: "Missing metadata user_id/items" });
   }
 
-  const record = {
-    buyer_email: email,
+  const rows = items.map((sku, idx) => ({
+    user_id: userId,
     sku,
-    amount_zar: paidZar,
-    currency: tx.currency,
-    provider: "paystack",
-    provider_ref: tx.reference,
-    status: "paid",
-    paid_at: tx.paid_at || new Date().toISOString(),
-  };
+    amount_zar: amountZar / items.length,
+    paystack_reference: idx === 0 ? reference : `${reference}-${idx}`,
+    status: "paid"
+  }));
 
-  const dbRes = await fetch(`${supabaseUrl}/rest/v1/digital_orders?on_conflict=provider_ref`, {
+  await fetch(`${sbUrl}/rest/v1/purchases`, {
     method: "POST",
     headers: {
-      apikey: serviceKey,
-      Authorization: `Bearer ${serviceKey}`,
+      apikey: sbServiceKey,
+      Authorization: `Bearer ${sbServiceKey}`,
       "Content-Type": "application/json",
-      Prefer: "resolution=merge-duplicates,return=minimal",
+      Prefer: "resolution=ignore-duplicates"
     },
-    body: JSON.stringify(record),
+    body: JSON.stringify(rows)
   });
-
-  if (!dbRes.ok) {
-    const details = await dbRes.text();
-    return res.status(502).json({ error: "Failed to record order.", details });
-  }
 
   return res.status(200).json({ received: true });
 }
