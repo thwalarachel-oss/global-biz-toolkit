@@ -3,68 +3,87 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Business Resources Shop | GlobalBizKit</title>
-  <meta name="description" content="Downloadable business plan bundles, finance kits, freelancer toolkits, launch plans, management workbooks, and the GlobalBizKit Business-in-a-Box one-time purchase." />
-  <link rel="canonical" href="https://globalbiztoolkit.com/shop.html" />
+  <title>Pricing &amp; Business Toolkits | GlobalBizKit</title>
+  <meta name="description" content="Compare GlobalBizKit Starter (Free), Growing Business Pro (monthly or annual ZAR), and Business Essentials one-time digital toolkits." />
+  <meta name="gbk-supabase-url" content="https://jpykiffkzuyvdjmdcttb.supabase.co" />
+  <meta name="gbk-supabase-anon-key" content="" />
+  <link rel="canonical" href="https://globalbiztoolkit.com/pricing.html" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    :root { --navy:#0f172a; --slate:#334155; --muted:#64748b; --blue:#2563eb; --blue-dark:#1d4ed8; --blue-soft:#eff6ff; --bg:#f8fafc; --surface:#fff; --border:#e2e8f0; --ok:#166534; --ok-bg:#dcfce7; --err:#991b1b; --err-bg:#fee2e2; --wa:#16a34a; --wa-dark:#15803d; --radius:14px; }
+    :root {
+      --navy:#0f172a; --slate:#334155; --muted:#64748b; --blue:#2563eb; --blue-dark:#1d4ed8;
+      --blue-soft:#eff6ff; --bg:#f8fafc; --surface:#fff; --border:#e2e8f0;
+      --ok:#166534; --ok-bg:#dcfce7; --err:#991b1b; --err-bg:#fee2e2;
+      --wa:#16a34a; --wa-dark:#15803d; --radius:16px;
+    }
     * { box-sizing:border-box; }
     body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,Arial,sans-serif; background:var(--bg); color:var(--navy); line-height:1.6; }
     header { position:sticky; top:0; z-index:40; background:rgba(255,255,255,0.96); border-bottom:1px solid var(--border); backdrop-filter:blur(8px); }
-    .nav { max-width:1220px; margin:0 auto; padding:12px 20px; display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
-    .brand { display:inline-flex; align-items:center; gap:10px; text-decoration:none; color:var(--navy); font-weight:800; padding:2px 4px; flex-shrink:0; }
-    .brand img { width:32px; height:32px; border-radius:6px; object-fit:contain; display:block; }
+    .nav { max-width:1200px; margin:0 auto; padding:12px 20px; display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
+    .brand { display:inline-flex; align-items:center; gap:10px; text-decoration:none; color:var(--navy); font-weight:800; }
+    .brand img { width:32px; height:32px; border-radius:6px; object-fit:contain; }
     .brand span b { color:var(--blue); }
     .links { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
     .links a { text-decoration:none; color:var(--slate); font-weight:600; padding:8px 10px; border-radius:8px; font-size:0.9rem; }
     .links a:hover, .links a.active { background:var(--blue-soft); color:var(--blue); }
-    main { max-width:1220px; margin:0 auto; padding:32px 20px 72px; }
-    .top-bar { display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:16px; margin-bottom:24px; }
-    .flagship { background:var(--surface); border:2px solid var(--blue); border-radius:18px; overflow:hidden; display:grid; grid-template-columns:1.05fr 0.95fr; margin-bottom:28px; box-shadow:0 8px 24px rgba(15,23,42,0.06); }
-    @media (max-width:900px) { .flagship { grid-template-columns:1fr; } }
-    .flagship-visual { background:linear-gradient(135deg,#0f172a 0%,#1e3a8a 60%,#2563eb 100%); color:#fff; padding:32px; display:flex; flex-direction:column; justify-content:space-between; }
-    .flagship-badge { display:inline-block; background:rgba(255,255,255,0.16); border:1px solid rgba(255,255,255,0.3); padding:4px 12px; border-radius:999px; font-size:0.76rem; font-weight:700; width:fit-content; }
-    .flagship-title { font-size:1.85rem; font-weight:900; line-height:1.15; margin:16px 0 10px; }
-    .flagship-sub { color:#dbeafe; margin:0 0 18px; font-size:0.96rem; }
-    .format-pills { display:flex; flex-wrap:wrap; gap:8px; }
-    .pill { background:rgba(255,255,255,0.15); border:1px solid rgba(255,255,255,0.28); padding:4px 10px; border-radius:8px; font-size:0.78rem; font-weight:600; }
-    .flagship-body { padding:30px; display:flex; flex-direction:column; justify-content:space-between; }
-    .price-row { display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; }
-    .flagship-price { font-size:2.1rem; font-weight:900; color:var(--navy); }
-    .once-pill { font-size:0.84rem; font-weight:700; color:var(--ok); background:var(--ok-bg); padding:3px 10px; border-radius:999px; }
-    .contents-grid { display:grid; grid-template-columns:1fr 1fr; gap:6px 14px; list-style:none; padding:0; margin:12px 0 18px; font-size:0.88rem; color:var(--slate); }
-    @media (max-width:560px) { .contents-grid { grid-template-columns:1fr; } }
-    .contents-grid li::before { content:"✓ "; color:var(--blue); font-weight:800; }
-    .filter-bar { display:flex; gap:10px; flex-wrap:wrap; margin:0 0 18px; }
-    .filter-bar input, .filter-bar select { min-height:40px; padding:8px 12px; border:1px solid #cbd5e1; border-radius:9px; font-size:0.9rem; background:#fff; }
-    .filter-bar input { flex:1; min-width:220px; }
-    .section-divider { display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:8px; margin:28px 0 12px; }
-    .section-divider h2 { margin:0; font-size:1.25rem; }
-    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:20px; }
-    .card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:22px; display:flex; flex-direction:column; justify-content:space-between; }
-    .price { font-size:1.35rem; font-weight:800; color:var(--navy); margin:8px 0; }
-    .meta { font-size:0.84rem; color:var(--muted); }
-    ul.bundle-list { margin:10px 0 18px; padding-left:18px; color:var(--slate); font-size:0.9rem; }
-    .btn { display:inline-flex; align-items:center; justify-content:center; min-height:40px; padding:9px 14px; border-radius:9px; font-weight:600; border:1px solid transparent; cursor:pointer; text-decoration:none; font-size:0.9rem; }
-    .btn-sm { min-height:34px; padding:4px 10px; font-size:0.84rem; }
+    .auth-actions { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+    .user-chip { font-size:0.84rem; color:var(--slate); font-weight:600; padding:4px 8px; }
+    main { max-width:1200px; margin:0 auto; padding:36px 20px 80px; }
+    .hero { text-align:center; max-width:780px; margin:0 auto 28px; }
+    .eyebrow { display:inline-block; background:var(--blue-soft); color:var(--blue-dark); border:1px solid #bfdbfe; padding:4px 12px; border-radius:999px; font-size:0.78rem; font-weight:700; text-transform:uppercase; letter-spacing:0.04em; }
+    h1 { margin:12px 0 10px; font-size:2.2rem; line-height:1.15; }
+    .hero p { margin:0 auto 18px; color:var(--slate); font-size:1.03rem; }
+    .billing-bar { display:inline-flex; flex-wrap:wrap; justify-content:center; gap:8px; background:var(--surface); border:1px solid var(--border); padding:6px; border-radius:12px; }
+    .billing-btn { border:none; background:transparent; color:var(--slate); font-weight:700; padding:9px 14px; border-radius:8px; cursor:pointer; font-size:0.9rem; }
+    .billing-btn.active { background:var(--blue); color:#fff; }
+    .controls-strip { display:flex; flex-wrap:wrap; justify-content:center; gap:12px; margin-bottom:28px; font-size:0.88rem; color:var(--slate); }
+    .controls-strip select { padding:7px 10px; border:1px solid #cbd5e1; border-radius:8px; background:#fff; color:var(--navy); font-weight:600; }
+    .plans-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:22px; margin-bottom:44px; }
+    @media (max-width:860px) { .plans-grid { grid-template-columns:1fr; } }
+    .card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:26px; display:flex; flex-direction:column; justify-content:space-between; }
+    .card.featured { border:2px solid var(--blue); box-shadow:0 12px 30px rgba(37,99,235,0.08); position:relative; }
+    .badge { display:inline-block; background:var(--blue); color:#fff; font-size:0.76rem; font-weight:700; padding:4px 10px; border-radius:999px; margin-bottom:10px; width:fit-content; }
+    .price-num { font-size:2.2rem; font-weight:900; margin:6px 0 2px; }
+    .sub-note { font-size:0.86rem; color:var(--ok); font-weight:700; min-height:20px; }
+    .who-for { color:var(--muted); font-size:0.9rem; margin:8px 0 14px; }
+    ul.features { list-style:none; padding:0; margin:0 0 20px; display:grid; gap:7px; font-size:0.9rem; color:var(--slate); }
+    ul.features li::before { content:"✓ "; color:var(--blue); font-weight:800; }
+    .section-head { display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:12px; margin:40px 0 18px; }
+    .section-head h2 { margin:0; font-size:1.55rem; }
+    .section-head p { margin:0; color:var(--muted); font-size:0.92rem; }
+    .essentials-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:18px; }
+    .pack-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:22px; display:flex; flex-direction:column; justify-content:space-between; }
+    .pack-price { font-size:1.5rem; font-weight:900; margin:6px 0; }
+    .table-wrap { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); overflow-x:auto; }
+    table { width:100%; border-collapse:collapse; min-width:680px; font-size:0.9rem; }
+    th, td { padding:12px 14px; border-bottom:1px solid var(--border); text-align:left; }
+    th { background:var(--bg); font-weight:800; }
+    .btn { display:inline-flex; align-items:center; justify-content:center; min-height:42px; padding:10px 16px; border-radius:10px; font-weight:700; text-decoration:none; border:1px solid transparent; cursor:pointer; font-size:0.92rem; }
+    .btn-sm { min-height:34px; padding:6px 12px; font-size:0.84rem; border-radius:8px; }
     .btn-primary { background:var(--blue); color:#fff; }
-    .btn-primary:hover:not(:disabled) { background:var(--blue-dark); }
+    .btn-primary:hover { background:var(--blue-dark); }
     .btn-secondary { background:var(--surface); color:var(--navy); border-color:#cbd5e1; }
+    .btn-secondary:hover { background:#f1f5f9; }
     .btn-wa { background:var(--wa); color:#fff; }
     .btn-wa:hover { background:var(--wa-dark); }
-    .btn:disabled { opacity:0.65; cursor:not-allowed; }
-    .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
-    input[type="email"] { width:100%; padding:10px 12px; border:1px solid #cbd5e1; border-radius:8px; font-size:0.94rem; margin-bottom:10px; }
-    .cart-box { margin-top:36px; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:24px; }
-    .cart-list { list-style:none; margin:0; padding:0; display:grid; gap:10px; }
-    .cart-item { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; padding:12px 14px; border:1px solid var(--border); border-radius:10px; background:var(--bg); }
-    .cart-qty { display:inline-flex; align-items:center; gap:6px; }
-    .cart-qty-val { min-width:24px; text-align:center; font-weight:700; }
-    .notice { background:var(--blue-soft); border:1px solid #bfdbfe; border-radius:10px; padding:14px 16px; font-size:0.9rem; color:var(--slate); margin-top:16px; min-width:0; overflow-wrap:anywhere; }
-    .toast { padding:10px 14px; border-radius:10px; font-size:0.88rem; margin-top:10px; display:none; }
-    .toast.ok { display:block; background:var(--ok-bg); color:var(--ok); }
-    .toast.err { display:block; background:var(--err-bg); color:var(--err); }
-    dialog { width:min(640px,calc(100% - 24px)); border:1px solid var(--border); border-radius:14px; padding:24px; }
+    .trust-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:16px; margin-top:16px; }
+    .trust-box { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:18px; font-size:0.89rem; color:var(--slate); }
+    .faq-item { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:16px 20px; margin-bottom:10px; }
+    .faq-item strong { display:block; margin-bottom:4px; }
+    .banner { margin-top:26px; background:var(--blue-soft); border:1px solid #bfdbfe; border-radius:14px; padding:16px 20px; display:flex; justify-content:space-between; align-items:center; gap:14px; flex-wrap:wrap; }
+    footer { text-align:center; padding:26px 20px; border-top:1px solid var(--border); background:var(--surface); color:var(--muted); font-size:0.86rem; }
+    .hidden { display:none !important; }
+    .modal-backdrop { position:fixed; inset:0; background:rgba(15,23,42,0.58); backdrop-filter:blur(3px); display:flex; align-items:center; justify-content:center; padding:18px; z-index:100; }
+    .modal-card { position:relative; width:100%; max-width:440px; background:var(--surface); border:1px solid var(--border); border-radius:18px; padding:26px; box-shadow:0 24px 60px rgba(15,23,42,0.28); }
+    .modal-close { position:absolute; top:14px; right:14px; width:34px; height:34px; border-radius:8px; border:1px solid #cbd5e1; background:#fff; color:var(--slate); font-weight:700; cursor:pointer; }
+    .field { margin-bottom:12px; }
+    .field label { display:block; font-size:0.82rem; font-weight:700; color:var(--slate); margin-bottom:4px; }
+    .field input { width:100%; padding:10px 12px; border:1px solid #cbd5e1; border-radius:9px; font-size:0.94rem; }
+    .field input:focus { outline:2px solid rgba(37,99,235,0.22); border-color:var(--blue); }
+    .auth-msg { margin-top:10px; padding:10px 12px; border-radius:9px; font-size:0.86rem; font-weight:600; display:none; }
+    .auth-msg.ok { display:block; background:var(--ok-bg); color:var(--ok); }
+    .auth-msg.err { display:block; background:var(--err-bg); color:var(--err); }
+    .link-btn { background:none; border:none; color:var(--blue); font-weight:700; font-size:0.84rem; cursor:pointer; padding:0; text-decoration:underline; }
   </style>
 </head>
 <body>
@@ -76,349 +95,419 @@
         <a href="invoice-studio.html">Invoice Studio</a>
         <a href="academy/index.html">Academy</a>
         <a href="resources/index.html">Resources</a>
-        <a href="pricing.html">Pricing</a>
-        <a href="shop.html" class="active">Shop</a>
-        <a href="https://chat.whatsapp.com/GZJBljxursh7NLJx2RdMfQ?s=cl&amp;p=a&amp;iam=2" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+        <a href="pricing.html" class="active">Pricing</a>
+        <a href="shop.html">Shop</a>
         <a href="contact.html">Contact</a>
       </nav>
+      <div class="auth-actions">
+        <span class="user-chip hidden" id="navUserEmail"></span>
+        <button type="button" class="btn btn-secondary btn-sm" id="navSignInBtn">Sign In</button>
+        <button type="button" class="btn btn-primary btn-sm" id="navGetStartedBtn">Get Started</button>
+        <button type="button" class="btn btn-secondary btn-sm hidden" id="navSignOutBtn">Sign Out</button>
+      </div>
     </div>
   </header>
 
   <main>
-    <div class="top-bar">
-      <div>
-        <div class="meta">DIGITAL PRODUCT STORE · ZAR DEFAULT · SINGLE &amp; SMALL-TEAM LICENCE · NO SUBSCRIPTION REQUIRED</div>
-        <h1 style="margin:4px 0;">Business Resources Shop</h1>
-        <p class="meta">Buy the complete all-in-one Business-in-a-Box (<span id="subBoxPrice">R399 once-off</span>) or purchase individual toolkits without recurring billing.</p>
+    <section class="hero">
+      <span class="eyebrow">Global Business Finance &amp; Operations Toolkit · ZAR Default</span>
+      <h1>Simple, Transparent Pricing for Every Stage</h1>
+      <p>Start free with calculators and invoicing, upgrade to <strong>Growing Business Pro</strong> for ongoing operations, or buy <strong>Business Essentials</strong> once with no subscription.</p>
+      <div class="billing-bar" role="group" aria-label="Billing cycle">
+        <button type="button" class="billing-btn active" id="billMonthlyBtn">Monthly (R149/mo)</button>
+        <button type="button" class="billing-btn" id="billAnnualBtn">Annual (Save ~2 months)</button>
       </div>
-      <div class="row">
-        <select id="shopCurrency" aria-label="Display currency" style="min-height:40px;padding:8px 10px;border-radius:8px;border:1px solid #cbd5e1;">
+    </section>
+
+    <div class="controls-strip">
+      <label>Region / Tax Mode:
+        <select id="regionSelect">
+          <option value="ZA" selected>South Africa (ZAR · 15% VAT configurable)</option>
+          <option value="INTL">International (Configurable tax &amp; date format)</option>
+        </select>
+      </label>
+      <label>Display Currency:
+        <select id="fxSelect">
           <option value="ZAR" selected>ZAR (R)</option>
           <option value="USD">USD (indicative)</option>
-          <option value="GBP">GBP (indicative)</option>
           <option value="EUR">EUR (indicative)</option>
+          <option value="GBP">GBP (indicative)</option>
         </select>
-        <a class="btn btn-secondary" href="#cartPanel">Cart (<span id="cartCount">0</span>)</a>
-      </div>
+      </label>
     </div>
 
-    <article class="flagship" id="business-in-a-box" aria-labelledby="flagshipTitle">
-      <div class="flagship-visual">
+    <section class="plans-grid" aria-label="Subscription plans">
+      <article class="card">
         <div>
-          <span class="flagship-badge">ONE-TIME PURCHASE · NOT A SUBSCRIPTION</span>
-          <h2 class="flagship-title" id="flagshipTitle">GLOBALBIZKIT BUSINESS-IN-A-BOX</h2>
-          <p class="flagship-sub">Everything in one verified download — dashboard, trackers, workbooks, templates, calculators, and step-by-step manual with working formulas and replaceable demo data.</p>
-          <div class="format-pills">
-            <span class="pill">Editable Excel (.xlsx)</span>
-            <span class="pill">Google Sheets Compatible</span>
-            <span class="pill">PDF Guides</span>
-            <span class="pill">Editable Docs</span>
-          </div>
-        </div>
-        <div class="meta" style="color:#dbeafe;margin-top:20px;">
-          Includes cover page &amp; previews · Verified post-payment download access
-        </div>
-      </div>
-
-      <div class="flagship-body">
-        <div>
-          <div class="price-row">
-            <span class="flagship-price" id="flagshipPrice">R399 once-off</span>
-            <span class="once-pill">Single payment · No recurring billing</span>
-          </div>
-          <p class="meta" style="margin:6px 0 10px;">Separate from Free &amp; Pro subscriptions. Does not auto-enrol into recurring billing.</p>
-          <ul class="contents-grid">
-            <li>Business management dashboard</li>
-            <li>Sales &amp; revenue tracker</li>
-            <li>Income &amp; expense workbook</li>
-            <li>Inventory &amp; stock tracker</li>
-            <li>Customer database</li>
-            <li>Invoice &amp; quotation templates</li>
-            <li>Profit &amp; pricing calculator</li>
-            <li>Monthly cash flow planner</li>
-            <li>Business plan workbook</li>
-            <li>Marketing planning calendar</li>
-            <li>Financial forecasting workbook</li>
-            <li>User instruction manual</li>
+          <div style="font-weight:800;color:var(--muted);font-size:0.82rem;text-transform:uppercase;">1 · Starter Plan</div>
+          <h2 style="margin:4px 0;">Starter — Free Forever</h2>
+          <div class="price-num">R0 <span style="font-size:1rem;font-weight:600;color:var(--muted);">forever</span></div>
+          <div class="sub-note">No credit card required</div>
+          <p class="who-for">For freelancers, students, solo founders, and small businesses testing GlobalBizKit.</p>
+          <ul class="features">
+            <li>Professional invoice generator (1 core template, logo upload, PDF download)</li>
+            <li>Invoice numbering, due dates, basic tax/VAT settings &amp; status tracking</li>
+            <li>Starter limits: up to 5 new invoices/month, 10 saved customers, 10 saved products</li>
+            <li>Retain &amp; download documents you have already created</li>
+            <li>All 19 free business calculators, currency converter &amp; planning tools</li>
           </ul>
         </div>
+        <a class="btn btn-secondary" data-auth-cta="signup" href="invoice-studio.html">Start Free</a>
+      </article>
 
+      <article class="card featured">
         <div>
-          <label for="boxEmail" class="meta" style="display:block;font-weight:700;color:var(--slate);margin-bottom:4px;">Email for receipt &amp; verified download access</label>
-          <input id="boxEmail" type="email" autocomplete="email" placeholder="you@business.co.za" />
-          <div class="row">
-            <button class="btn btn-primary" type="button" id="buyBoxBtn" style="flex:1;">Buy Business-in-a-Box — R399 Once-Off</button>
-            <a class="btn btn-wa" href="https://chat.whatsapp.com/GZJBljxursh7NLJx2RdMfQ?s=cl&amp;p=a&amp;iam=2" target="_blank" rel="noopener noreferrer">WhatsApp Support</a>
-          </div>
-          <div id="boxToast" class="toast" role="status"></div>
+          <span class="badge">Most Popular</span>
+          <div style="font-weight:800;color:var(--blue);font-size:0.82rem;text-transform:uppercase;">2 · Growing Business Pro</div>
+          <h2 style="margin:4px 0;">Everything you need to manage, invoice and grow your business in one place.</h2>
+          <div class="price-num" id="proPriceDisplay">R149<span style="font-size:1rem;font-weight:600;color:var(--muted);">/month</span></div>
+          <div class="sub-note" id="proSavingsNote">Switch to Annual to save ~2 months</div>
+          <p class="who-for">For active businesses sending regular invoices, tracking expenses, and managing repeat clients.</p>
+          <ul class="features">
+            <li>Everything in Starter, plus fair-use unlimited invoices, customers &amp; products</li>
+            <li>All templates, custom brand colours, quotes-to-invoices, credit notes &amp; statements</li>
+            <li>Customer CRM, SKU/cost/margin tracking &amp; low-stock indicators</li>
+            <li>Financial dashboard (revenue, expenses, estimated profit, CSV &amp; PDF reports)</li>
+            <li>Multi-currency &amp; configurable tax profiles (ZAR 15% VAT or international rules)</li>
+            <li>Priority support request queue (cancel, renew, upgrade, or downgrade anytime)</li>
+          </ul>
+        </div>
+        <a class="btn btn-primary" id="proCtaBtn" href="invoice-studio.html?plan=pro_monthly">Upgrade to Pro</a>
+      </article>
+    </section>
+
+    <section aria-labelledby="essentialsHeading">
+      <div class="section-head">
+        <div>
+          <h2 id="essentialsHeading">3 · Business Essentials — Buy Once, Use Forever</h2>
+          <p>One-time digital purchases in ZAR. No subscription required, no auto-enrolment, and no fake discounts.</p>
+        </div>
+        <a class="btn btn-secondary" id="seeBoxBtn" href="shop.html#business-in-a-box">See R399 All-in-One Box</a>
+      </div>
+
+      <div class="essentials-grid" id="essentialsGrid"></div>
+
+      <div class="banner">
+        <div>
+          <strong>Verified Delivery &amp; Account Re-Downloads:</strong> Paid files unlock only after server-side payment verification (never from a browser URL alone).
+        </div>
+        <a class="btn btn-wa" href="https://chat.whatsapp.com/GZJBljxursh7NLJx2RdMfQ?s=cl&amp;p=a&amp;iam=2" target="_blank" rel="noopener noreferrer">Ask on WhatsApp</a>
+      </div>
+    </section>
+
+    <section aria-labelledby="compareHeading">
+      <div class="section-head">
+        <div>
+          <h2 id="compareHeading">Detailed Package Comparison</h2>
+          <p>Feature availability, usage limits, exports, and billing terms at a glance.</p>
         </div>
       </div>
-    </article>
-
-    <div class="filter-bar">
-      <input id="shopSearch" type="search" placeholder="Search toolkits, workbooks, templates..." aria-label="Search marketplace products" />
-      <select id="shopCategory" aria-label="Filter by category">
-        <option value="">All categories</option>
-        <option value="Planning">Planning</option>
-        <option value="Finance">Finance</option>
-        <option value="Freelancing">Freelancing</option>
-        <option value="Launch">Launch</option>
-        <option value="Operations">Operations</option>
-        <option value="HR & Team">HR &amp; Team</option>
-        <option value="Sales & Tenders">Sales &amp; Tenders</option>
-        <option value="Marketing">Marketing</option>
-        <option value="CRM & Supply">CRM &amp; Supply</option>
-        <option value="Projects">Projects</option>
-      </select>
-    </div>
-
-    <div class="section-divider">
-      <h2>Individual Business Toolkits (12 Core Packs)</h2>
-      <span class="meta">One-time purchase · Editable spreadsheets &amp; documents · No subscription required</span>
-    </div>
-    <div class="grid" id="toolkitGrid"></div>
-
-    <div class="section-divider">
-      <h2>Legacy &amp; Starter Resource Bundles</h2>
-      <span class="meta">Preserved packs · Priced in ZAR with indicative foreign currency previews</span>
-    </div>
-    <div class="grid" id="bundleGrid"></div>
-
-    <section class="cart-box" id="cartPanel">
-      <h2 style="margin:0 0 10px;">Shopping Cart &amp; Checkout (Individual Toolkits &amp; Bundles)</h2>
-      <div id="cartItems" class="meta">Your cart is empty.</div>
-      <div style="margin-top:14px;max-width:420px;">
-        <label for="cartEmail" class="meta" style="display:block;font-weight:700;color:var(--slate);margin-bottom:4px;">Receipt &amp; download delivery email</label>
-        <input id="cartEmail" type="email" autocomplete="email" placeholder="you@business.co.za" />
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Capability</th>
+              <th>Starter (R0)</th>
+              <th>Growing Business Pro (R149/mo)</th>
+              <th>Business Essentials (Once-Off)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Monthly Invoice Limit</td><td>5 new / month</td><td>Fair-use unlimited</td><td>Template files only</td></tr>
+            <tr><td>Customers &amp; Products</td><td>Up to 10 each</td><td>Fair-use unlimited + CRM &amp; SKUs</td><td>Editable spreadsheet databases</td></tr>
+            <tr><td>Quotes, Credit Notes &amp; Statements</td><td>Basic</td><td>Full workflow + conversion</td><td>Editable document templates</td></tr>
+            <tr><td>Financial Dashboard &amp; CSV/PDF Reports</td><td>Basic status view</td><td>P&amp;L, cash flow, exports</td><td>Formula-driven workbooks</td></tr>
+            <tr><td>Branding &amp; Multi-Currency</td><td>Logo + 1 template</td><td>Full branding + FX &amp; tax setup</td><td>Logo-ready templates</td></tr>
+            <tr><td>Billing Commitment</td><td>Free forever</td><td>Monthly or Annual (cancel anytime)</td><td>Single payment, no renewal</td></tr>
+          </tbody>
+        </table>
       </div>
-      <div class="row" style="margin-top:8px;">
-        <button class="btn btn-primary" type="button" id="checkoutBtn">Proceed to Verified Checkout</button>
-        <button class="btn btn-secondary" type="button" id="clearCartBtn">Clear Cart</button>
+    </section>
+
+    <section aria-labelledby="trustHeading">
+      <div class="section-head">
+        <h2 id="trustHeading">Policies, Support &amp; International Readiness</h2>
       </div>
-      <div class="notice" id="checkoutStatus">
-        <strong>Payment Gateway Status:</strong> Configure server-side PayPal / Paystack credentials, webhook verification, and <code>/api/checkout-verify</code> before accepting live bundle payments. No simulated or fake orders are processed here.
+      <div class="trust-grid">
+        <div class="trust-box">
+          <strong>Tax &amp; Compliance Disclosure</strong><br />
+          <span id="taxDisclosureText">Supports configurable tax rates (including South Africa 15% VAT fields) and international formats. Does not provide automated SARS filing or legal/tax advice.</span>
+        </div>
+        <div class="trust-box">
+          <strong>Refunds &amp; Digital Downloads</strong><br />
+          Digital packs are licensed for internal business use. Contact support for duplicate charges, failed deliveries, or billing disputes; cancellation stops future renewals.
+        </div>
+        <div class="trust-box">
+          <strong>Privacy &amp; Support</strong><br />
+          No fabricated reviews or inflated metrics. Support requests are handled via <a href="contact.html">Contact</a> and WhatsApp during business hours (not 24/7).
+        </div>
       </div>
-      <div class="notice" style="background:#fff;border-color:var(--border);">
-        <strong>Licence &amp; Refunds:</strong> Non-transferable business licence for internal use or client deliverables (no resale/redistribution). Paid downloads unlock strictly after server-side payment verification — never from a frontend success URL alone. Contact <a href="contact.html">Contact Us</a> for billing/duplicate-charge issues.
+    </section>
+
+    <section aria-labelledby="faqHeading">
+      <div class="section-head"><h2 id="faqHeading">Frequently Asked Questions</h2></div>
+      <div class="faq-item">
+        <strong>Do I need Pro to buy Business Essentials?</strong>
+        No. Business Essentials packs are standalone one-time purchases with no recurring billing.
+      </div>
+      <div class="faq-item">
+        <strong>Can I switch between monthly and annual billing?</strong>
+        Yes—upgrades, downgrades, renewals, and cancellations are managed through your billing portal once server-side subscription webhooks are connected.
+      </div>
+      <div class="faq-item">
+        <strong>What happens to my existing invoices if I stay on Starter?</strong>
+        Existing free calculators stay available, and you retain access to documents you have already created.
       </div>
     </section>
   </main>
 
-  <dialog id="previewDialog">
-    <h3 id="prevTitle" style="margin-top:0;"></h3>
-    <p id="prevDesc" class="meta"></p>
-    <p id="prevFormats" class="meta" style="font-weight:700;color:var(--slate);"></p>
-    <ul id="prevList" class="bundle-list"></ul>
-    <button class="btn btn-secondary" type="button" id="closePrev">Close Preview</button>
-  </dialog>
+  <div id="authModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+    <div class="modal-card">
+      <button type="button" class="modal-close" id="authModalClose" aria-label="Close sign in dialog">✕</button>
+      <h2 id="authModalTitle" style="margin:0 0 6px;">Sign In</h2>
+      <p id="authModalSub" style="margin:0 0 16px;color:var(--muted);font-size:0.9rem;">Sign in to continue to Invoice Studio.</p>
+      <div class="field">
+        <label for="authEmail">Email</label>
+        <input id="authEmail" type="email" autocomplete="email" placeholder="you@business.co.za" />
+      </div>
+      <div class="field">
+        <label for="authPassword">Password</label>
+        <input id="authPassword" type="password" autocomplete="current-password" placeholder="At least 6 characters" />
+      </div>
+      <button type="button" class="btn btn-primary" id="authSubmitBtn" style="width:100%;">Sign In</button>
+      <div style="margin-top:12px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="link-btn" id="authToggleModeBtn">Need an account? Get Started</button>
+        <button type="button" class="link-btn" id="authForgotBtn" style="color:var(--slate);">Forgot password?</button>
+      </div>
+      <div id="authMsg" class="auth-msg" role="status" aria-live="polite"></div>
+    </div>
+  </div>
 
-  <script src="js/gbk-revenue.js"></script>
+  <footer>
+    <a href="index.html">Home</a> · <a href="invoice-studio.html">Invoice Studio</a> · <a href="academy/index.html">Academy</a> · <a href="shop.html">Shop</a> · <a href="contact.html">Contact</a>
+    <div style="margin-top:6px;">© 2026 GlobalBizKit. All rights reserved.</div>
+  </footer>
+
+  <script src="js/gbk-config.js"></script>
   <script>
-    const BOX_ZAR = 399;
-    const TOOLKITS = [
-      { id:"pro-business-plan-toolkit", name:"Professional Business Plan Toolkit", zar:275, cat:"Planning", formats:"DOCX, XLSX, PDF", desc:"Investor- and bank-ready planning workbook with structured assumptions.", items:["Business plan master template","Executive summary & pitch notes","Market sizing & competitor matrix","3-year financial projection model","Launch readiness checklist"] },
-      { id:"complete-accounting-workbook", name:"Complete Small Business Accounting Workbook", zar:310, cat:"Finance", formats:"XLSX, Google Sheets, PDF", desc:"Formula-driven ledger, P&L, balance sheet, and cash-flow workbook.", items:["Chart of accounts setup","Income & expense journals","Monthly P&L & cash-flow sheets","Accounts receivable/payable tracker","Tax-prep summary guide"] },
-      { id:"hr-employee-toolkit", name:"HR and Employee Management Toolkit", zar:235, cat:"HR & Team", formats:"DOCX, XLSX, PDF", desc:"Hiring, onboarding, leave, and performance templates for growing teams.", items:["Job description & scorecard templates","Offer letter & onboarding checklist","Leave & attendance tracker","Disciplinary & policy SOP guides","KPI review matrix"] },
-      { id:"inventory-stock-system", name:"Inventory and Stock Management System", zar:255, cat:"Operations", formats:"XLSX, Google Sheets, PDF", desc:"Stock movement log, reorder thresholds, and valuation formulas.", items:["SKU master & stock-in/out log","Reorder-point & low-stock alerts","Weighted/FIFO valuation sheet","Supplier lead-time tracker","Stocktake reconciliation sheet"] },
-      { id:"tender-preparation-toolkit", name:"Tender Preparation Toolkit", zar:290, cat:"Sales & Tenders", formats:"DOCX, XLSX, PDF", desc:"Bid compliance matrix, pricing schedules, and submission checklists.", items:["Tender compliance & eligibility matrix","BOQ / pricing schedule workbook","Methodology & risk mitigation draft","Document submission checklist","Post-bid review tracker"] },
-      { id:"business-proposal-templates", name:"Business Proposal Templates", zar:185, cat:"Sales & Tenders", formats:"DOCX, PDF", desc:"Client-ready consulting, agency, and service proposals.", items:["Scope of work & deliverables layout","Milestone & retainer pricing tables","Terms, assumptions & sign-off block","Case-study highlight sheet"] },
-      { id:"company-profile-templates", name:"Company Profile Templates", zar:165, cat:"Planning", formats:"DOCX, PDF", desc:"Structured corporate profiles for B2B outreach and vendor onboarding.", items:["Company overview & mission layout","Capabilities & sector matrix","Leadership & compliance summary","Client credentials sheet"] },
-      { id:"marketing-strategy-toolkit", name:"Marketing Strategy Toolkit", zar:220, cat:"Marketing", formats:"XLSX, DOCX, PDF", desc:"Campaign calendar, CAC/ROAS calculator, and channel planner.", items:["ICP & positioning worksheet","12-month campaign calendar","Paid & organic budget planner","UTM & conversion tracking log"] },
-      { id:"startup-financial-planning", name:"Startup Financial Planning Workbook", zar:235, cat:"Finance", formats:"XLSX, Google Sheets, PDF", desc:"Runway, break-even, and unit-economics model for founders.", items:["Startup cost & capex estimator","Break-even & margin simulator","Monthly runway & burn tracker","Funding scenario comparison"] },
-      { id:"customer-supplier-system", name:"Customer and Supplier Management System", zar:220, cat:"CRM & Supply", formats:"XLSX, Google Sheets, PDF", desc:"Unified CRM pipeline and supplier scorecard workbook.", items:["Lead & deal pipeline tracker","Customer renewal & balance log","Supplier rating & SLA scorecard","RFQ comparison worksheet"] },
-      { id:"project-management-toolkit", name:"Project Management Toolkit", zar:199, cat:"Projects", formats:"XLSX, DOCX, PDF", desc:"Delivery schedules, RAID logs, and client status templates.", items:["Project charter & WBS sheet","Gantt/milestone tracker","RAID (risks, actions, issues) log","Weekly client status report"] },
-      { id:"business-operations-manual", name:"Complete Business Operations Manual", zar:330, cat:"Operations", formats:"DOCX, PDF, XLSX", desc:"End-to-end SOP handbook for repeatable daily operations.", items:["Operations governance framework","Finance & invoicing SOPs","Quality assurance & handover checklists","Incident & escalation playbook"] }
+    const ESSENTIALS = [
+      { id:"starter-pack", name:"Complete Small Business Starter Pack", zar:199, summary:"Business plan, profile, budget, income/expenses, cash flow, startup checklist, customer DB, quote, invoice & proposal templates." },
+      { id:"doc-bundle", name:"Professional Business Document Bundle", zar:149, summary:"Quotation, PO, receipt, delivery note, credit note, statement, payment reminder & business letter templates." },
+      { id:"finance-control", name:"Business Financial Control Spreadsheet", zar:129, summary:"Formula-driven income/expense trackers, profit & margin calculators, cash flow, sales, budget & monthly dashboard." },
+      { id:"growth-kit", name:"Business Growth and Marketing Kit", zar:199, summary:"Marketing plan, content calendar, marketing budget, acquisition tracker, competitor analysis & growth strategy." }
     ];
+    const FX = { ZAR:1, USD:0.055, EUR:0.0505, GBP:0.0435 };
+    const SYM = { ZAR:"R", USD:"$", EUR:"€", GBP:"£" };
+    let billingCycle = "monthly";
+    let authMode = "signin";
+    let redirectTarget = "invoice-studio.html";
+    let currentSessionUser = null;
 
-    const LEGACY_BUNDLES = [
-      { id:"plan-bundle", name:"Complete Business Plan Bundle", zar:185, cat:"Planning", formats:"DOCX, XLSX, PDF", desc:"Core planning templates and startup checklist.", items:["Professional business plan template","Executive summary worksheet","Market research template","Competitor analysis worksheet","Marketing strategy template","Financial projection spreadsheet","Startup checklist"] },
-      { id:"finance-kit", name:"Small Business Finance Kit", zar:129, cat:"Finance", formats:"XLSX, PDF", desc:"Essential monthly expense and cash-flow trackers.", items:["Monthly expense tracker","Cash-flow forecast spreadsheet","Profit and loss worksheet","Startup budget","Revenue tracker","Financial planning guide"] },
-      { id:"freelancer-kit", name:"Freelancer Starter Kit", zar:165, cat:"Freelancing", formats:"DOCX, XLSX, PDF", desc:"Invoicing, quoting, and pricing sheets for independents.", items:["Invoice templates","Quotation templates","Client onboarding form","Freelance pricing calculator","Project profitability worksheet","Client management tracker"] },
-      { id:"launch-toolkit", name:"Startup Launch Toolkit", zar:235, cat:"Launch", formats:"XLSX, PDF", desc:"First-90-days launch execution pack.", items:["Business launch checklist","Business planning worksheet","Marketing launch plan","Budget calculator","Customer acquisition planner","First 90 days action plan"] },
-      { id:"mgmt-bundle", name:"Small Business Management Bundle", zar:275, cat:"Operations", formats:"XLSX, PDF", desc:"Operations and performance tracking bundle.", items:["Inventory tracker","Employee task tracker","Cash-flow workbook","Marketing planner","Monthly performance dashboard","Business operations checklist"] }
-    ];
+    const escapeHtml = (v) => String(v ?? "")
+      .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+      .replace(/"/g,"&quot;").replace(/'/g,"&#39;");
 
-    const ALL_PRODUCTS = [...TOOLKITS, ...LEGACY_BUNDLES];
-    const RATES_FROM_ZAR = { ZAR:1, USD:0.055, GBP:0.0435, EUR:0.0505 };
-    const SYM = { ZAR:"R", USD:"$", GBP:"£", EUR:"€" };
-    const CART_KEY = "gbk_cart_v1";
-    const getCart = () => { try { return JSON.parse(localStorage.getItem(CART_KEY) || "[]"); } catch { return []; } };
-    const setCart = c => { try { localStorage.setItem(CART_KEY, JSON.stringify(c)); } catch {} };
+    function getSupabaseClient() {
+      const mUrl = document.querySelector('meta[name="gbk-supabase-url"]')?.content?.trim();
+      const mKey = document.querySelector('meta[name="gbk-supabase-anon-key"]')?.content?.trim();
+      const cfg = window.GBK_CONFIG || {};
+      const url = String(cfg.supabaseUrl || cfg.url || mUrl || "https://jpykiffkzuyvdjmdcttb.supabase.co").trim();
+      const key = String(cfg.supabaseAnonKey || cfg.anonKey || mKey || "").trim();
+      if (!window.supabase?.createClient) return { client: null, reason: "Supabase SDK failed to load from CDN." };
+      if (!key || key.includes("PASTE_YOUR_")) return { client: null, reason: "Supabase anon key is missing in js/gbk-config.js." };
+      return { client: window.supabase.createClient(url, key), reason: "" };
+    }
 
-    function fmtPrice(zar) {
-      const cur = document.getElementById("shopCurrency").value;
-      const rate = RATES_FROM_ZAR[cur] || 1;
+    const { client: sb, reason: sbInitReason } = getSupabaseClient();
+
+    function formatZar(zar) {
+      const cur = document.getElementById("fxSelect").value;
       if (cur === "ZAR") return `R${zar}`;
-      return `~${SYM[cur] || ""}${(zar * rate).toFixed(2)} ${cur}`;
+      return `~${SYM[cur] || ""}${(zar * FX[cur]).toFixed(2)} ${cur}`;
     }
 
-    function syncBoxPrice() {
-      const cur = document.getElementById("shopCurrency").value;
-      const val = fmtPrice(BOX_ZAR);
-      document.getElementById("flagshipPrice").textContent = `${val} once-off`;
-      document.getElementById("subBoxPrice").textContent = `${val} once-off`;
-      document.getElementById("buyBoxBtn").textContent = `Buy Business-in-a-Box — ${cur === "ZAR" ? "R399" : val} Once-Off`;
-    }
+    function renderPricing() {
+      const proPrice = document.getElementById("proPriceDisplay");
+      const proNote = document.getElementById("proSavingsNote");
+      const cta = document.getElementById("proCtaBtn");
+      document.getElementById("billMonthlyBtn").textContent = `Monthly (${formatZar(149)}/mo)`;
+      document.getElementById("seeBoxBtn").textContent = `See ${formatZar(399)} All-in-One Box`;
 
-    function cardHtml(p) {
-      return `
-        <article class="card">
+      if (billingCycle === "annual") {
+        const annualZar = 149 * 10;
+        proPrice.innerHTML = `${formatZar(annualZar)}<span style="font-size:1rem;font-weight:600;color:var(--muted);">/year</span>`;
+        proNote.textContent = `Save ~R298/year vs monthly (${formatZar(149)}/mo equivalent)`;
+        cta.href = "invoice-studio.html?plan=pro_annual";
+      } else {
+        proPrice.innerHTML = `${formatZar(149)}<span style="font-size:1rem;font-weight:600;color:var(--muted);">/month</span>`;
+        proNote.textContent = "Switch to Annual to save ~2 months";
+        cta.href = "invoice-studio.html?plan=pro_monthly";
+      }
+
+      document.getElementById("essentialsGrid").innerHTML = ESSENTIALS.map(p => `
+        <article class="pack-card">
           <div>
-            <div class="meta">${p.cat.toUpperCase()} · DIGITAL DOWNLOAD · ${p.formats}</div>
-            <h3 style="margin:4px 0;font-size:1.12rem;">${p.name}</h3>
-            <p class="meta" style="margin:0 0 6px;">${p.desc}</p>
-            <div class="price">${fmtPrice(p.zar)} <span class="meta">(base R${p.zar} ZAR)</span></div>
-            <ul class="bundle-list">${p.items.map(i => `<li>${i}</li>`).join("")}</ul>
+            <div style="font-size:0.78rem;font-weight:700;color:var(--muted);text-transform:uppercase;">One-Time Purchase · No Subscription</div>
+            <h3 style="margin:4px 0;">${escapeHtml(p.name)}</h3>
+            <div class="pack-price">${escapeHtml(formatZar(p.zar))} <span style="font-size:0.85rem;font-weight:600;color:var(--muted);">once-off</span></div>
+            <p style="font-size:0.9rem;color:var(--slate);margin:0 0 16px;">${escapeHtml(p.summary)}</p>
           </div>
-          <div class="row">
-            <button class="btn btn-primary" type="button" data-add="${p.id}">Add to Cart</button>
-            <button class="btn btn-secondary" type="button" data-prev="${p.id}">Preview Contents</button>
-          </div>
+          <a class="btn btn-primary" href="shop.html?sku=${encodeURIComponent(p.id)}#cartPanel">Buy Once — ${escapeHtml(formatZar(p.zar))}</a>
         </article>
-      `;
+      `).join("");
     }
 
-    function renderProducts() {
-      const q = document.getElementById("shopSearch").value.trim().toLowerCase();
-      const cat = document.getElementById("shopCategory").value;
-      const match = p => (!cat || p.cat === cat) && (!q || `${p.name} ${p.cat} ${p.desc} ${p.items.join(" ")}`.toLowerCase().includes(q));
-      const tk = TOOLKITS.filter(match);
-      const lg = LEGACY_BUNDLES.filter(match);
-      document.getElementById("toolkitGrid").innerHTML = tk.map(cardHtml).join("") || '<p class="meta">No toolkits match your filter.</p>';
-      document.getElementById("bundleGrid").innerHTML = lg.map(cardHtml).join("") || '<p class="meta">No bundles match your filter.</p>';
+    function setAuthMessage(text, type = "err") {
+      const el = document.getElementById("authMsg");
+      el.textContent = text;
+      el.className = `auth-msg ${type}`;
     }
 
-    function renderCart() {
-      const cart = getCart().filter(x => ALL_PRODUCTS.some(p => p.id === x.id) && Number(x.qty) > 0);
-      setCart(cart);
-      document.getElementById("cartCount").textContent = cart.reduce((s, x) => s + Number(x.qty), 0);
-      if (!cart.length) {
-        document.getElementById("cartItems").innerHTML = '<div class="meta">Your cart is empty.</div>';
+    function setAuthMode(mode = "signin") {
+      authMode = mode === "signup" ? "signup" : "signin";
+      const isSignup = authMode === "signup";
+      document.getElementById("authModalTitle").textContent = isSignup ? "Get Started — Create Account" : "Sign In";
+      document.getElementById("authModalSub").textContent = isSignup
+        ? "Create your GlobalBizKit account to sync invoices and continue."
+        : "Sign in to continue to Invoice Studio.";
+      document.getElementById("authSubmitBtn").textContent = isSignup ? "Create Account" : "Sign In";
+      document.getElementById("authToggleModeBtn").textContent = isSignup ? "Already have an account? Sign In" : "Need an account? Get Started";
+      document.getElementById("authPassword").setAttribute("autocomplete", isSignup ? "new-password" : "current-password");
+      document.getElementById("authMsg").className = "auth-msg";
+    }
+
+    function openAuthModal(mode = "signin", targetUrl = "invoice-studio.html") {
+      redirectTarget = targetUrl || "invoice-studio.html";
+      if (currentSessionUser) {
+        window.location.href = redirectTarget;
         return;
       }
-      let subtotal = 0;
-      const lines = cart.map(item => {
-        const p = ALL_PRODUCTS.find(x => x.id === item.id);
-        const qty = Number(item.qty);
-        subtotal += p.zar * qty;
-        return `
-          <li class="cart-item">
-            <div>
-              <strong>${p.name}</strong>
-              <div class="meta">${fmtPrice(p.zar)} each · Line total: ${fmtPrice(p.zar * qty)}</div>
-            </div>
-            <div class="cart-qty">
-              <button class="btn btn-secondary btn-sm" type="button" data-dec="${p.id}" aria-label="Decrease quantity of ${p.name}">-</button>
-              <span class="cart-qty-val">${qty}</span>
-              <button class="btn btn-secondary btn-sm" type="button" data-inc="${p.id}" aria-label="Increase quantity of ${p.name}">+</button>
-              <button class="btn btn-secondary btn-sm" type="button" data-rem="${p.id}" aria-label="Remove ${p.name}">Remove</button>
-            </div>
-          </li>
-        `;
-      }).join("");
-      document.getElementById("cartItems").innerHTML = `<ul class="cart-list">${lines}</ul><div style="margin-top:14px;"><strong>Subtotal: ${fmtPrice(subtotal)}</strong></div>`;
+      setAuthMode(mode);
+      document.getElementById("authModal").classList.remove("hidden");
+      if (!sb && sbInitReason) setAuthMessage(sbInitReason, "err");
+      document.getElementById("authEmail").focus();
     }
 
-    function updateQty(id, delta) {
-      const cart = getCart();
-      const idx = cart.findIndex(x => x.id === id);
-      if (idx === -1) return;
-      const nextQty = Number(cart[idx].qty) + delta;
-      if (nextQty <= 0) cart.splice(idx, 1);
-      else cart[idx].qty = nextQty;
-      setCart(cart);
-      renderCart();
+    function closeAuthModal() {
+      document.getElementById("authModal").classList.add("hidden");
     }
 
-    document.getElementById("buyBoxBtn").addEventListener("click", async () => {
-      const email = document.getElementById("boxEmail").value.trim();
-      const toastEl = document.getElementById("boxToast");
-      const show = (msg, type = "ok") => { toastEl.textContent = msg; toastEl.className = `toast ${type}`; };
-      if (!email || !email.includes("@")) return show("Enter a valid email address for receipt and verified download access.", "err");
+    function syncHeaderAuth(user) {
+      currentSessionUser = user || null;
+      const signedIn = Boolean(currentSessionUser);
+      document.getElementById("navSignInBtn").classList.toggle("hidden", signedIn);
+      document.getElementById("navGetStartedBtn").classList.toggle("hidden", signedIn);
+      document.getElementById("navSignOutBtn").classList.toggle("hidden", !signedIn);
+      const emailEl = document.getElementById("navUserEmail");
+      emailEl.textContent = signedIn ? currentSessionUser.email : "";
+      emailEl.classList.toggle("hidden", !signedIn);
+    }
 
-      const btn = document.getElementById("buyBoxBtn");
+    window.setAuthMode = setAuthMode;
+    window.openAuthFlow = openAuthModal;
+
+    document.getElementById("navSignInBtn").addEventListener("click", () => openAuthModal("signin", "invoice-studio.html"));
+    document.getElementById("navGetStartedBtn").addEventListener("click", () => openAuthModal("signup", "invoice-studio.html"));
+    document.getElementById("navSignOutBtn").addEventListener("click", async () => {
+      if (sb) await sb.auth.signOut();
+      syncHeaderAuth(null);
+    });
+
+    document.querySelectorAll("[data-auth-cta]").forEach(el => {
+      el.addEventListener("click", (e) => {
+        if (currentSessionUser) return;
+        e.preventDefault();
+        openAuthModal(el.dataset.authCta || "signup", el.getAttribute("href") || "invoice-studio.html");
+      });
+    });
+
+    document.getElementById("proCtaBtn").addEventListener("click", (e) => {
+      if (currentSessionUser) return;
+      e.preventDefault();
+      openAuthModal("signup", e.currentTarget.getAttribute("href") || "invoice-studio.html");
+    });
+
+    document.getElementById("authModalClose").addEventListener("click", closeAuthModal);
+    document.getElementById("authModal").addEventListener("click", (e) => {
+      if (e.target === e.currentTarget) closeAuthModal();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !document.getElementById("authModal").classList.contains("hidden")) {
+        closeAuthModal();
+      }
+    });
+    document.getElementById("authToggleModeBtn").addEventListener("click", () => {
+      setAuthMode(authMode === "signup" ? "signin" : "signup");
+    });
+
+    document.getElementById("authSubmitBtn").addEventListener("click", async () => {
+      if (!sb) return setAuthMessage(sbInitReason || "Supabase anon key is not configured.", "err");
+      const email = document.getElementById("authEmail").value.trim();
+      const password = document.getElementById("authPassword").value;
+      if (!email || !password) return setAuthMessage("Please enter both email and password.", "err");
+      if (authMode === "signup" && password.length < 6) return setAuthMessage("Password must be at least 6 characters.", "err");
+
+      const btn = document.getElementById("authSubmitBtn");
       btn.disabled = true;
-      btn.textContent = "Starting Paystack checkout...";
       try {
-        const res = await fetch("/api/paystack/init", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ product_code: "business-in-a-box", billing_mode: "one_time", email, amount_zar: BOX_ZAR })
-        });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok || !data.authorization_url) throw new Error(data.error || "Could not initialize Paystack checkout.");
-        window.GBKRevenue?.trackEvent("begin_checkout", { product_id: "business-in-a-box", amount_zar: BOX_ZAR });
-        window.location.href = data.authorization_url;
-      } catch (err) {
-        show(err.message || "Checkout unavailable right now. Please try again or message us on WhatsApp.", "err");
+        const res = authMode === "signup"
+          ? await sb.auth.signUp({ email, password })
+          : await sb.auth.signInWithPassword({ email, password });
+        if (res.error) return setAuthMessage(res.error.message, "err");
+        if (res.data?.session?.user) {
+          syncHeaderAuth(res.data.session.user);
+          window.location.href = redirectTarget;
+        } else {
+          setAuthMessage("Account created. Check your email to confirm, then sign in.", "ok");
+        }
       } finally {
         btn.disabled = false;
-        syncBoxPrice();
       }
     });
 
-    function handleProductGridClick(e) {
-      const addBtn = e.target.closest("[data-add]");
-      const prevBtn = e.target.closest("[data-prev]");
-      if (addBtn) {
-        const id = addBtn.dataset.add;
-        const cart = getCart();
-        const found = cart.find(x => x.id === id);
-        if (found) found.qty = Number(found.qty) + 1; else cart.push({ id, qty: 1 });
-        setCart(cart); renderCart();
-        window.GBKRevenue?.trackEvent("add_to_cart", { product_id: id });
+    document.getElementById("authForgotBtn").addEventListener("click", async () => {
+      if (!sb) return setAuthMessage(sbInitReason || "Supabase anon key is not configured.", "err");
+      const email = document.getElementById("authEmail").value.trim();
+      if (!email) return setAuthMessage("Enter your email address first.", "err");
+      const { error } = await sb.auth.resetPasswordForEmail(email, {
+        redirectTo: `${window.location.origin}/invoice-studio.html`
+      });
+      setAuthMessage(error ? error.message : "Password reset email sent. Check your inbox.", error ? "err" : "ok");
+    });
+
+    document.getElementById("regionSelect").addEventListener("change", (e) => {
+      const fx = document.getElementById("fxSelect");
+      const disclosure = document.getElementById("taxDisclosureText");
+      if (e.target.value === "INTL") {
+        if (fx.value === "ZAR") fx.value = "USD";
+        disclosure.textContent = "Supports configurable international tax rates, currencies, and date formats. Does not provide automated local tax filing or legal/tax advice.";
+      } else {
+        fx.value = "ZAR";
+        disclosure.textContent = "Supports configurable tax rates (including South Africa 15% VAT fields) and international formats. Does not provide automated SARS filing or legal/tax advice.";
       }
-      if (prevBtn) {
-        const p = ALL_PRODUCTS.find(x => x.id === prevBtn.dataset.prev);
-        if (!p) return;
-        document.getElementById("prevTitle").textContent = p.name;
-        document.getElementById("prevDesc").textContent = `${p.desc} Includes ${p.items.length} structured templates/workbooks (${fmtPrice(p.zar)}).`;
-        document.getElementById("prevFormats").textContent = `Compatible formats: ${p.formats}`;
-        document.getElementById("prevList").innerHTML = p.items.map(i => `<li>${i}</li>`).join("");
-        document.getElementById("previewDialog").showModal();
-      }
+      renderPricing();
+    });
+
+    document.getElementById("billMonthlyBtn").addEventListener("click", () => {
+      billingCycle = "monthly";
+      document.getElementById("billMonthlyBtn").classList.add("active");
+      document.getElementById("billAnnualBtn").classList.remove("active");
+      renderPricing();
+    });
+    document.getElementById("billAnnualBtn").addEventListener("click", () => {
+      billingCycle = "annual";
+      document.getElementById("billAnnualBtn").classList.add("active");
+      document.getElementById("billMonthlyBtn").classList.remove("active");
+      renderPricing();
+    });
+    document.getElementById("fxSelect").addEventListener("change", renderPricing);
+
+    if (sb) {
+      sb.auth.getSession().then(({ data }) => syncHeaderAuth(data?.session?.user || null)).catch(() => {});
+      sb.auth.onAuthStateChange((_ev, session) => syncHeaderAuth(session?.user || null));
     }
 
-    document.getElementById("toolkitGrid").addEventListener("click", handleProductGridClick);
-    document.getElementById("bundleGrid").addEventListener("click", handleProductGridClick);
-
-    document.getElementById("cartItems").addEventListener("click", e => {
-      const incBtn = e.target.closest("[data-inc]");
-      const decBtn = e.target.closest("[data-dec]");
-      const remBtn = e.target.closest("[data-rem]");
-      if (incBtn) updateQty(incBtn.dataset.inc, 1);
-      if (decBtn) updateQty(decBtn.dataset.dec, -1);
-      if (remBtn) {
-        const next = getCart().filter(x => x.id !== remBtn.dataset.rem);
-        setCart(next);
-        renderCart();
-      }
-    });
-
-    document.getElementById("closePrev").addEventListener("click", () => document.getElementById("previewDialog").close());
-    document.getElementById("clearCartBtn").addEventListener("click", () => { setCart([]); renderCart(); });
-    document.getElementById("checkoutBtn").addEventListener("click", async () => {
-      const cart = getCart();
-      const status = document.getElementById("checkoutStatus");
-      const email = document.getElementById("cartEmail").value.trim();
-      if (!cart.length) { status.textContent = "Add at least one toolkit or bundle before checking out."; return; }
-      if (!email || !email.includes("@")) { status.textContent = "Enter a valid email address for receipt and verified download delivery."; return; }
-      try {
-        const res = await fetch("/api/checkout-verify", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ items: cart, email, currency: document.getElementById("shopCurrency").value })
-        });
-        const data = await res.json().catch(() => ({}));
-        status.textContent = data.message || "Payment gateway is not yet configured on the server.";
-      } catch {
-        status.textContent = "Checkout endpoint unavailable. Configure server-side PayPal/Paystack credentials and /api/checkout-verify.";
-      }
-    });
-    document.getElementById("shopCurrency").addEventListener("change", () => { syncBoxPrice(); renderProducts(); renderCart(); });
-    document.getElementById("shopSearch").addEventListener("input", renderProducts);
-    document.getElementById("shopCategory").addEventListener("change", renderProducts);
-    syncBoxPrice(); renderProducts(); renderCart();
+    renderPricing();
   </script>
 </body>
 </html>
