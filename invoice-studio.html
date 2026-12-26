@@ -138,6 +138,7 @@
     <div class="nav">
       <a class="brand" href="index.html"><img src="logo.png" alt="GlobalBizKit logo" /><span>Global<b>BizKit</b> Studio</span></a>
       <div class="nav-links">
+        <a href="/portal/#workspace">Action Centre</a>
         <a href="pricing.html">Pricing</a>
         <a href="shop.html">Shop</a>
         <span class="plan-pill hidden" id="planBadge">Free Plan</span>
@@ -153,7 +154,7 @@
 
     <section id="authSection" class="auth-card">
       <h1 id="authHeading">Sign in to Invoice Studio</h1>
-      <p id="authSubtitle" style="color:var(--muted);margin-top:0;">Sync your business profile, customers, catalogue, quotations, credit notes, payments, and invoices with server-verified Supabase auth &amp; RLS.</p>
+      <p id="authSubtitle" style="color:var(--muted);margin-top:0;">Sync your business profile, customers, catalogue, quotations, credit notes, statements, and invoices with server-verified Supabase auth &amp; RLS.</p>
       <div class="row">
         <div>
           <label for="authEmail">Email</label>
@@ -193,6 +194,16 @@
           <a href="shop.html#business-in-a-box" id="boxActionLink" class="btn btn-secondary btn-sm">View Shop</a>
         </div>
         <button class="btn btn-secondary btn-sm" id="importBridgeBtn" type="button">Import Bridge Draft</button>
+      </div>
+
+      <div id="proUpgradeBar" class="hidden no-print" style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;padding:12px 16px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+        <div style="font-size:0.86rem;color:#1e3a8a;" id="proUpgradeText">
+          <strong>Growing Business Pro (R149/mo):</strong> You are on the Free plan (5 invoices/month). Upgrade for unlimited invoices, quote-to-invoice conversion, and Excel exports.
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <a href="pricing.html?plan=pro_monthly&from=studio" class="btn btn-primary btn-sm">Upgrade to Pro</a>
+          <a href="/portal/#workspace" class="btn btn-secondary btn-sm">Action Centre</a>
+        </div>
       </div>
 
       <div class="stepper no-print" aria-label="Invoice workflow steps">
@@ -569,6 +580,18 @@
       document.documentElement.style.setProperty("--accent", clean);
     }
 
+    function isProUser() {
+      return entitlement.plan === "pro" || entitlement.plan === "business";
+    }
+
+    function invoicesThisMonth() {
+      const ym = new Date().toISOString().slice(0, 7);
+      return documents.filter(d =>
+        d.doc_type === "invoice" &&
+        String(d.created_at || d.issue_date || "").slice(0, 7) === ym
+      ).length;
+    }
+
     function setAuthModalOpen(open) {
       const modal = document.getElementById("authModal");
       const slot = document.getElementById("authModalSlot");
@@ -658,8 +681,12 @@
       const pill = document.getElementById("planBadge");
       const txt = document.getElementById("boxEntitlementText");
       const link = document.getElementById("boxActionLink");
+      const bar = document.getElementById("proUpgradeBar");
+      const barTxt = document.getElementById("proUpgradeText");
+
       pill.textContent = { free: "Free Plan", pro: "Pro Plan", business: "Business Plan" }[entitlement.plan] || "Free Plan";
       pill.classList.remove("hidden");
+
       if (entitlement.hasBusinessInABox) {
         txt.textContent = "Business-in-a-Box: Verified entitlement active";
         link.textContent = entitlement.downloadUrl ? "Download Kit" : "Open Shop";
@@ -669,19 +696,33 @@
         link.textContent = "Unlock R399";
         link.href = "shop.html#business-in-a-box";
       }
+
+      if (bar) {
+        if (isProUser()) {
+          bar.classList.add("hidden");
+        } else {
+          const used = invoicesThisMonth();
+          barTxt.innerHTML = `<strong>Growing Business Pro (R149/mo):</strong> ${used}/5 free invoices used this month. Upgrade for unlimited invoices, quote-to-invoice conversion &amp; Excel exports.`;
+          bar.classList.remove("hidden");
+        }
+      }
     }
 
     async function loadEntitlements() {
       entitlement = { plan: "free", hasBusinessInABox: false, downloadUrl: "" };
       if (!sb || !currentUser?.id) { renderEntitlementUI(); return; }
-      const verifiedStatuses = new Set(["paid", "completed", "succeeded", "verified", "active"]);
       try {
-        const { data } = await sb.from("user_entitlements").select("plan,has_business_in_a_box,signed_download_url").eq("user_id", currentUser.id).maybeSingle();
-        if (data) {
-          entitlement.plan = ["free", "pro", "business"].includes(data.plan) ? data.plan : "free";
-          entitlement.hasBusinessInABox = Boolean(data.has_business_in_a_box);
-          entitlement.downloadUrl = data.signed_download_url || "";
-        }
+        const [{ data: ent }, { data: prof }] = await Promise.all([
+          sb.from("user_entitlements").select("plan,has_business_in_a_box,signed_download_url").eq("user_id", currentUser.id).maybeSingle(),
+          sb.from("profiles").select("plan_tier").eq("id", currentUser.id).maybeSingle()
+        ]);
+        const tierFromEnt = String(ent?.plan || "").toLowerCase();
+        const tierFromProf = String(prof?.plan_tier || "").toLowerCase();
+        entitlement.plan = ["pro", "business"].includes(tierFromEnt)
+          ? tierFromEnt
+          : (["pro", "business"].includes(tierFromProf) ? tierFromProf : "free");
+        entitlement.hasBusinessInABox = Boolean(ent?.has_business_in_a_box);
+        entitlement.downloadUrl = ent?.signed_download_url || "";
       } catch (_) {}
       renderEntitlementUI();
     }
@@ -1016,7 +1057,7 @@
         document.getElementById("bizName").value = profile.business_name || profile.full_name || "";
         document.getElementById("bizEmail").value = profile.business_email || currentUser.email || "";
         document.getElementById("bizPhone").value = profile.phone || "";
-        document.getElementById("bizCurrency").value = profile.currency || "ZAR";
+        document.getElementById("bizCurrency").value = profile.currency || profile.default_currency || "ZAR";
         document.getElementById("bizReg").value = profile.registration_number || "";
         document.getElementById("bizVatNo").value = profile.vat_number || "";
         document.getElementById("bizWebsite").value = profile.website || "";
@@ -1038,7 +1079,11 @@
       if (!editingDocId) document.getElementById("docNumber").value = nextNumber(document.getElementById("docPrefix").value, documents, document.getElementById("docType").value);
       await loadEntitlements();
       updateLogoUI(); renderSelectors(); renderItems(); renderDashboard(); renderPreview();
-      if (new URLSearchParams(window.location.search).get("bridge") === "1") tryHydrateBridgeDraft(false);
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("bridge") === "1") tryHydrateBridgeDraft(false);
+      if (params.get("upgraded") === "1") {
+        toast(isProUser() ? "✓ Welcome to Growing Business Pro! All limits unlocked." : "Payment received — refreshing your Pro plan shortly.", "ok", true);
+      }
     }
 
     function applyAuthState(user) {
@@ -1090,6 +1135,12 @@
     async function saveDocument({ advanceAfterSave = false } = {}) {
       if (!currentUser?.id) return toast("Sign in first.", "err", true);
       const docType = document.getElementById("docType").value;
+      if (!editingDocId && docType === "invoice" && !isProUser() && invoicesThisMonth() >= 5) {
+        toast("Free plan limit reached (5 invoices/month). Upgrade to Growing Business Pro for unlimited invoices.", "warn", true);
+        document.getElementById("proUpgradeBar")?.classList.remove("hidden");
+        document.getElementById("proUpgradeBar")?.scrollIntoView({ behavior: "smooth", block: "center" });
+        return;
+      }
       const docNumber = document.getElementById("docNumber").value.trim() || nextNumber(document.getElementById("docPrefix").value, documents, docType);
       const calc = computeTotals();
       const btn = document.getElementById("saveInvoiceBtn");
@@ -1128,13 +1179,18 @@
           document.getElementById("docNumber").value = nextNumber(document.getElementById("docPrefix").value, documents, docType);
           syncDocTypeUI("draft"); renderItems();
         }
-        renderDashboard(); renderPreview();
+        renderDashboard(); renderPreview(); renderEntitlementUI();
         toast(`✓ Saved ${doc.doc_number}.`, "ok", true);
       } catch (err) { toast(friendlyError(err), "err", true); }
       finally { btn.disabled = false; btn.textContent = "Save Document"; }
     }
 
     function exportExcel() {
+      if (!isProUser()) {
+        toast("Excel (.xlsx) export is a Growing Business Pro feature. Upgrade to unlock.", "warn", true);
+        document.getElementById("proUpgradeBar")?.classList.remove("hidden");
+        return;
+      }
       if (!window.XLSX) return toast("Excel library not loaded.", "err", true);
       const calc = computeTotals();
       const code = document.getElementById("bizCurrency").value;
@@ -1249,7 +1305,18 @@
     document.getElementById("duplicateDocBtn").addEventListener("click", () => { editingDocId = null; document.getElementById("docNumber").value = nextNumber(document.getElementById("docPrefix").value, documents, document.getElementById("docType").value); syncDocTypeUI("draft"); renderPreview(); toast("Duplicated as a new draft.", "ok", true); });
     document.getElementById("saveInvoiceBtn").addEventListener("click", () => saveDocument({ advanceAfterSave: false }));
     document.getElementById("saveAndNewBtn").addEventListener("click", () => saveDocument({ advanceAfterSave: true }));
-    document.getElementById("convertQuoteBtn").addEventListener("click", () => { editingDocId = null; document.getElementById("docType").value = "invoice"; document.getElementById("docPrefix").value = "INV-"; document.getElementById("docNumber").value = nextNumber("INV-", documents, "invoice"); syncDocTypeUI("draft"); renderPreview(); toast("Converted to a new invoice draft.", "ok", true); });
+    document.getElementById("convertQuoteBtn").addEventListener("click", () => {
+      if (!isProUser()) {
+        toast("1-click Quote-to-Invoice conversion is a Growing Business Pro feature. Upgrade to unlock.", "warn", true);
+        document.getElementById("proUpgradeBar")?.classList.remove("hidden");
+        return;
+      }
+      editingDocId = null;
+      document.getElementById("docType").value = "invoice";
+      document.getElementById("docPrefix").value = "INV-";
+      document.getElementById("docNumber").value = nextNumber("INV-", documents, "invoice");
+      syncDocTypeUI("draft"); renderPreview(); toast("Converted to a new invoice draft.", "ok", true);
+    });
     document.getElementById("recordPaymentBtn").addEventListener("click", async () => {
       if (!editingDocId) return toast("Save or open an invoice first.", "err", true);
       const amount = Number(document.getElementById("payAmount").value) || 0; if (amount <= 0) return toast("Enter an amount > 0.", "err", true);
