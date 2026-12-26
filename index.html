@@ -44,63 +44,86 @@
     .brand img { width:32px; height:32px; border-radius:8px; object-fit:contain; }
     .brand span b { color:var(--blue); }
     .nav-links { display:flex; align-items:center; gap:4px; flex-wrap:wrap; }
-    .nav-links a { text-decoration:none; color:var(--slate); font-weight:600; font-size:0.9rem; padding:8px 10px; border-radius:8px; }
+    .nav-links a { text-decoration:none; color:var(--slate); font-weight:600; font-size:0.9rem; padding:8px 10px; border-radius:8px; transition:background 0.18s ease, color 0.18s ease; }
     .nav-links a:hover { background:var(--blue-soft); color:var(--blue); }
     .nav-actions { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
     .user-pill { font-size:0.8rem; font-weight:700; color:var(--blue-dark); background:var(--blue-soft); padding:5px 10px; border-radius:999px; }
     .hidden { display:none !important; }
     .container { max-width:1240px; margin:0 auto; padding:0 20px; }
+
+    /* BrightLearn-inspired motion & reveal */
+    @keyframes fadeUp {
+      from { opacity:0; transform:translateY(14px); }
+      to { opacity:1; transform:translateY(0); }
+    }
+    @keyframes panelFlash {
+      0% { box-shadow:0 0 0 0 rgba(37,99,235,0.28); }
+      100% { box-shadow:0 12px 32px rgba(15,23,42,0.06); }
+    }
+    .anim-hero { animation:fadeUp 0.55s cubic-bezier(0.22,1,0.36,1) both; }
+    .reveal { opacity:0; transform:translateY(14px); transition:opacity 0.45s ease, transform 0.45s cubic-bezier(0.22,1,0.36,1); }
+    .reveal.in { opacity:1; transform:translateY(0); }
+    .calc-flash { animation:panelFlash 0.55s ease; }
+
     .hero { padding:52px 0 32px; display:grid; grid-template-columns:1.15fr 0.85fr; gap:28px; align-items:center; }
     @media (max-width:940px) { .hero { grid-template-columns:1fr; padding-top:32px; } }
-    .eyebrow { display:inline-flex; gap:8px; align-items:center; background:var(--blue-soft); color:var(--blue-dark); border:1px solid #bfdbfe; padding:5px 12px; border-radius:999px; font-size:0.78rem; font-weight:700; }
+    .eyebrow { display:inline-flex; gap:8px; align-items:center; background:var(--blue-soft); color:var(--blue-dark); border:1px solid #bfdbfe; padding:5px 12px; border-radius:999px; font-size:0.78rem; font-weight:700; letter-spacing:0.02em; }
     h1 { font-size:clamp(2.1rem,4.2vw,3.2rem); line-height:1.12; letter-spacing:-0.02em; margin:14px 0 12px; }
     .hero p { color:var(--slate); font-size:1.05rem; margin:0 0 22px; }
     .cta-row { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:20px; }
-    .btn { display:inline-flex; align-items:center; justify-content:center; min-height:42px; padding:10px 16px; border-radius:10px; font-weight:700; font-size:0.92rem; text-decoration:none; border:1px solid transparent; cursor:pointer; gap:6px; transition:all 0.15s ease; }
+    .btn { display:inline-flex; align-items:center; justify-content:center; min-height:42px; padding:10px 16px; border-radius:10px; font-weight:700; font-size:0.92rem; text-decoration:none; border:1px solid transparent; cursor:pointer; gap:6px; transition:transform 0.16s ease, background 0.16s ease, border-color 0.16s ease; }
+    .btn:active { transform:scale(0.98); }
     .btn-primary { background:var(--blue); color:#fff; }
-    .btn-primary:hover { background:var(--blue-dark); }
+    .btn-primary:hover { background:var(--blue-dark); transform:translateY(-1px); }
     .btn-secondary { background:#fff; color:var(--navy); border-color:#cbd5e1; }
-    .btn-secondary:hover { background:#f1f5f9; }
+    .btn-secondary:hover { background:#f1f5f9; border-color:#94a3b8; }
     .btn-sm { min-height:34px; padding:6px 12px; font-size:0.82rem; }
     .search-box { display:flex; gap:8px; background:#fff; border:1px solid #cbd5e1; border-radius:12px; padding:6px; box-shadow:0 6px 20px rgba(15,23,42,0.04); }
     .search-box input { flex:1; border:none; outline:none; padding:8px 12px; font-size:0.95rem; background:transparent; }
-    .hero-card { background:linear-gradient(145deg,#0f172a 0%,#1e3a8a 65%,#2563eb 100%); color:#fff; border-radius:20px; padding:26px; box-shadow:0 16px 38px rgba(15,23,42,0.14); }
+    .hero-card { background:linear-gradient(145deg,#0f172a 0%,#1d4ed8 65%,#2563eb 100%); color:#fff; border-radius:20px; padding:26px; box-shadow:0 18px 40px rgba(15,23,42,0.16); }
     .hero-card h2 { margin:0 0 8px; font-size:1.25rem; }
     .mini-kpis { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:16px; }
-    .mini-kpi { background:rgba(255,255,255,0.12); border:1px solid rgba(255,255,255,0.2); border-radius:12px; padding:12px; }
+    .mini-kpi { background:rgba(255,255,255,0.12); border:1px solid rgba(255,255,255,0.2); border-radius:12px; padding:12px; transition:transform 0.18s ease, background 0.18s ease; }
+    .mini-kpi:hover { transform:translateY(-2px); background:rgba(255,255,255,0.18); }
     .mini-kpi strong { display:block; font-size:1.2rem; }
     .mini-kpi span { font-size:0.78rem; color:#dbeafe; }
+
     .pillars { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin:10px 0 40px; }
     @media (max-width:980px) { .pillars { grid-template-columns:repeat(2,minmax(0,1fr)); } }
     @media (max-width:520px) { .pillars { grid-template-columns:1fr; } }
-    .pillar { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:18px; text-decoration:none; color:inherit; transition:border-color 0.15s,transform 0.15s; display:flex; flex-direction:column; gap:4px; }
-    .pillar:hover { border-color:var(--blue); transform:translateY(-2px); }
-    .pillar .tag { font-size:0.72rem; font-weight:800; text-transform:uppercase; color:var(--blue); letter-spacing:0.04em; }
-    .pillar h3 { margin:2px 0; font-size:1.02rem; }
+    .pillar { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:20px; text-decoration:none; color:inherit; transition:border-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease; display:flex; flex-direction:column; gap:5px; }
+    .pillar:hover { border-color:var(--blue); transform:translateY(-3px); box-shadow:0 12px 24px rgba(15,23,42,0.06); }
+    .pillar .tag { font-size:0.74rem; font-weight:800; text-transform:uppercase; color:var(--blue); letter-spacing:0.05em; }
+    .pillar h3 { margin:2px 0; font-size:1.05rem; }
     .pillar p { margin:0; font-size:0.84rem; color:var(--muted); }
+
     section.band { padding:26px 0 40px; }
     .sec-head { display:flex; justify-content:space-between; align-items:flex-end; gap:12px; flex-wrap:wrap; margin-bottom:16px; }
-    .sec-head h2 { margin:0; font-size:1.5rem; }
+    .sec-head h2 { margin:0; font-size:1.55rem; letter-spacing:-0.015em; }
     .sec-head p { margin:2px 0 0; color:var(--muted); font-size:0.92rem; }
     .toolbar { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px; }
-    .chip { background:#fff; border:1px solid #cbd5e1; color:var(--slate); border-radius:999px; padding:6px 13px; font-size:0.84rem; font-weight:700; cursor:pointer; }
+    .chip { background:#fff; border:1px solid #cbd5e1; color:var(--slate); border-radius:999px; padding:6px 13px; font-size:0.84rem; font-weight:700; cursor:pointer; transition:all 0.15s ease; }
+    .chip:hover { border-color:var(--blue); color:var(--blue); }
     .chip.active { background:var(--blue); border-color:var(--blue); color:#fff; }
     .grid-3 { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
     @media (max-width:980px) { .grid-3 { grid-template-columns:repeat(2,minmax(0,1fr)); } }
     @media (max-width:620px) { .grid-3 { grid-template-columns:1fr; } }
-    .card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:20px; display:flex; flex-direction:column; justify-content:space-between; gap:12px; transition:border-color 0.15s, box-shadow 0.15s; }
-    .card:hover { border-color:#93c5fd; box-shadow:0 8px 24px rgba(15,23,42,0.06); }
+    .card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:20px; display:flex; flex-direction:column; justify-content:space-between; gap:12px; transition:border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease; }
+    .card:hover { border-color:#93c5fd; box-shadow:0 10px 26px rgba(15,23,42,0.07); transform:translateY(-2px); }
+    .card.is-selected { border-color:var(--blue); box-shadow:0 0 0 2px rgba(37,99,235,0.16); }
     .card-clickable { cursor:pointer; }
     .card-top { display:flex; justify-content:space-between; align-items:center; gap:8px; }
     .fav-btn { background:none; border:1px solid var(--border); border-radius:8px; padding:4px 8px; cursor:pointer; font-size:0.85rem; }
     .fav-btn.active { background:#fef9c3; border-color:#facc15; }
-    .calc-box { background:var(--surface); border:1px solid var(--border); border-radius:18px; padding:24px; display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-top:20px; scroll-margin-top:84px; }
+
+    .calc-box { background:var(--surface); border:1px solid var(--border); border-radius:18px; padding:24px; display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-top:22px; }
     @media (max-width:860px) { .calc-box { grid-template-columns:1fr; } }
     label { display:block; font-size:0.8rem; font-weight:700; color:var(--slate); margin-bottom:4px; }
     input, select { width:100%; padding:9px 11px; border:1px solid #cbd5e1; border-radius:9px; font-size:0.92rem; background:#fff; color:var(--navy); }
     .field-row { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px; }
     @media (max-width:520px) { .field-row { grid-template-columns:1fr; } }
-    .result-card { background:var(--bg); border:1px solid var(--border); border-radius:14px; padding:18px; display:flex; flex-direction:column; justify-content:space-between; gap:12px; }
+    .result-card { background:linear-gradient(180deg,#f8fafc 0%,#eff6ff 100%); border:1px solid #bfdbfe; border-radius:14px; padding:18px; display:flex; flex-direction:column; justify-content:space-between; gap:12px; }
+
     .pricing-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
     @media (max-width:900px) { .pricing-grid { grid-template-columns:1fr; } }
     .price-card { background:var(--surface); border:1px solid var(--border); border-radius:18px; padding:24px; display:flex; flex-direction:column; justify-content:space-between; gap:14px; }
@@ -117,7 +140,7 @@
     .toast.err { display:block; background:var(--err-bg); color:var(--err); }
     .modal-backdrop { display:none; position:fixed; inset:0; z-index:100; background:rgba(15,23,42,0.58); padding:20px; overflow-y:auto; }
     .modal-backdrop.open { display:block; }
-    .modal-panel { max-width:700px; margin:36px auto; background:#fff; border-radius:18px; padding:26px; box-shadow:0 24px 60px rgba(15,23,42,0.28); position:relative; }
+    .modal-panel { max-width:700px; margin:36px auto; background:#fff; border-radius:18px; padding:26px; box-shadow:0 24px 60px rgba(15,23,42,0.28); position:relative; animation:fadeUp 0.25s ease both; }
     .modal-close { position:absolute; top:16px; right:16px; border:1px solid #cbd5e1; background:#f8fafc; border-radius:8px; padding:6px 10px; cursor:pointer; font-weight:700; }
     footer { border-top:1px solid var(--border); background:#fff; padding:28px 0 40px; margin-top:24px; color:var(--slate); font-size:0.88rem; }
     .foot-grid { display:grid; grid-template-columns:1.3fr repeat(3,1fr); gap:20px; }
@@ -125,6 +148,13 @@
     footer a { color:var(--slate); text-decoration:none; display:block; padding:3px 0; }
     footer a:hover { color:var(--blue); }
     .muted { color:var(--muted); font-size:0.84rem; }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior:auto; }
+      .anim-hero, .calc-flash, .modal-panel { animation:none !important; }
+      .reveal { opacity:1 !important; transform:none !important; transition:none !important; }
+      .btn, .pillar, .card, .mini-kpi { transition:none !important; }
+    }
   </style>
 </head>
 <body>
@@ -154,7 +184,7 @@
   </header>
 
   <main class="container">
-    <section class="hero">
+    <section class="hero anim-hero">
       <div>
         <span class="eyebrow">GLOBAL BUSINESS PORTAL · ZAR DEFAULT · PWA READY</span>
         <h1>Your Business. Your Numbers. Your Growth.</h1>
@@ -165,7 +195,7 @@
           <a class="btn btn-secondary" href="/academy/index.html">Global Business Academy</a>
         </div>
         <div class="search-box">
-          <input id="heroSearch" type="search" placeholder="Search calculators, generators, academy guides or toolkits..." aria-label="Search GlobalBizKit" />
+          <input id="heroSearch" type="search" placeholder="Search PAYE, runway, VAT, margin, academy guides or toolkits..." aria-label="Search GlobalBizKit" />
           <button class="btn btn-primary btn-sm" type="button" id="heroSearchBtn">Search</button>
         </div>
         <div class="muted" style="margin-top:8px;">Recently used: <span id="recentList">None yet</span></div>
@@ -176,7 +206,7 @@
         <h2>Academy · Markets · Action Centre · Shop</h2>
         <p style="color:#dbeafe;margin:0;font-size:0.92rem;">Start free with browser calculators, manage invoices in Action Centre, or buy once-off toolkits in ZAR with no auto-subscriptions.</p>
         <div class="mini-kpis">
-          <div class="mini-kpi"><strong>19 + 1</strong><span>Calculators &amp; Invoice Studio</span></div>
+          <div class="mini-kpi"><strong>23 + 1</strong><span>Calculators &amp; Invoice Studio</span></div>
           <div class="mini-kpi" data-price-zar="149" data-price-suffix="/mo"><strong>R149/mo</strong><span>Growing Business Pro</span></div>
           <div class="mini-kpi" data-price-zar="399" data-price-suffix=" once"><strong>R399 once</strong><span>Business-in-a-Box</span></div>
           <div class="mini-kpi"><strong>7 Depts</strong><span>9 Flagship Programmes</span></div>
@@ -184,7 +214,7 @@
       </aside>
     </section>
 
-    <nav class="pillars" aria-label="Four core pillars">
+    <nav class="pillars reveal" aria-label="Four core pillars">
       <a class="pillar" href="/academy/index.html">
         <div class="tag">01 · Academy</div>
         <h3>Global Business Academy</h3>
@@ -198,7 +228,7 @@
       <a class="pillar" href="/invoice-studio.html">
         <div class="tag">03 · Action Centre</div>
         <h3>Business Action Centre</h3>
-        <p>Invoice Studio, quotes, receipts &amp; 19 browser calculators.</p>
+        <p>Invoice Studio, quotes, receipts &amp; browser calculators.</p>
       </a>
       <a class="pillar" href="/shop.html">
         <div class="tag">04 · Shop</div>
@@ -207,11 +237,11 @@
       </a>
     </nav>
 
-    <section class="band" id="tools">
+    <section class="band reveal" id="tools">
       <div class="sec-head">
         <div>
-          <h2>Business Tools Directory</h2>
-          <p>Filter by category, save favourites, and calculate directly in your browser.</p>
+          <h2>Business &amp; Life Calculators</h2>
+          <p>Click <strong>Open Calculator</strong> to switch the live panel directly in place—no scroll jumps.</p>
         </div>
         <span class="muted" id="toolCountLabel">Showing tools</span>
       </div>
@@ -219,8 +249,9 @@
       <div class="toolbar" id="toolFilters">
         <button class="chip active" type="button" data-cat="all">All</button>
         <button class="chip" type="button" data-cat="favorites">Favourites</button>
-        <button class="chip" type="button" data-cat="Finance">Finance</button>
+        <button class="chip" type="button" data-cat="Finance">Finance &amp; Tax</button>
         <button class="chip" type="button" data-cat="Pricing">Pricing</button>
+        <button class="chip" type="button" data-cat="Life">Life &amp; Pay</button>
         <button class="chip" type="button" data-cat="Growth">Growth &amp; HR</button>
         <button class="chip" type="button" data-cat="Documents">Documents</button>
       </div>
@@ -229,7 +260,7 @@
 
       <div class="calc-box" id="liveCalcPanel">
         <div>
-          <div class="muted" style="font-weight:700;color:var(--blue);text-transform:uppercase;">Interactive Calculator</div>
+          <div class="muted" style="font-weight:700;color:var(--blue);text-transform:uppercase;">Live Calculator Panel</div>
           <h3 id="calcTitle" style="margin:4px 0 12px;">Profit Margin &amp; Markup Calculator</h3>
           <div id="calcInputs"></div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
@@ -250,7 +281,7 @@
       </div>
     </section>
 
-    <section class="band" id="guides">
+    <section class="band reveal" id="guides">
       <div class="sec-head">
         <div>
           <h2>Featured Academy Briefs</h2>
@@ -275,7 +306,7 @@
       <div class="grid-3" id="guidesGrid"></div>
     </section>
 
-    <section class="band" id="pricing">
+    <section class="band reveal" id="pricing">
       <div class="sec-head">
         <div>
           <h2>Plans &amp; One-Time Purchases (ZAR Default)</h2>
@@ -288,7 +319,7 @@
             <div class="muted" style="font-weight:700;">STARTER</div>
             <div class="price-num">Free</div>
             <ul>
-              <li>19 free calculators &amp; converters</li>
+              <li>Free calculators &amp; converters</li>
               <li>Selected Academy briefs &amp; public market views</li>
               <li>Basic Invoice Studio access</li>
             </ul>
@@ -322,7 +353,7 @@
       </div>
     </section>
 
-    <section class="band">
+    <section class="band reveal">
       <div class="newsletter">
         <div>
           <div class="muted" style="font-weight:700;color:var(--blue);">NEWSLETTER &amp; UPDATES</div>
@@ -396,17 +427,20 @@
   <script src="/js/gbk-config.js"></script>
   <script>
     const TOOLS = [
+      { id:"paye", title:"SARS PAYE & Income Tax Estimator (2026/27)", cat:"Finance", popular:true, desc:"Estimate annual tax, monthly PAYE, and effective rate using 2026/27 brackets." },
+      { id:"runway", title:"Runway & Burn Rate Calculator", cat:"Finance", popular:true, desc:"Calculate net monthly burn and cash runway in months." },
+      { id:"salary-hourly", title:"Salary-to-Hourly & Take-Home Estimator", cat:"Life", popular:true, desc:"Convert monthly salary into hourly pay and estimated net take-home." },
       { id:"margin", title:"Profit Margin & Markup Calculator", cat:"Pricing", popular:true, desc:"Compute gross margin %, markup %, and profit from cost and selling price." },
       { id:"breakeven", title:"Break-Even Calculator", cat:"Finance", popular:true, desc:"Find units and revenue required to cover fixed costs." },
       { id:"cashflow", title:"Cash Flow Calculator", cat:"Finance", popular:true, desc:"Estimate net cash movement and closing balance from opening cash, inflows, and outflows." },
       { id:"hourly", title:"Freelance Hourly Rate Calculator", cat:"Pricing", popular:true, desc:"Convert target income, overhead, and billable hours into a sustainable rate." },
-      { id:"vat", title:"VAT / Tax Calculator", cat:"Finance", popular:true, desc:"Add or extract a configurable tax rate for any country." },
+      { id:"vat", title:"VAT / Tax Calculator (15% Default)", cat:"Finance", popular:true, desc:"Add or extract VAT/tax (also note R2.3m SA compulsory registration threshold)." },
       { id:"roi", title:"Return on Investment (ROI) Calculator", cat:"Finance", popular:true, desc:"Measure percentage return and net gain on any campaign or investment." },
       { id:"netprofit", title:"Net Profit Calculator", cat:"Finance", popular:false, desc:"Estimate bottom-line net profit and net margin after all expenses and tax." },
       { id:"grossprofit", title:"Gross Profit Calculator", cat:"Finance", popular:false, desc:"Calculate revenue minus cost of goods sold (COGS) and gross margin %." },
       { id:"startup-cost", title:"Startup Cost Estimator", cat:"Finance", popular:false, desc:"Combine one-off setup costs with monthly operating runway." },
-      { id:"dti", title:"Debt-to-Income Calculator", cat:"Finance", popular:false, desc:"Check monthly debt obligations as a percentage of monthly income." },
-      { id:"loan", title:"Loan Affordability Calculator", cat:"Finance", popular:false, desc:"Estimate monthly repayment and total interest on a business loan." },
+      { id:"dti", title:"Debt-to-Income Calculator", cat:"Life", popular:false, desc:"Check monthly debt obligations as a percentage of monthly income." },
+      { id:"loan", title:"Loan / Bond Repayment Calculator", cat:"Life", popular:false, desc:"Estimate monthly repayment and total interest on a loan or bond." },
       { id:"clv", title:"Customer Lifetime Value (CLV) Calculator", cat:"Growth", popular:true, desc:"Estimate total revenue value a repeat customer brings over their relationship." },
       { id:"cac", title:"Customer Acquisition Cost (CAC) Calculator", cat:"Growth", popular:false, desc:"Divide sales and marketing spend by new customers acquired." },
       { id:"growth", title:"Business Growth Calculator", cat:"Growth", popular:false, desc:"Project future revenue over multiple periods using compound growth rate." },
@@ -434,7 +468,28 @@
     const FX_FROM_ZAR = { ZAR:1, USD:0.055, GBP:0.0435, EUR:0.0505 };
     const SYM = { ZAR:"R", USD:"$", GBP:"£", EUR:"€" };
 
-    let activeCat = "all", activeGuideCat = "all", activeTool = "margin", activeGuideTool = "margin";
+    const SA_2026_27_BRACKETS = [
+      { min:0, max:245100, base:0, rate:0.18, over:0 },
+      { min:245101, max:383100, base:44118, rate:0.26, over:245100 },
+      { min:383101, max:530200, base:79998, rate:0.31, over:383100 },
+      { min:530201, max:695800, base:125599, rate:0.36, over:530200 },
+      { min:695801, max:887000, base:185215, rate:0.39, over:695800 },
+      { min:887001, max:1878600, base:259783, rate:0.41, over:887000 },
+      { min:1878601, max:Infinity, base:666339, rate:0.45, over:1878600 }
+    ];
+
+    function calcSaPaye2027(annualTaxable, age = 35) {
+      const income = Math.max(0, Number(annualTaxable) || 0);
+      const b = SA_2026_27_BRACKETS.find(x => income <= x.max) || SA_2026_27_BRACKETS.at(-1);
+      const grossTax = b.base + (income - b.over) * b.rate;
+      let rebate = 17820;
+      if (age >= 75) rebate += 9765 + 3249;
+      else if (age >= 65) rebate += 9765;
+      const annualTax = Math.max(0, grossTax - rebate);
+      return { annualTax, monthlyPaye: annualTax / 12, effectiveRate: income > 0 ? (annualTax / income) * 100 : 0 };
+    }
+
+    let activeCat = "all", activeGuideCat = "all", activeTool = "paye", activeGuideTool = "margin";
     const esc = v => String(v ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
     const getFavs = () => { try { return JSON.parse(localStorage.getItem(FAV_KEY) || "[]"); } catch { return []; } };
     const setFavs = v => { try { localStorage.setItem(FAV_KEY, JSON.stringify(v)); } catch {} };
@@ -477,7 +532,7 @@
       });
       document.getElementById("toolCountLabel").textContent = `${list.length} tool${list.length === 1 ? "" : "s"}`;
       document.getElementById("toolsGrid").innerHTML = list.map(t => `
-        <article class="card">
+        <article class="card ${t.id === activeTool ? "is-selected" : ""}">
           <div>
             <div class="card-top">
               <span class="muted" style="font-weight:700;color:var(--blue);">${esc(t.cat.toUpperCase())}${t.popular ? " · POPULAR" : ""}</span>
@@ -518,6 +573,9 @@
     }
 
     const CALC_FORMS = {
+      paye: s => `<div class="field-row"><div><label for="cAnnual">Annual Taxable Income (${s})</label><input id="cAnnual" type="number" min="0" value="420000"/></div><div><label for="cAge">Age</label><input id="cAge" type="number" min="18" max="110" value="32"/></div></div>`,
+      runway: s => `<div class="field-row"><div><label for="cCash">Cash on Hand (${s})</label><input id="cCash" type="number" min="0" value="120000"/></div><div><label for="cRevM">Monthly Revenue (${s})</label><input id="cRevM" type="number" min="0" value="25000"/></div></div><div><label for="cExpM">Monthly Expenses (${s})</label><input id="cExpM" type="number" min="0" value="45000"/></div>`,
+      "salary-hourly": s => `<div class="field-row"><div><label for="cGrossM">Monthly Gross Salary (${s})</label><input id="cGrossM" type="number" min="0" value="35000"/></div><div><label for="cHrsM">Hours / Month</label><input id="cHrsM" type="number" min="1" value="173.33"/></div></div>`,
       margin: s => `<div class="field-row"><div><label for="cCost">Cost (${s})</label><input id="cCost" type="number" min="0" value="600"/></div><div><label for="cPrice">Selling Price (${s})</label><input id="cPrice" type="number" min="0" value="1000"/></div></div>`,
       breakeven: s => `<div class="field-row"><div><label for="cFixed">Fixed Costs (${s})</label><input id="cFixed" type="number" min="0" value="15000"/></div><div><label for="cPrice">Price / Unit (${s})</label><input id="cPrice" type="number" min="0.01" value="800"/></div></div><div><label for="cVar">Variable Cost / Unit (${s})</label><input id="cVar" type="number" min="0" value="300"/></div>`,
       cashflow: s => `<div class="field-row"><div><label for="cOpen">Opening Cash (${s})</label><input id="cOpen" type="number" value="20000"/></div><div><label for="cIn">Cash Inflows (${s})</label><input id="cIn" type="number" min="0" value="85000"/></div></div><div><label for="cOut">Cash Outflows &amp; Tax (${s})</label><input id="cOut" type="number" min="0" value="74000"/></div>`,
@@ -542,14 +600,45 @@
     function renderCalcForm() {
       const t = TOOLS.find(x => x.id === activeTool) || TOOLS[0];
       document.getElementById("calcTitle").textContent = t.title;
-      document.getElementById("calcInputs").innerHTML = (CALC_FORMS[activeTool] || CALC_FORMS.margin)(esc(sym()));
+      document.getElementById("calcInputs").innerHTML = (CALC_FORMS[activeTool] || CALC_FORMS.paye)(esc(sym()));
       runCalc();
+    }
+
+    function openCalculatorDirect(id) {
+      activeTool = id;
+      recordRecent(activeTool);
+      renderTools();
+      renderCalcForm();
+      const panel = document.getElementById("liveCalcPanel");
+      panel.classList.remove("calc-flash");
+      void panel.offsetWidth;
+      panel.classList.add("calc-flash");
     }
 
     function runCalc() {
       const s = sym();
       let text = "", explain = "";
-      if (activeTool === "breakeven") {
+      if (activeTool === "paye") {
+        const res = calcSaPaye2027(num("cAnnual"), num("cAge"));
+        text = `Monthly PAYE: ${s}${res.monthlyPaye.toFixed(2)} · Annual: ${s}${res.annualTax.toFixed(2)}`;
+        explain = `Effective tax rate: ${res.effectiveRate.toFixed(1)}% (2026/27 SA brackets + rebates; excludes medical credits/UIF).`;
+      } else if (activeTool === "runway") {
+        const burn = num("cExpM") - num("cRevM");
+        if (burn <= 0) {
+          text = `Cash-flow positive (+${s}${Math.abs(burn).toFixed(2)}/mo)`;
+          explain = "Monthly revenue covers operating expenses.";
+        } else {
+          const mos = num("cCash") / burn;
+          text = `${mos.toFixed(1)} months runway (Burn: ${s}${burn.toFixed(2)}/mo)`;
+          explain = "Keep at least 3–6 months of net burn in reserve.";
+        }
+      } else if (activeTool === "salary-hourly") {
+        const grossM = num("cGrossM"), hrs = Math.max(1, num("cHrsM"));
+        const paye = calcSaPaye2027(grossM * 12, 32).monthlyPaye;
+        const netM = Math.max(0, grossM - paye);
+        text = `${s}${(grossM / hrs).toFixed(2)}/hr gross · Est. Net: ${s}${netM.toFixed(2)}/mo`;
+        explain = `Estimated PAYE deduction: ${s}${paye.toFixed(2)}/mo (indicative).`;
+      } else if (activeTool === "breakeven") {
         const cm = num("cPrice") - num("cVar");
         if (cm <= 0) { text = "Contribution margin must be above 0."; }
         else { const u = Math.ceil(num("cFixed") / cm); text = `${u} units (${s}${(u * num("cPrice")).toFixed(2)} revenue)`; explain = `Each unit contributes ${s}${cm.toFixed(2)} toward fixed costs.`; }
@@ -650,10 +739,7 @@
       }
       const open = e.target.closest("[data-open-calc]");
       if (open) {
-        activeTool = open.dataset.openCalc;
-        recordRecent(activeTool);
-        renderCalcForm();
-        document.getElementById("liveCalcPanel").scrollIntoView({ behavior:"smooth", block:"nearest" });
+        openCalculatorDirect(open.dataset.openCalc);
       }
     });
 
@@ -673,14 +759,17 @@
     document.getElementById("gmToolBtn").addEventListener("click", () => {
       closeGuide();
       if (activeGuideTool === "invoice-gen") { window.location.href = "/invoice-studio.html"; return; }
-      activeTool = activeGuideTool;
-      recordRecent(activeTool);
-      renderCalcForm();
-      document.getElementById("liveCalcPanel").scrollIntoView({ behavior:"smooth", block:"nearest" });
+      openCalculatorDirect(activeGuideTool);
     });
 
     document.getElementById("heroSearch").addEventListener("input", () => { renderTools(); renderGuides(); });
-    document.getElementById("heroSearchBtn").addEventListener("click", () => { renderTools(); renderGuides(); document.getElementById("tools").scrollIntoView({ behavior:"smooth" }); });
+    document.getElementById("heroSearchBtn").addEventListener("click", () => {
+      renderTools(); renderGuides();
+      const rect = document.getElementById("tools").getBoundingClientRect();
+      if (rect.top < 0 || rect.top > window.innerHeight * 0.85) {
+        document.getElementById("tools").scrollIntoView({ behavior:"smooth", block:"start" });
+      }
+    });
     document.getElementById("globalCurrency").addEventListener("change", () => { syncPricingDisplay(); renderCalcForm(); });
     document.getElementById("calcRunBtn").addEventListener("click", runCalc);
     document.getElementById("calcResetBtn").addEventListener("click", renderCalcForm);
@@ -709,6 +798,14 @@
         status.textContent = err.message || "Could not complete subscription right now."; status.className = "toast err";
       }
     });
+
+    // IntersectionObserver scroll reveals
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) { entry.target.classList.add("in"); io.unobserve(entry.target); }
+      });
+    }, { threshold: 0.08 });
+    document.querySelectorAll(".reveal").forEach(el => io.observe(el));
 
     // Query params (?q= and ?calc=)
     const qp = new URLSearchParams(window.location.search);
