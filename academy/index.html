@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Business Knowledge Academy | GlobalBizKit</title>
-  <meta name="description" content="Frequently searched South African and global business compliance modules with Harvard-standard citations." />
+  <meta name="description" content="Frequently searched South African and global business compliance modules with Harvard-standard citations and a reference generator." />
   <link rel="canonical" href="https://www.globalbiztoolkit.com/academy/" />
   <style>
     :root {
@@ -22,9 +22,11 @@
     main { max-width:1200px; margin:0 auto; padding:26px 18px 72px; }
     .hero { background:var(--surface); border:1px solid var(--border); border-radius:18px; padding:24px; margin-bottom:18px; }
     .hero h1 { margin:0 0 6px; font-size:1.75rem; }
-    .hero p { margin:0; color:var(--slate); max-width:74ch; }
+    .hero p { margin:0; color:var(--slate); max-width:76ch; }
     .controls { display:flex; gap:10px; flex-wrap:wrap; margin-top:16px; align-items:center; }
-    .controls input { flex:1; min-width:240px; padding:10px 12px; border:1px solid #cbd5e1; border-radius:10px; font-size:0.92rem; }
+    .controls input, .gen-grid input { padding:10px 12px; border:1px solid #cbd5e1; border-radius:10px; font-size:0.9rem; background:#fff; color:var(--navy); }
+    .controls input { flex:1; min-width:240px; }
+    .gen-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:10px; margin-top:12px; }
     .chip { border:1px solid var(--border); background:#fff; color:var(--slate); padding:8px 12px; border-radius:999px; font-weight:700; font-size:0.82rem; cursor:pointer; }
     .chip.active { background:var(--blue); color:#fff; border-color:var(--blue); }
     .grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
@@ -36,7 +38,7 @@
     .card p { margin:0; color:var(--slate); font-size:0.92rem; }
     .bullets { margin:0; padding-left:18px; color:var(--navy); font-size:0.89rem; }
     .bullets li { margin-bottom:5px; }
-    .cite-box { background:#f8fafc; border:1px solid var(--border); border-radius:10px; padding:10px 12px; font-size:0.82rem; color:var(--slate); }
+    .cite-box { background:#f8fafc; border:1px solid var(--border); border-radius:10px; padding:10px 12px; font-size:0.82rem; color:var(--slate); display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; }
     .btn { display:inline-flex; align-items:center; gap:6px; padding:7px 11px; border-radius:8px; border:1px solid #cbd5e1; background:#fff; color:var(--navy); font-weight:700; font-size:0.8rem; cursor:pointer; }
     .btn:hover { background:#f1f5f9; }
     details.refs { border-top:1px solid var(--border); padding-top:10px; font-size:0.83rem; }
@@ -65,13 +67,29 @@
   <main>
     <section class="hero">
       <h1>Business Knowledge Academy</h1>
-      <p>High-demand regulatory, tax, and tender guides structured for practical execution—backed by Harvard-standard in-text citations and an alphabetical reference list.</p>
+      <p>High-demand regulatory, tax, and tender guides structured for practical execution—backed by Harvard-standard in-text citations, a reference generator, and an alphabetical bibliography.</p>
       <div class="controls">
-        <input id="searchInput" type="search" placeholder="Search VAT, CIPC, beneficial ownership, B-BBEE, interest..." />
+        <input id="searchInput" type="search" placeholder="Search VAT, CIPC, beneficial ownership, B-BBEE, CSD, interest..." />
         <button class="chip active" type="button" data-pillar="all">All Modules</button>
         <button class="chip" type="button" data-pillar="Tax & SARS">Tax &amp; SARS</button>
         <button class="chip" type="button" data-pillar="CIPC & Governance">CIPC &amp; Governance</button>
         <button class="chip" type="button" data-pillar="Tenders & B-BBEE">Tenders &amp; B-BBEE</button>
+      </div>
+    </section>
+
+    <section class="hero" id="harvardGenerator">
+      <h2 style="margin:0 0 6px;font-size:1.2rem;">Harvard Reference Generator</h2>
+      <p style="margin:0;color:var(--slate);font-size:0.9rem;">Format a source in Harvard style and append it to the auto-sorted bibliography below.</p>
+      <div class="gen-grid">
+        <input id="refAuthor" type="text" placeholder="Author / Org (e.g. National Treasury)" />
+        <input id="refYear" type="text" placeholder="Year (e.g. 2026)" value="2026" />
+        <input id="refTitle" type="text" placeholder="Title (e.g. CSD Supplier Guide)" />
+        <input id="refUrl" type="url" placeholder="URL (https://...)" />
+        <input id="refAccessed" type="text" placeholder="Accessed (e.g. 27 December 2026)" value="27 December 2026" />
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px;">
+        <button class="chip active" type="button" id="generateRefBtn">Generate &amp; Add to List</button>
+        <code id="refPreview" style="font-size:0.82rem;color:var(--slate);"></code>
       </div>
     </section>
 
@@ -106,7 +124,7 @@
         pillar: "Tax & SARS",
         effective: "2026 Schedule",
         title: "SARS Interest Rates & Cash-Flow Buffers",
-        summary: "Late or underpaid tax balances attract statutory interest—reflected at 10.25% per annum in SARS's 2026 interest guidance (South African Revenue Service, 2026c, 2026d).",
+        summary: "Late or underpaid tax balances attract statutory interest—reflected in SARS's 2026 interest tables and repo-linked schedules (South African Revenue Service, 2026c, 2026d).",
         inText: "(South African Revenue Service, 2026c)",
         points: [
           "Track provisional and VAT due dates inside your monthly cash-flow reserve.",
@@ -142,17 +160,33 @@
           "Align CSD supplier records, affidavits, and SANAS certificates before submitting RFQ quotes."
         ],
         harvard: "ClearComply (2026) EME vs QSE: B-BBEE Guide for South African SMEs (2026). Available at: https://www.clearcomply.co.za/blog/b-bbee-sme-guide-south-africa (Accessed: 27 December 2026)."
+      },
+      {
+        id: "csd-rfq-readiness-2026",
+        pillar: "Tenders & B-BBEE",
+        effective: "Public Procurement",
+        title: "CSD Registration, RFQ Packs & Preference Scoring",
+        summary: "Active Central Supplier Database (MAAA) registration, real-time SARS tax verification, and on-time SBD submissions are mandatory before price evaluation in South African public tenders (TenderProSA, 2026; Bidcheck, 2026).",
+        inText: "(TenderProSA, 2026)",
+        points: [
+          "Verify CIPC entity details, Home Affairs director IDs, and company bank confirmation before submitting RFQs.",
+          "Maintain a current SARS Tender PIN, COIDA Letter of Good Standing (where applicable), and B-BBEE affidavit or certificate.",
+          "Factor in 80/20 (under R50m) or 90/10 preference scoring and double-check SBD 4 / returnable schedules."
+        ],
+        harvard: "TenderProSA (2026) CSD Registration: The Complete Step-by-Step Guide for SA Contractors (2026). Available at: https://tenderprosa.co.za/blog/csd-registration-guide-south-africa-2026 (Accessed: 27 December 2026)."
       }
     ];
 
     const BIBLIOGRAPHY = [
+      "Bidcheck (2026) How to Get Government Tenders in South Africa (2026). Available at: https://bidcheck.co.za/blog/how-to-get-government-tenders-in-south-africa (Accessed: 27 December 2026).",
       "ClearComply (2026) EME vs QSE: B-BBEE Guide for South African SMEs (2026). Available at: https://www.clearcomply.co.za/blog/b-bbee-sme-guide-south-africa (Accessed: 27 December 2026).",
       "Companies and Intellectual Property Commission (2026) Company and Close Corporation Annual Returns. Available at: https://www.cipc.co.za/wp-content/uploads/2026/07/Company-and-Close-Corporation-Annual-Returns-Presentation.pdf (Accessed: 27 December 2026).",
       "Govchain (2026) CIPC Beneficial Ownership: The Calendar-Year Rule (2026). Available at: https://www.govchain.co.za/guides/beneficial-ownership (Accessed: 27 December 2026).",
       "South African Revenue Service (2026a) What is the new Threshold for VAT Registration?. Available at: https://www.sars.gov.za/faq/what-is-the-new-threshold-for-vat-registration/ (Accessed: 27 December 2026).",
       "South African Revenue Service (2026b) Value-Added Tax. Available at: https://www.sars.gov.za/types-of-tax/value-added-tax/ (Accessed: 27 December 2026).",
       "South African Revenue Service (2026c) Government Connect Issue 37 (August 2026). Available at: https://www.sars.gov.za/businesses-and-employers/government/government-connect-issue-37-august-2026/ (Accessed: 27 December 2026).",
-      "South African Revenue Service (2026d) Interest Rates – Table 1. Available at: https://www.sars.gov.za/wp-content/uploads/Legal/Rates/Legal-Pub-IRT-01-Interest-Rates-Table-1.pdf (Accessed: 27 December 2026)."
+      "South African Revenue Service (2026d) Interest Rates – Table 1. Available at: https://www.sars.gov.za/wp-content/uploads/Legal/Rates/Legal-Pub-IRT-01-Interest-Rates-Table-1.pdf (Accessed: 27 December 2026).",
+      "TenderProSA (2026) CSD Registration: The Complete Step-by-Step Guide for SA Contractors (2026). Available at: https://tenderprosa.co.za/blog/csd-registration-guide-south-africa-2026 (Accessed: 27 December 2026)."
     ];
 
     let activePillar = "all";
@@ -167,6 +201,23 @@
       t.style.display = "block";
       clearTimeout(window.__toastTimer);
       window.__toastTimer = setTimeout(() => { t.style.display = "none"; }, 2000);
+    }
+
+    function buildHarvardEntry() {
+      const author = document.getElementById("refAuthor").value.trim() || "Author Unknown";
+      const year = document.getElementById("refYear").value.trim() || "n.d.";
+      const title = document.getElementById("refTitle").value.trim() || "Untitled Source";
+      const url = document.getElementById("refUrl").value.trim();
+      const accessed = document.getElementById("refAccessed").value.trim() || "27 December 2026";
+      const tail = url ? ` Available at: ${url} (Accessed: ${accessed}).` : "";
+      return `${author} (${year}) ${title}.${tail}`;
+    }
+
+    function renderBibliography() {
+      const sorted = [...BIBLIOGRAPHY].sort((a, b) => a.localeCompare(b));
+      document.getElementById("bibliographyEntries").innerHTML = sorted
+        .map(entry => `<p class="ref-entry">${escapeHtml(entry)}</p>`)
+        .join("");
     }
 
     function renderModules() {
@@ -189,8 +240,8 @@
             ${m.points.map(p => `<li>${escapeHtml(p)}</li>`).join("")}
           </ul>
           <div class="cite-box">
-            <strong>In-text:</strong> <code>${escapeHtml(m.inText)}</code>
-            <button class="btn" type="button" data-copy="${escapeHtml(m.inText)}" style="margin-left:8px;">Copy Citation</button>
+            <span><strong>In-text:</strong> <code>${escapeHtml(m.inText)}</code></span>
+            <button class="btn" type="button" data-copy="${escapeHtml(m.inText)}">Copy Citation</button>
           </div>
           <details class="refs">
             <summary>Harvard Reference</summary>
@@ -207,9 +258,16 @@
       });
     }
 
-    document.getElementById("bibliographyEntries").innerHTML = BIBLIOGRAPHY
-      .map(entry => `<p class="ref-entry">${escapeHtml(entry)}</p>`)
-      .join("");
+    document.getElementById("generateRefBtn").addEventListener("click", async () => {
+      const entry = buildHarvardEntry();
+      document.getElementById("refPreview").textContent = entry;
+      if (!BIBLIOGRAPHY.includes(entry)) {
+        BIBLIOGRAPHY.push(entry);
+        renderBibliography();
+      }
+      await navigator.clipboard?.writeText(entry);
+      showToast("Harvard reference added & copied");
+    });
 
     document.getElementById("searchInput").addEventListener("input", renderModules);
     document.querySelectorAll(".chip").forEach(chip => {
@@ -220,6 +278,7 @@
       });
     });
 
+    renderBibliography();
     renderModules();
   </script>
 </body>
