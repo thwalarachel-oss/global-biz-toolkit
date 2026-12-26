@@ -1,48 +1,63 @@
+const PLANS_ZAR = {
+  pro_monthly: 149,
+  pro_annual: 1490
+};
+
 export default async function handler(req, res) {
   if (req.method !== "POST") {
     return res.status(405).json({ error: "Method not allowed" });
   }
 
+  const secret = process.env.PAYSTACK_SECRET_KEY;
+  if (!secret) {
+    return res.status(500).json({ error: "PAYSTACK_SECRET_KEY is not configured." });
+  }
+
   try {
-    const { email, topics = [], consent } = req.body || {};
-    const cleanEmail = String(email || "").trim().toLowerCase();
-
-    if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
-      return res.status(400).json({ error: "Please enter a valid email address." });
+    const { plan = "pro_monthly", email, userId, from = "studio" } = req.body || {};
+    if (!Object.prototype.hasOwnProperty.call(PLANS_ZAR, plan)) {
+      return res.status(400).json({ error: "Invalid plan selected." });
     }
-    if (!consent) {
-      return res.status(400).json({ error: "Please tick the consent box first." });
+    if (!userId) {
+      return res.status(400).json({ error: "Please sign in first to upgrade your account." });
     }
 
-    const brevoKey = process.env.BREVO_API_KEY;
-    const brevoListId = Number(process.env.BREVO_LIST_ID) || undefined;
+    const amountZar = PLANS_ZAR[plan];
+    const siteUrl = process.env.SITE_URL || "https://globalbiztoolkit.com";
+    const callbackUrl = from === "portal"
+      ? `${siteUrl}/portal/?upgraded=1#workspace`
+      : `${siteUrl}/invoice-studio.html?upgraded=1`;
 
-    if (brevoKey) {
-      const brevoRes = await fetch("https://api.brevo.com/v3/contacts", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "api-key": brevoKey
-        },
-        body: JSON.stringify({
-          email: cleanEmail,
-          attributes: { TOPICS: Array.isArray(topics) ? topics.join(", ") : "" },
-          listIds: brevoListId ? [brevoListId] : undefined,
-          updateEnabled: true
-        })
-      });
-
-      if (!brevoRes.ok && brevoRes.status !== 204) {
-        const errData = await brevoRes.json().catch(() => ({}));
-        if (errData.code !== "duplicate_parameter") {
-          return res.status(502).json({ error: errData.message || "Could not register email right now." });
+    const psRes = await fetch("https://api.paystack.co/transaction/initialize", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${secret}`,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        email: (email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) ? email : "orders@globalbiztoolkit.com",
+        amount: Math.round(amountZar * 100),
+        currency: "ZAR",
+        callback_url: callbackUrl,
+        metadata: {
+          plan,
+          user_id: userId
         }
-      }
+      })
+    });
+
+    const data = await psRes.json().catch(() => ({}));
+    if (!psRes.ok || !data?.status || !data?.data?.authorization_url) {
+      return res.status(502).json({ error: data?.message || "Paystack initialization failed." });
     }
 
-    return res.status(200).json({ message: "✓ Subscribed. Check your inbox for confirmation." });
+    return res.status(200).json({
+      authorization_url: data.data.authorization_url,
+      reference: data.data.reference,
+      amount_zar: amountZar
+    });
   } catch {
-    return res.status(500).json({ error: "Server error while subscribing." });
+    return res.status(500).json({ error: "Could not initialize Pro upgrade." });
   }
 }
 
