@@ -1,4 +1,4 @@
-const CACHE_NAME = "gbk-shell-v2";
+const CACHE_NAME = "gbk-shell-v3";
 const ASSETS = [
   "/",
   "/index.html",
@@ -17,18 +17,22 @@ const ASSETS = [
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(ASSETS))
-      .then(() => self.skipWaiting())
+    caches.open(CACHE_NAME).then(async (cache) => {
+      await Promise.allSettled(
+        ASSETS.map((asset) => cache.add(asset).catch(() => null))
+      );
+      return self.skipWaiting();
+    })
   );
 });
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
-    caches.keys()
+    caches
+      .keys()
       .then((keys) =>
         Promise.all(
-          keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))
+          keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))
         )
       )
       .then(() => self.clients.claim())
@@ -37,28 +41,31 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
+
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Always prefer fresh HTML for page navigations (fixes /academy/masterclass.html & /academy/case-studies.html)
+  // Never serve stale cached HTML for page navigations; let Academy/Resource routes load fresh.
   if (event.request.mode === "navigate") {
     event.respondWith(
-      fetch(event.request)
+      fetch(new Request(event.request, { cache: "no-store" }))
         .then((res) => {
-          if (res.ok) {
+          if (res.ok && !url.search) {
             const copy = res.clone();
             caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
           }
           return res;
         })
         .catch(() =>
-          caches.match(event.request).then((cached) => cached || caches.match("/index.html"))
+          caches
+            .match(event.request, { ignoreSearch: true })
+            .then((cached) => cached || caches.match("/index.html"))
         )
     );
     return;
   }
 
-  // Static assets: cache-first with background refresh
+  // Static assets: cache-first with background refresh.
   event.respondWith(
     caches.match(event.request).then((cached) => {
       const networkFetch = fetch(event.request)
@@ -70,6 +77,7 @@ self.addEventListener("fetch", (event) => {
           return res;
         })
         .catch(() => cached);
+
       return cached || networkFetch;
     })
   );
