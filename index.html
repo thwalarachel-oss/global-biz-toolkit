@@ -206,7 +206,7 @@
         <h2>Academy · Markets · Action Centre · Shop</h2>
         <p style="color:#dbeafe;margin:0;font-size:0.92rem;">Start free with browser calculators, manage invoices in Action Centre, or buy once-off toolkits in ZAR with no auto-subscriptions.</p>
         <div class="mini-kpis">
-          <div class="mini-kpi"><strong>23 + 1</strong><span>Calculators &amp; Invoice Studio</span></div>
+          <div class="mini-kpi"><strong>22 + Studio</strong><span>Calculators &amp; Invoice Studio</span></div>
           <div class="mini-kpi" data-price-zar="149" data-price-suffix="/mo"><strong>R149/mo</strong><span>Growing Business Pro</span></div>
           <div class="mini-kpi" data-price-zar="399" data-price-suffix=" once"><strong>R399 once</strong><span>Business-in-a-Box</span></div>
           <div class="mini-kpi"><strong>7 Depts</strong><span>9 Flagship Programmes</span></div>
@@ -310,7 +310,7 @@
       <div class="sec-head">
         <div>
           <h2>Plans &amp; One-Time Purchases (ZAR Default)</h2>
-          <p>Business-in-a-Box remains a separate once-off purchase and never auto-enrols into subscriptions. Display conversions are indicative; Paystack checkout bills in ZAR.</p>
+          <p>Business-in-a-Box remains a separate once-off purchase and never auto-enrols into subscriptions. Indicative FX display only; Paystack checkout bills in ZAR.</p>
         </div>
       </div>
       <div class="pricing-grid">
@@ -621,7 +621,6 @@
           void panel.offsetWidth;
           panel.classList.add("calc-flash");
 
-          // One-shot scroll ONLY if panel is completely off-screen (no scroll loops)
           const rect = panel.getBoundingClientRect();
           const offscreen = rect.bottom < 70 || rect.top > window.innerHeight - 40;
           if (offscreen) {
@@ -754,6 +753,11 @@
 
     const toolsGridEl = document.getElementById("toolsGrid");
     toolsGridEl.addEventListener("click", e => {
+      const studioLink = e.target.closest('a[href="/invoice-studio.html"]');
+      if (studioLink) {
+        e.stopPropagation();
+        return;
+      }
       const fav = e.target.closest("[data-fav]");
       if (fav) {
         e.preventDefault();
