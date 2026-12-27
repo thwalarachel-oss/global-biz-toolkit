@@ -16,7 +16,12 @@
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://globalbiztoolkit.com/pricing.html" />
   <meta property="og:image" content="https://globalbiztoolkit.com/logo.png" />
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+  <script>
+    if (!window.supabase?.createClient) {
+      document.write('<script src="https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js"><\/script>');
+    }
+  </script>
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -340,7 +345,15 @@
       return { client: window.supabase.createClient(url, key), reason: "" };
     }
 
-    const { client: sb, reason: sbInitReason } = getSupabaseClient();
+    let { client: sb, reason: sbInitReason } = getSupabaseClient();
+
+    function ensureSupabaseClient() {
+      if (sb) return { client: sb, reason: "" };
+      const next = getSupabaseClient();
+      sb = next.client;
+      sbInitReason = next.reason;
+      return next;
+    }
 
     function formatZar(zar) {
       const cur = document.getElementById("fxSelect").value;
@@ -397,8 +410,9 @@
         let email = currentSessionUser?.email || "";
         let userId = currentSessionUser?.id || null;
 
-        if (sb) {
-          const { data } = await sb.auth.getSession().catch(() => ({ data: null }));
+        const { client } = ensureSupabaseClient();
+        if (client) {
+          const { data } = await client.auth.getSession().catch(() => ({ data: null }));
           const token = data?.session?.access_token;
           email = data?.session?.user?.email || email;
           userId = data?.session?.user?.id || userId;
@@ -463,7 +477,8 @@
       }
       setAuthMode(mode);
       document.getElementById("authModal").classList.remove("hidden");
-      if (!sb && sbInitReason) setAuthMessage(sbInitReason, "err");
+      const { client, reason } = ensureSupabaseClient();
+      if (!client && reason) setAuthMessage(reason, "err");
       document.getElementById("authEmail").focus();
     }
 
@@ -484,7 +499,8 @@
     document.getElementById("navSignInBtn").addEventListener("click", () => openAuthModal("signin", "/portal/"));
     document.getElementById("navGetStartedBtn").addEventListener("click", () => openAuthModal("signup", "/portal/"));
     document.getElementById("navSignOutBtn").addEventListener("click", async () => {
-      if (sb) await sb.auth.signOut().catch(() => {});
+      const { client } = ensureSupabaseClient();
+      if (client) await client.auth.signOut().catch(() => {});
       syncHeaderAuth(null);
     });
 
@@ -511,7 +527,8 @@
     document.getElementById("authToggleModeBtn").addEventListener("click", () => setAuthMode(authMode === "signup" ? "signin" : "signup"));
 
     document.getElementById("authSubmitBtn").addEventListener("click", async () => {
-      if (!sb) return setAuthMessage(sbInitReason || "Supabase anon key is not configured.", "err");
+      const { client, reason } = ensureSupabaseClient();
+      if (!client) return setAuthMessage(reason || "Supabase anon key is not configured.", "err");
       const email = document.getElementById("authEmail").value.trim();
       const password = document.getElementById("authPassword").value;
       if (!email || !password) return setAuthMessage("Please enter both email and password.", "err");
@@ -521,8 +538,8 @@
       btn.disabled = true;
       try {
         const res = authMode === "signup"
-          ? await sb.auth.signUp({ email, password })
-          : await sb.auth.signInWithPassword({ email, password });
+          ? await client.auth.signUp({ email, password })
+          : await client.auth.signInWithPassword({ email, password });
         if (res.error) return setAuthMessage(res.error.message, "err");
         if (res.data?.session?.user) {
           syncHeaderAuth(res.data.session.user);
@@ -541,10 +558,11 @@
     });
 
     document.getElementById("authForgotBtn").addEventListener("click", async () => {
-      if (!sb) return setAuthMessage(sbInitReason || "Supabase anon key is not configured.", "err");
+      const { client, reason } = ensureSupabaseClient();
+      if (!client) return setAuthMessage(reason || "Supabase anon key is not configured.", "err");
       const email = document.getElementById("authEmail").value.trim();
       if (!email) return setAuthMessage("Enter your email address first.", "err");
-      const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/portal/` });
+      const { error } = await client.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/portal/` });
       setAuthMessage(error ? error.message : "Password reset email sent. Check your inbox.", error ? "err" : "ok");
     });
 
