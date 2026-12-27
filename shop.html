@@ -67,7 +67,9 @@
     .price { font-size:1.55rem; font-weight:900; margin:4px 0; }
     .cart-panel { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:22px; position:sticky; top:82px; scroll-margin-top:88px; }
     @media (max-width:980px) { .cart-panel { position:static; } }
-    .cart-item { display:flex; justify-content:space-between; gap:10px; padding:10px 0; border-bottom:1px solid var(--border); font-size:0.9rem; }
+    .cart-item { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid var(--border); font-size:0.9rem; }
+    .cart-item-meta { display:flex; align-items:center; gap:8px; }
+    .remove-btn { background:none; border:1px solid #cbd5e1; color:var(--slate); border-radius:6px; padding:2px 7px; font-size:0.76rem; cursor:pointer; }
     .btn { display:inline-flex; align-items:center; justify-content:center; min-height:40px; padding:9px 14px; border-radius:10px; font-weight:700; text-decoration:none; border:1px solid transparent; cursor:pointer; font-size:0.9rem; gap:6px; }
     .btn-sm { min-height:34px; padding:6px 12px; font-size:0.82rem; border-radius:8px; }
     .btn-primary { background:var(--blue); color:#fff; }
@@ -185,6 +187,7 @@
     const FX = { ZAR:1, USD:0.055, EUR:0.0505, GBP:0.0435 };
     const SYM = { ZAR:"R", USD:"$", EUR:"€", GBP:"£" };
     let activeCat = "all";
+    let currentUser = null;
 
     const esc = v => String(v ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
     const getCart = () => { try { return JSON.parse(localStorage.getItem(CART_KEY) || "[]"); } catch { return []; } };
@@ -225,12 +228,12 @@
         const p = PRODUCTS.find(x => x.id === id);
         if (!p) return "";
         totalZar += p.zar;
-        return `<div class="cart-item"><span>${esc(p.name)}</span><strong>R${p.zar}</strong></div>`;
+        return `<div class="cart-item"><span>${esc(p.name)}</span><span class="cart-item-meta"><strong>R${p.zar}</strong><button type="button" class="remove-btn" data-remove="${esc(p.id)}" aria-label="Remove ${esc(p.name)}">×</button></span></div>`;
       }).join("");
       document.getElementById("cartTotal").textContent = `${fmtPrice(totalZar)} (ZAR ${totalZar})`;
     }
 
-    function addToCart(id) {
+    function addToCart(id, opts = {}) {
       if (!PRODUCTS.some(p => p.id === id)) return;
       const cart = getCart();
       if (!cart.includes(id)) { cart.push(id); setCart(cart); }
@@ -238,6 +241,14 @@
       const msg = document.getElementById("cartMsg");
       msg.textContent = "Added to cart.";
       msg.className = "toast ok";
+      if (opts.scrollToCart) {
+        document.getElementById("cartPanel")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    }
+
+    function removeFromCart(id) {
+      setCart(getCart().filter(x => x !== id));
+      renderCart();
     }
 
     document.getElementById("catFilters").addEventListener("click", e => {
@@ -248,8 +259,17 @@
     });
 
     document.addEventListener("click", e => {
-      const btn = e.target.closest("[data-add]");
-      if (btn) addToCart(btn.dataset.add);
+      const addBtn = e.target.closest("[data-add]");
+      if (addBtn) {
+        e.preventDefault();
+        addToCart(addBtn.dataset.add, { scrollToCart: addBtn.dataset.add === "business-in-a-box" });
+        return;
+      }
+      const remBtn = e.target.closest("[data-remove]");
+      if (remBtn) {
+        e.preventDefault();
+        removeFromCart(remBtn.dataset.remove);
+      }
     });
 
     document.getElementById("clearCartBtn").addEventListener("click", () => {
@@ -260,15 +280,36 @@
 
     document.getElementById("fxSelect").addEventListener("change", () => { renderProducts(); renderCart(); });
 
+    const cfg = window.GBK_CONFIG || {};
+    const sbUrl = String(cfg.supabaseUrl || cfg.url || document.querySelector('meta[name="gbk-supabase-url"]')?.content || "https://jpykiffkzuyvdjmdcttb.supabase.co").trim();
+    const sbKey = String(cfg.supabaseAnonKey || cfg.anonKey || document.querySelector('meta[name="gbk-supabase-anon-key"]')?.content || "").trim();
+    const sb = (window.supabase?.createClient && sbKey && !sbKey.includes("PASTE_YOUR_"))
+      ? window.supabase.createClient(sbUrl, sbKey)
+      : null;
+
     document.getElementById("checkoutBtn").addEventListener("click", async () => {
       const cart = getCart();
       const msg = document.getElementById("cartMsg");
-      if (!cart.length) { msg.textContent = "Add at least one toolkit first."; msg.className = "toast err"; return; }
+      if (!cart.length) {
+        msg.textContent = "Add at least one toolkit first.";
+        msg.className = "toast err";
+        return;
+      }
+
+      const headers = { "Content-Type": "application/json" };
+      let email = currentUser?.email || "";
+      if (sb) {
+        const { data } = await sb.auth.getSession().catch(() => ({ data: null }));
+        const token = data?.session?.access_token;
+        email = data?.session?.user?.email || email;
+        if (token) headers.Authorization = `Bearer ${token}`;
+      }
+
       try {
         const res = await fetch("/api/paystack/initialize", {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ items: cart, currency: "ZAR" })
+          headers,
+          body: JSON.stringify({ items: cart, currency: "ZAR", email })
         });
         const data = await res.json().catch(() => ({}));
         if (res.ok && data.authorization_url) {
@@ -286,14 +327,8 @@
     const sku = new URLSearchParams(window.location.search).get("sku");
     if (sku && PRODUCTS.some(p => p.id === sku)) addToCart(sku);
 
-    const cfg = window.GBK_CONFIG || {};
-    const sbUrl = String(cfg.supabaseUrl || cfg.url || "https://jpykiffkzuyvdjmdcttb.supabase.co").trim();
-    const sbKey = String(cfg.supabaseAnonKey || cfg.anonKey || "").trim();
-    const sb = (window.supabase?.createClient && sbKey && !sbKey.includes("PASTE_YOUR_"))
-      ? window.supabase.createClient(sbUrl, sbKey)
-      : null;
-
     function syncSession(user) {
+      currentUser = user;
       const emailEl = document.getElementById("navUserEmail");
       const signOutBtn = document.getElementById("navSignOutBtn");
       const portalBtn = document.getElementById("navPortalLink");
