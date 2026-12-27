@@ -193,7 +193,8 @@
             <li>Priority support request queue (cancel, renew, upgrade, or downgrade anytime)</li>
           </ul>
         </div>
-        <a class="btn btn-primary" id="proCtaBtn" href="/invoice-studio.html?plan=pro_monthly">Upgrade to Pro</a>
+        <a class="btn btn-primary" id="proCtaBtn" href="/pricing.html?checkout=growing_pro">Upgrade to Pro</a>
+        <div id="proCheckoutMsg" class="auth-msg" role="status" aria-live="polite"></div>
       </article>
     </section>
 
@@ -358,11 +359,11 @@
         const annualZar = 149 * 10;
         proPrice.innerHTML = `${formatZar(annualZar)}<span style="font-size:1rem;font-weight:600;color:var(--muted);">/year</span>`;
         proNote.textContent = `Save ~R298/year vs monthly (${formatZar(149)}/mo equivalent)`;
-        cta.href = "/invoice-studio.html?plan=pro_annual";
+        cta.href = "/pricing.html?checkout=growing_pro&cycle=annual";
       } else {
         proPrice.innerHTML = `${formatZar(149)}<span style="font-size:1rem;font-weight:600;color:var(--muted);">/month</span>`;
         proNote.textContent = "Switch to Annual to save ~2 months";
-        cta.href = "/invoice-studio.html?plan=pro_monthly";
+        cta.href = "/pricing.html?checkout=growing_pro&cycle=monthly";
       }
 
       document.getElementById("essentialsGrid").innerHTML = ESSENTIALS.map(p => `
@@ -376,6 +377,59 @@
           <a class="btn btn-primary" href="/shop.html?sku=${encodeURIComponent(p.id)}#cartPanel">Buy Once — ${escapeHtml(formatZar(p.zar))}</a>
         </article>
       `).join("");
+    }
+
+    function setProMessage(text, type = "err") {
+      const el = document.getElementById("proCheckoutMsg");
+      if (!el) return;
+      el.textContent = text;
+      el.className = `auth-msg ${type}`;
+    }
+
+    async function startProCheckout() {
+      const btn = document.getElementById("proCtaBtn");
+      const origText = btn.textContent;
+      btn.textContent = "Starting checkout...";
+      btn.style.pointerEvents = "none";
+
+      try {
+        const headers = { "Content-Type": "application/json" };
+        let email = currentSessionUser?.email || "";
+        let userId = currentSessionUser?.id || null;
+
+        if (sb) {
+          const { data } = await sb.auth.getSession().catch(() => ({ data: null }));
+          const token = data?.session?.access_token;
+          email = data?.session?.user?.email || email;
+          userId = data?.session?.user?.id || userId;
+          if (token) headers.Authorization = `Bearer ${token}`;
+        }
+
+        const res = await fetch("/api/paystack/initialize", {
+          method: "POST",
+          headers,
+          body: JSON.stringify({
+            plan: "growing_pro",
+            billingCycle,
+            email,
+            userId,
+            currency: "ZAR"
+          })
+        });
+
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.authorization_url) {
+          window.location.href = data.authorization_url;
+          return;
+        }
+
+        setProMessage(data.error || `Checkout failed (HTTP ${res.status}).`, "err");
+      } catch {
+        setProMessage("Could not reach checkout API. Please try again.", "err");
+      } finally {
+        btn.textContent = origText;
+        btn.style.pointerEvents = "";
+      }
     }
 
     function setAuthMessage(text, type = "err") {
@@ -400,7 +454,11 @@
     function openAuthModal(mode = "signin", targetUrl = "/portal/") {
       redirectTarget = targetUrl || "/portal/";
       if (currentSessionUser) {
-        window.location.href = redirectTarget;
+        if (redirectTarget.startsWith("/pricing.html?checkout=growing_pro")) {
+          startProCheckout();
+        } else {
+          window.location.href = redirectTarget;
+        }
         return;
       }
       setAuthMode(mode);
@@ -439,9 +497,12 @@
     });
 
     document.getElementById("proCtaBtn").addEventListener("click", (e) => {
-      if (currentSessionUser) return;
       e.preventDefault();
-      openAuthModal("signup", e.currentTarget.getAttribute("href") || "/invoice-studio.html");
+      if (!currentSessionUser) {
+        openAuthModal("signup", e.currentTarget.getAttribute("href") || "/pricing.html?checkout=growing_pro");
+        return;
+      }
+      startProCheckout();
     });
 
     document.getElementById("authModalClose").addEventListener("click", closeAuthModal);
@@ -465,7 +526,12 @@
         if (res.error) return setAuthMessage(res.error.message, "err");
         if (res.data?.session?.user) {
           syncHeaderAuth(res.data.session.user);
-          window.location.href = redirectTarget;
+          closeAuthModal();
+          if (redirectTarget.startsWith("/pricing.html?checkout=growing_pro")) {
+            startProCheckout();
+          } else {
+            window.location.href = redirectTarget;
+          }
         } else {
           setAuthMessage("Account created. Check your email to confirm, then sign in.", "ok");
         }
@@ -522,5 +588,4 @@
   </script>
 </body>
 </html>
-
 
