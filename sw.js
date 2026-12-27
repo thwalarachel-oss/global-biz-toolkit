@@ -1,4 +1,4 @@
-const CACHE_NAME = "gbk-shell-v3";
+const CACHE_NAME = "gbk-shell-v4";
 const STATIC_ASSETS = [
   "/",
   "/index.html",
@@ -35,19 +35,40 @@ self.addEventListener("fetch", (event) => {
   if (req.method !== "GET") return;
 
   const url = new URL(req.url);
-  // Never cache cross-origin APIs (Supabase, Paystack, market feeds) or server API routes
-  if (url.origin !== self.location.origin || url.pathname.startsWith("/api/")) return;
+  // Never cache cross-origin APIs, server API routes, or runtime config
+  if (
+    url.origin !== self.location.origin ||
+    url.pathname.startsWith("/api/") ||
+    url.pathname.endsWith("gbk-config.js")
+  ) {
+    return;
+  }
 
   event.respondWith(
     fetch(req)
       .then((res) => {
-        if (res.ok && (req.destination === "document" || req.destination === "style" || req.destination === "script" || req.destination === "image")) {
+        const isCacheable =
+          res.ok &&
+          res.headers.get("cache-control")?.includes("no-store") !== true &&
+          (req.destination === "document" ||
+            req.destination === "style" ||
+            req.destination === "script" ||
+            req.destination === "image");
+
+        if (isCacheable) {
           const copy = res.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
         }
         return res;
       })
-      .catch(() => caches.match(req).then((cached) => cached || caches.match("/portal/index.html")))
+      .catch(async () => {
+        const cached = await caches.match(req);
+        if (cached) return cached;
+        if (req.mode === "navigate") {
+          return (await caches.match("/shop.html")) || (await caches.match("/index.html"));
+        }
+        return Response.error();
+      })
   );
 });
 
