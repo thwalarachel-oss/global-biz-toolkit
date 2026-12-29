@@ -186,9 +186,9 @@
   <main class="container">
     <section class="hero anim-hero">
       <div>
-        <span class="eyebrow">GLOBAL BUSINESS PORTAL · ZAR DEFAULT · PWA READY</span>
+        <span class="eyebrow">FREE TOOLS FOR SMALL BUSINESSES</span>
         <h1>Your Business. Your Numbers. Your Growth.</h1>
-        <p>One connected platform for structured business education, verified market intelligence, practical calculators and Invoice Studio, and one-time toolkits.</p>
+        <p>Work out your prices, send invoices, learn the basics and get ready-made templates, all in one place.</p>
         <div class="cta-row">
           <a class="btn btn-primary" href="/portal/">Enter GlobalBizKit Portal</a>
           <a class="btn btn-secondary" href="/invoice-studio.html">Open Action Centre</a>
@@ -353,27 +353,25 @@
       </div>
     </section>
 
+    <section class="band">
+      <div class="newsletter">
+        <div>
+          <div class="muted" style="font-weight:700;color:var(--blue);">NEW IN THE SHOP</div>
+          <h2 style="margin:4px 0 6px;">Do you bake or cater from home?</h2>
+          <p class="muted" style="margin:0;">Find out what each order really costs you, set a price that pays you, and ask for your deposit with confidence.</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;"><a class="btn btn-primary" href="/price-kit.html">See the R129 price kit</a><a class="btn btn-secondary" href="/packs.html">See all packs</a></div>
+      </div>
+    </section>
+
     <section class="band reveal">
       <div class="newsletter">
         <div>
-          <div class="muted" style="font-weight:700;color:var(--blue);">NEWSLETTER &amp; UPDATES</div>
-          <h2 style="margin:4px 0 6px;">Get Weekly Business Insights &amp; New Tools</h2>
-          <p class="muted" style="margin:0;">Choose what you want to receive. Unsubscribe anytime; privacy notice applies.</p>
-          <div class="topic-checks">
-            <label><input type="checkbox" value="insights" checked /> Weekly insights</label>
-            <label><input type="checkbox" value="tools" checked /> New tools</label>
-            <label><input type="checkbox" value="resources" /> New downloads</label>
-            <label><input type="checkbox" value="guides" /> Growth guides</label>
-          </div>
-          <label><input type="checkbox" id="nlConsent" style="width:auto;" /> I consent to receive GlobalBizKit emails under the privacy policy.</label>
+          <div class="muted" style="font-weight:700;color:var(--blue);">STAY IN TOUCH</div>
+          <h2 style="margin:4px 0 6px;">Join our WhatsApp community</h2>
+          <p class="muted" style="margin:0;">Hear about new tools and guides, and ask questions. Other members can see your number, and you can leave at any time.</p>
         </div>
-        <div>
-          <form id="newsletterForm" style="display:flex;gap:8px;flex-wrap:wrap;">
-            <input id="nlEmail" type="email" required placeholder="you@business.co.za" aria-label="Email address" style="flex:1;min-width:220px;" />
-            <button class="btn btn-primary" type="submit">Subscribe</button>
-          </form>
-          <div id="nlStatus" class="toast" role="status"></div>
-        </div>
+        <div><a class="btn btn-primary" href="https://chat.whatsapp.com/GZJBljxursh7NLJx2RdMfQ" target="_blank" rel="noopener noreferrer">Join on WhatsApp</a></div>
       </div>
     </section>
   </main>
@@ -419,7 +417,8 @@
         <strong>Trust</strong>
         <a href="/sitemap.xml">Sitemap</a>
         <a href="/robots.txt">Robots.txt</a>
-        <a href="/contact.html#privacy">Privacy &amp; Unsubscribe</a>
+        <a href="/privacy.html">Privacy</a>
+        <a href="/legal.html">Refunds &amp; Licence</a>
       </div>
     </div>
   </footer>
@@ -817,21 +816,6 @@
       }
     });
 
-    document.getElementById("newsletterForm").addEventListener("submit", async e => {
-      e.preventDefault();
-      const status = document.getElementById("nlStatus");
-      const email = document.getElementById("nlEmail").value.trim();
-      if (!document.getElementById("nlConsent").checked) { status.textContent = "Please tick the consent box first."; status.className = "toast err"; return; }
-      const topics = [...document.querySelectorAll(".topic-checks input:checked")].map(i => i.value);
-      try {
-        const res = await fetch("/api/subscribe", { method:"POST", headers:{ "Content-Type":"application/json" }, body:JSON.stringify({ email, topics, consent:true }) });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok) throw new Error(data.error || "Subscription endpoint unavailable.");
-        status.textContent = data.message || "✓ Subscribed. Check your inbox for confirmation."; status.className = "toast ok";
-      } catch (err) {
-        status.textContent = err.message || "Could not complete subscription right now."; status.className = "toast err";
-      }
-    });
 
     // IntersectionObserver scroll reveals
     const io = new IntersectionObserver((entries) => {

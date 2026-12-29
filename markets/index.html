@@ -91,9 +91,9 @@
   <main>
     <section class="hero">
       <div>
-        <span class="eyebrow">Server-Backed · Cached 5 min · ZAR Default</span>
+        <span class="eyebrow">Updated about every 5 minutes · Rand by default</span>
         <h1>Global Markets &amp; Intelligence</h1>
-        <p class="muted" style="margin:0;">Live exchange rates and crypto snapshots pulled strictly through <code>/api/markets</code>. Zero mock prices.</p>
+        <p class="muted" style="margin:0;">Exchange rates and crypto prices from named sources. Prices can be delayed, and this is not financial advice.</p>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
         <button type="button" class="btn btn-primary" id="refreshBtn">Refresh Data</button>
@@ -104,7 +104,7 @@
     <div class="status-bar" role="status">
       <div>
         <span class="badge warn" id="feedBadge">Loading...</span>
-        <span id="feedStatusText" style="margin-left:8px;color:var(--slate);">Fetching latest snapshots from /api/markets…</span>
+        <span id="feedStatusText" style="margin-left:8px;color:var(--slate);">Getting the latest prices…</span>
       </div>
       <div class="muted" id="updatedAtText">—</div>
     </div>
@@ -178,7 +178,7 @@
 
         badge.className = "badge ok";
         badge.textContent = "Live (Cached)";
-        statusText.textContent = "Connected to /api/markets.";
+        statusText.textContent = "Prices loaded.";
         updatedEl.textContent = data.updated_at
           ? `Updated: ${new Date(data.updated_at).toLocaleString("en-ZA")}`
           : "Updated recently";
@@ -231,7 +231,7 @@
       } catch (err) {
         badge.className = "badge err";
         badge.textContent = "Unavailable";
-        statusText.textContent = "Could not reach /api/markets right now. Deploy the API route on Vercel and try again.";
+        statusText.textContent = "Prices are not available right now. Please try again later.";
         updatedEl.textContent = "—";
       } finally {
         btn.disabled = false;

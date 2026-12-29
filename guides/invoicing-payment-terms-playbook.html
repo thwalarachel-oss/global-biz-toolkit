@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>The Small Business Invoicing & Payment Terms Playbook — GlobalBizKit</title>
+  <link rel="canonical" href="https://globalbiztoolkit.com/guides/invoicing-payment-terms-playbook.html" />
   <meta name="description" content="How to set deposit terms, write clear invoices, and follow up on overdue payments professionally." />
   <style>
     :root { --navy:#0f2942; --blue:#1a73e8; --blue-hover:#1557b0; --bg:#f6f8fb; --text:#1e293b; --muted:#64748b; --border:#e2e8f0; }
@@ -77,47 +78,18 @@
     <div class="cta-box">
       <h3 style="margin-bottom:6px;">Need a clean invoice in seconds?</h3>
       <p style="margin-bottom:0; color:#cbd5e1;">Create and download a professional invoice free with GlobalBizKit.</p>
-      <a href="/">Open Invoice Generator</a>
+      <a href="/invoice-generator.html">Open Invoice Generator</a>
     </div>
   </article>
 
   <footer>
     <div class="footer-inner">
-      <h3 style="color:#fff; margin-bottom:6px;">Get Monthly Business Tips</h3>
-      <p style="font-size:0.9rem;">Practical pricing and cash-flow tips delivered once a month.</p>
-      <form id="newsletterForm" class="newsletter-form">
-        <input type="email" placeholder="you@business.com" required />
-        <button type="submit">Join</button>
-      </form>
-      <p id="newsletterMsg"></p>
+      <h3 style="color:#fff; margin-bottom:6px;">Stay in touch</h3>
+      <p style="font-size:0.9rem;">Ask questions and hear about new guides in our <a href="https://chat.whatsapp.com/GZJBljxursh7NLJx2RdMfQ" target="_blank" rel="noopener noreferrer" style="color:#93c5fd;">WhatsApp community</a>.</p>
       <p style="font-size:0.8rem; color:#94a3b8; margin-top:24px;">© 2026 GlobalBizKit • Educational tools only.</p>
     </div>
   </footer>
 
-  <script>
-    document.getElementById("newsletterForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const emailInput = e.target.querySelector('input[type="email"]');
-      const msgEl = document.getElementById("newsletterMsg");
-      msgEl.textContent = "Subscribing...";
-      try {
-        const res = await fetch("/api/subscribe", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email: emailInput.value.trim(), first_name: "", consent: true })
-        });
-        const data = await res.json().catch(() => ({}));
-        if (res.ok) {
-          msgEl.textContent = data.message || "Subscribed! Welcome to GlobalBizKit.";
-          e.target.reset();
-        } else {
-          msgEl.textContent = data.error || "Could not subscribe. Please try again.";
-        }
-      } catch {
-        msgEl.textContent = "Network error. Please try again.";
-      }
-    });
-  </script>
 </body>
 </html>
 

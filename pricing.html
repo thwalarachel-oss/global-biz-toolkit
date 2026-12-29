@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Pricing &amp; Business Toolkits | GlobalBizKit</title>
-  <meta name="description" content="Compare GlobalBizKit Starter (Free), Growing Business Pro (monthly or annual ZAR), and Business Essentials one-time digital toolkits." />
+  <meta name="description" content="Compare GlobalBizKit Starter (Free), Growing Business Pro (R149 a month), and Business Essentials one-time digital toolkits." />
   <meta name="theme-color" content="#2563eb" />
   <meta name="gbk-supabase-url" content="https://jpykiffkzuyvdjmdcttb.supabase.co" />
   <meta name="gbk-supabase-anon-key" content="" />
@@ -141,7 +141,7 @@
       <p>Start free with calculators and invoicing, upgrade to <strong>Growing Business Pro</strong> for ongoing operations, or buy <strong>Business Essentials</strong> once with no subscription.</p>
       <div class="billing-bar" role="group" aria-label="Billing cycle">
         <button type="button" class="billing-btn active" id="billMonthlyBtn">Monthly (R149/mo)</button>
-        <button type="button" class="billing-btn" id="billAnnualBtn">Annual (Save ~2 months)</button>
+        <button type="button" class="billing-btn" id="billAnnualBtn" hidden style="display:none;">Annual (Save ~2 months)</button>
       </div>
     </section>
 
@@ -187,7 +187,7 @@
           <div style="font-weight:800;color:var(--blue);font-size:0.82rem;text-transform:uppercase;">2 · Growing Business Pro</div>
           <h2 style="margin:4px 0;">Everything you need to manage, invoice and grow your business in one place.</h2>
           <div class="price-num" id="proPriceDisplay">R149<span style="font-size:1rem;font-weight:600;color:var(--muted);">/month</span></div>
-          <div class="sub-note" id="proSavingsNote">Switch to Annual to save ~2 months</div>
+          <div class="sub-note" id="proSavingsNote">Billed every month until you cancel</div>
           <p class="who-for">For active businesses sending regular invoices, tracking expenses, and managing repeat clients.</p>
           <ul class="features">
             <li>Everything in Starter, plus fair-use unlimited invoices, customers &amp; products</li>
@@ -245,7 +245,7 @@
             <tr><td>Quotes, Credit Notes &amp; Statements</td><td>Basic</td><td>Full workflow + conversion</td><td>Editable document templates</td></tr>
             <tr><td>Financial Dashboard &amp; CSV/PDF Reports</td><td>Basic status view</td><td>P&amp;L, cash flow, exports</td><td>Formula-driven workbooks</td></tr>
             <tr><td>Branding &amp; Multi-Currency</td><td>Logo + 1 template</td><td>Full branding + FX &amp; tax setup</td><td>Logo-ready templates</td></tr>
-            <tr><td>Billing Commitment</td><td>Free forever</td><td>Monthly or Annual (cancel anytime)</td><td>Single payment, no renewal</td></tr>
+            <tr><td>Billing Commitment</td><td>Free forever</td><td>Monthly (cancel anytime)</td><td>Single payment, no renewal</td></tr>
           </tbody>
         </table>
       </div>
@@ -278,8 +278,8 @@
         No. Business Essentials packs are standalone one-time purchases with no recurring billing.
       </div>
       <div class="faq-item">
-        <strong>Can I switch between monthly and annual billing?</strong>
-        Yes—upgrades, downgrades, renewals, and cancellations are managed through your billing portal once server-side subscription webhooks are connected.
+        <strong>How do I cancel Pro?</strong>
+        <a href="/contact.html">Contact us</a> from the email address on your account before your next payment date, and we will stop the renewal.
       </div>
       <div class="faq-item">
         <strong>What happens to my existing invoices if I stay on Starter?</strong>
@@ -318,6 +318,7 @@
   <script src="/js/gbk-config.js"></script>
   <script>
     const ESSENTIALS = [
+      { id:"price-kit", name:"Price It Right and Get Paid: Baker & Caterer Kit", zar:129, summary:"Cost and price calculator, quote, invoice, money tracker and 14 WhatsApp messages for home bakers and caterers." },
       { id:"starter-pack", name:"Complete Small Business Starter Pack", zar:199, summary:"Business plan, profile, budget, income/expenses, cash flow, startup checklist, customer DB, quote, invoice & proposal templates." },
       { id:"doc-bundle", name:"Professional Business Document Bundle", zar:149, summary:"Quotation, PO, receipt, delivery note, credit note, statement, payment reminder & business letter templates." },
       { id:"finance-control", name:"Business Financial Control Spreadsheet", zar:129, summary:"Formula-driven income/expense trackers, profit & margin calculators, cash flow, sales, budget & monthly dashboard." },
@@ -375,7 +376,7 @@
         cta.href = "/pricing.html?checkout=growing_pro&cycle=annual";
       } else {
         proPrice.innerHTML = `${formatZar(149)}<span style="font-size:1rem;font-weight:600;color:var(--muted);">/month</span>`;
-        proNote.textContent = "Switch to Annual to save ~2 months";
+        proNote.textContent = "Billed every month until you cancel";
         cta.href = "/pricing.html?checkout=growing_pro&cycle=monthly";
       }
 
