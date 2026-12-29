@@ -154,14 +154,16 @@
           <h2 style="margin:0;font-size:1.2rem;">Your Toolkit Cart</h2>
           <button type="button" class="btn btn-secondary btn-sm" id="clearCartBtn">Clear</button>
         </div>
-        <p class="muted" style="margin:4px 0 12px;">Standalone once-off items. Paid downloads unlock after server-side payment verification.</p>
+        <p class="muted" style="margin:4px 0 12px;">Once-off, no subscription. Your download opens as soon as your payment is confirmed.</p>
         <div id="cartItems"></div>
         <div style="display:flex;justify-content:space-between;font-weight:800;font-size:1.05rem;margin-top:14px;">
           <span>Total (ZAR)</span>
           <span id="cartTotal">R0</span>
         </div>
+        <label for="buyerEmail" style="display:block;font-weight:700;font-size:0.88rem;margin-top:14px;">Your email, for your receipt</label>
+        <input id="buyerEmail" type="email" autocomplete="email" placeholder="you@example.co.za" style="width:100%;min-height:44px;padding:9px 12px;margin-top:4px;border:1px solid #cbd5e1;border-radius:10px;font:inherit;font-size:16px;" />
         <div style="display:grid;gap:8px;margin-top:14px;">
-          <button type="button" class="btn btn-primary" id="checkoutBtn">Verify &amp; Proceed to Checkout</button>
+          <button type="button" class="btn btn-primary" id="checkoutBtn">Pay securely with Paystack</button>
           <a class="btn btn-wa" href="https://chat.whatsapp.com/GZJBljxursh7NLJx2RdMfQ?s=cl&amp;p=a&amp;iam=2" target="_blank" rel="noopener noreferrer">Order / Ask on WhatsApp</a>
         </div>
         <div id="cartMsg" class="toast" role="status"></div>
@@ -177,6 +179,7 @@
   <script src="/js/gbk-config.js"></script>
   <script>
     const PRODUCTS = [
+      { id:"price-kit", cat:"Finance", featured:true, link:"/price-kit.html", name:"Price It Right and Get Paid: Baker & Caterer Kit", zar:129, desc:"Work out what each order really costs, set your price, and send quotes and invoices. Includes a money tracker and 14 WhatsApp messages. Works in Excel and Google Sheets." },
       { id:"business-in-a-box", cat:"Bundle", featured:true, name:"Business-in-a-Box (Complete Bundle)", zar:399, desc:"Everything in Starter Pack, Document Bundle, Financial Control, and Growth Kit combined at a single once-off price." },
       { id:"starter-pack", cat:"Bundle", featured:false, name:"Complete Small Business Starter Pack", zar:199, desc:"Business plan, profile, budget, income/expenses, cash flow, startup checklist, customer DB, quote, invoice & proposal templates." },
       { id:"doc-bundle", cat:"Documents", featured:false, name:"Professional Business Document Bundle", zar:149, desc:"Quotation, PO, receipt, delivery note, credit note, statement, payment reminder & business letter templates." },
@@ -208,7 +211,7 @@
             <div class="tag">${esc(p.cat)} · Once-Off</div>
             <h3 style="margin:4px 0;">${esc(p.name)}</h3>
             <div class="price">${esc(fmtPrice(p.zar))} <span class="muted" style="font-weight:600;">once-off</span></div>
-            <p class="muted" style="margin:0;">${esc(p.desc)}</p>
+            <p class="muted" style="margin:0;">${esc(p.desc)}</p>${p.link ? `<a href="${esc(p.link)}" style="color:var(--blue);font-weight:700;font-size:0.9rem;">See what is inside</a>` : ""}
           </div>
           <button type="button" class="btn btn-primary" data-add="${esc(p.id)}">Add to Cart</button>
         </article>
@@ -305,6 +308,16 @@
         if (token) headers.Authorization = `Bearer ${token}`;
       }
 
+      email = email || document.getElementById("buyerEmail").value.trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        msg.textContent = "Please enter your email address first.";
+        msg.className = "toast err";
+        document.getElementById("buyerEmail").focus();
+        return;
+      }
+      const payBtn = document.getElementById("checkoutBtn");
+      payBtn.disabled = true;
+
       try {
         const res = await fetch("/api/paystack/initialize", {
           method: "POST",
@@ -316,12 +329,13 @@
           window.location.href = data.authorization_url;
           return;
         }
-        msg.textContent = data.error || "Checkout endpoint not wired yet — use WhatsApp above or deploy /api/paystack/initialize.";
+        msg.textContent = data.error || "Checkout is not available right now. You have not been charged. Please ask us on WhatsApp.";
         msg.className = "toast err";
       } catch {
-        msg.textContent = "Could not reach checkout API. Use WhatsApp above for manual assistance.";
+        msg.textContent = "Could not reach checkout. You have not been charged. Please try again or ask us on WhatsApp.";
         msg.className = "toast err";
       }
+      payBtn.disabled = false;
     });
 
     const sku = new URLSearchParams(window.location.search).get("sku");
@@ -334,6 +348,7 @@
       const portalBtn = document.getElementById("navPortalLink");
       if (user) {
         emailEl.textContent = user.email;
+        document.getElementById("buyerEmail").value = user.email;
         emailEl.classList.remove("hidden");
         signOutBtn.classList.remove("hidden");
         portalBtn.textContent = "Open Portal";

@@ -76,14 +76,14 @@ export default async function handler(req, res) {
   let userId = metadata.user_id || null;
   if (!userId && email) {
     const lookupRes = await fetch(
-      `${sbUrl}/auth/v1/admin/users?email=${encodeURIComponent(email)}`,
+      `${sbUrl}/auth/v1/admin/users?per_page=1000`,
       { headers: sbHeaders }
     );
     if (lookupRes.ok) {
       const lookupData = await lookupRes.json().catch(() => ({}));
-      const matched = Array.isArray(lookupData?.users)
-        ? lookupData.users[0]
-        : lookupData;
+      // Exact match only: never fall back to the first account in the list.
+      const matched = (Array.isArray(lookupData?.users) ? lookupData.users : [])
+        .find((u) => String(u?.email || "").toLowerCase() === String(email).toLowerCase());
       userId = matched?.id || null;
     }
   }

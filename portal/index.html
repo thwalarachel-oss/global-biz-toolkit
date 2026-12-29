@@ -260,6 +260,7 @@
   <script src="/js/gbk-config.js"></script>
   <script>
     const esc = v => String(v ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+    const PACKS = new Set(["price-kit","business-in-a-box","starter-pack","doc-bundle","finance-control","growth-kit"]);
     const VALID_TABS = new Set(["overview","learning","workspace","markets","purchases","saved","notifications","settings"]);
 
     const openTab = (id, updateHash = true) => {
@@ -391,6 +392,7 @@
         document.getElementById("purchasesList").innerHTML = purchases.map(p => `
           <div class="card">
             <div><span class="badge ${p.status === "paid" ? "ok" : "warn"}">${esc(p.status)}</span><strong>${esc(p.sku)}</strong><p class="sub" style="margin:4px 0 0;">R${esc(p.amount_zar)} ZAR</p></div>
+            ${p.status === "paid" && PACKS.has(p.sku) ? `<button class="btn btn-primary" type="button" data-download="${esc(p.sku)}">Download</button>` : ""}
           </div>
         `).join("");
       }
@@ -466,6 +468,21 @@
         result_summary: "40.0% margin · 66.7% markup"
       });
       if (!error) hydratePortalData(activeUser);
+    });
+
+    document.getElementById("purchasesList").addEventListener("click", async (e) => {
+      const btn = e.target.closest("[data-download]");
+      if (!btn || !sb) return;
+      const note = document.getElementById("purchasesSyncNote");
+      btn.disabled = true;
+      try {
+        const { data } = await sb.auth.getSession();
+        const r = await fetch(`/api/downloads/sign?sku=${encodeURIComponent(btn.dataset.download)}`, { headers: { Authorization: `Bearer ${data?.session?.access_token || ""}` } });
+        const out = await r.json().catch(() => ({}));
+        if (r.ok && out.download_url) window.location.href = out.download_url;
+        else note.textContent = out.error || "Could not prepare your download. Please try again.";
+      } catch { note.textContent = "Could not reach the server. Please try again."; }
+      btn.disabled = false;
     });
 
     const initialHash = window.location.hash.replace(/^#/, "");
