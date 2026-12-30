@@ -713,14 +713,13 @@
       if (!sb || !currentUser?.id) { renderEntitlementUI(); return; }
       try {
         const [{ data: ent }, { data: prof }] = await Promise.all([
-          sb.from("user_entitlements").select("plan,has_business_in_a_box,signed_download_url").eq("user_id", currentUser.id).maybeSingle(),
+          sb.from("user_entitlements").select("*").eq("user_id", currentUser.id).maybeSingle(),
           sb.from("profiles").select("plan_tier").eq("id", currentUser.id).maybeSingle()
         ]);
-        const tierFromEnt = String(ent?.plan || "").toLowerCase();
-        const tierFromProf = String(prof?.plan_tier || "").toLowerCase();
-        entitlement.plan = ["pro", "business"].includes(tierFromEnt)
-          ? tierFromEnt
-          : (["pro", "business"].includes(tierFromProf) ? tierFromProf : "free");
+        // Paid Pro is stored as "growing_pro" and lasts until current_period_end
+        const paidUp = !ent?.current_period_end || new Date(ent.current_period_end) > new Date();
+        const tiers = [paidUp ? ent?.plan : "", prof?.plan_tier].map(t => String(t || "").toLowerCase());
+        entitlement.plan = tiers.includes("business") ? "business" : tiers.some(t => t === "pro" || t === "growing_pro") ? "pro" : "free";
         entitlement.hasBusinessInABox = Boolean(ent?.has_business_in_a_box);
         entitlement.downloadUrl = ent?.signed_download_url || "";
       } catch (_) {}

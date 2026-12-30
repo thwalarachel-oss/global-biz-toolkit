@@ -155,6 +155,7 @@
       .reveal { opacity:1 !important; transform:none !important; transition:none !important; }
       .btn, .pillar, .card, .mini-kpi { transition:none !important; }
     }
+    @media (max-width:760px) { header { position:static; } }
   </style>
 </head>
 <body>
@@ -165,6 +166,7 @@
         <a href="/academy/index.html">Academy</a>
         <a href="/markets/">Markets</a>
         <a href="/invoice-studio.html">Action Centre</a>
+        <a href="/freight/">Freight</a>
         <a href="/shop.html">Shop</a>
         <a href="#pricing">Pricing</a>
         <a href="/contact.html">Contact</a>
@@ -206,10 +208,10 @@
         <h2>Academy · Markets · Action Centre · Shop</h2>
         <p style="color:#dbeafe;margin:0;font-size:0.92rem;">Start free with browser calculators, manage invoices in Action Centre, or buy once-off toolkits in ZAR with no auto-subscriptions.</p>
         <div class="mini-kpis">
-          <div class="mini-kpi"><strong>22 + Studio</strong><span>Calculators &amp; Invoice Studio</span></div>
+          <div class="mini-kpi"><strong>23 tools</strong><span>Calculators &amp; documents</span></div>
           <div class="mini-kpi" data-price-zar="149" data-price-suffix="/mo"><strong>R149/mo</strong><span>Growing Business Pro</span></div>
           <div class="mini-kpi" data-price-zar="399" data-price-suffix=" once"><strong>R399 once</strong><span>Business-in-a-Box</span></div>
-          <div class="mini-kpi"><strong>7 Depts</strong><span>9 Flagship Programmes</span></div>
+          <div class="mini-kpi"><strong>Freight</strong><span>Trip cost calculator</span></div>
         </div>
       </aside>
     </section>
@@ -218,7 +220,7 @@
       <a class="pillar" href="/academy/index.html">
         <div class="tag">01 · Academy</div>
         <h3>Global Business Academy</h3>
-        <p>7 core departments, 9 flagship tracks &amp; completion records.</p>
+        <p>Short lessons, a masterclass and case studies.</p>
       </a>
       <a class="pillar" href="/markets/">
         <div class="tag">02 · Intelligence</div>
@@ -281,6 +283,22 @@
       </div>
     </section>
 
+    <section class="band reveal" id="freight">
+      <div class="newsletter">
+        <div>
+          <div class="muted" style="font-weight:700;color:var(--blue);">FREIGHT &amp; LOGISTICS</div>
+          <h2 style="margin:4px 0 6px;">Know what a trip costs before you say yes</h2>
+          <p class="muted" style="margin:0;">Add your distance, diesel, tolls and driver. See your cost per km, what to charge, and what you keep.</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;"><a class="btn btn-primary" href="/freight/">Work out a trip</a></div>
+      </div>
+    </section>
+
+    <section class="band reveal" id="invoicing">
+      <div class="muted" style="font-weight:700;color:var(--blue);">INVOICING &amp; BUSINESS FINANCE</div>
+      <div data-gbi-card="home"></div>
+    </section>
+
     <section class="band reveal" id="guides">
       <div class="sec-head">
         <div>
@@ -289,7 +307,7 @@
         </div>
         <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
           <span class="muted" id="guideCountLabel">8 guides</span>
-          <a class="btn btn-secondary btn-sm" href="/academy/index.html">All 15 Courses →</a>
+          <a class="btn btn-secondary btn-sm" href="/academy/index.html">Open the Academy →</a>
         </div>
       </div>
       <div class="toolbar" id="guideFilters">
@@ -373,6 +391,19 @@
         </div>
         <div><a class="btn btn-primary" href="https://chat.whatsapp.com/GZJBljxursh7NLJx2RdMfQ" target="_blank" rel="noopener noreferrer">Join on WhatsApp</a></div>
       </div>
+      <div class="newsletter" style="margin-top:16px;" id="email-updates">
+        <div>
+          <h2 style="margin:0 0 6px;">Prefer email?</h2>
+          <p class="muted" style="margin:0;">Get new tools and guides by email. To leave the list, just ask us.</p>
+        </div>
+        <form data-updates="news" data-thanks="Thank you. You are on the list." class="upd">
+            <label>Email address<input name="email" type="email" autocomplete="email" required placeholder="you@example.co.za" /></label>
+            <input name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="trap" />
+            <label class="tick"><input name="consent" type="checkbox" required /> <span>Yes, email me tools and guides. <a href="/privacy.html">Privacy</a></span></label>
+            <button class="btn btn-primary" type="submit">Join the list</button>
+            <p role="status" class="form-msg"></p>
+          </form>
+      </div>
     </section>
   </main>
 
@@ -404,6 +435,8 @@
         <a href="/academy/index.html">Global Business Academy</a>
         <a href="/markets/">Markets &amp; Intelligence</a>
         <a href="/invoice-studio.html">Action Centre &amp; Invoice Studio</a>
+        <a href="/freight/">Freight &amp; Logistics</a>
+        <a href="/getbetterinvoices.html">GetBetterInvoices</a>
         <a href="/resources/index.html">Resource Library</a>
         <a href="/shop.html">Shop &amp; Toolkits</a>
       </div>
@@ -869,6 +902,7 @@
 
     syncPricingDisplay(); renderTools(); renderGuides(); renderCalcForm(); renderRecent();
   </script>
+<script src="/js/gbk-site.js" defer></script>
 </body>
 </html>
 

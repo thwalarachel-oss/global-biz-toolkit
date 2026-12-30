@@ -45,18 +45,29 @@ const CATALOG_ZAR = {
 };
 
 export default async function handler(req, res) {
+  const secret = (process.env.PAYSTACK_SECRET_KEY || "").trim();
+  const monthlyCode = (process.env.PAYSTACK_GROWING_PRO_PLAN_CODE || "").trim();
+  const annualCode = (process.env.PAYSTACK_GROWING_PRO_ANNUAL_PLAN_CODE || "").trim();
+  // With a test key, anyone could "pay" with a test card. So only a live key opens the shop,
+  // unless PAYSTACK_ALLOW_TEST=yes is set on a test copy of the site.
+  const open = secret.startsWith("sk_live_") || (secret.startsWith("sk_test_") && process.env.PAYSTACK_ALLOW_TEST === "yes");
+
+  // Pages ask this before showing a Pay button
+  if (req.method === "GET") {
+    res.setHeader("Cache-Control", "no-store");
+    return res.status(200).json({ shop: open, monthly: open && Boolean(monthlyCode), annual: open && Boolean(annualCode) });
+  }
   if (req.method !== "POST") {
     return res.status(405).json({ error: "Method not allowed" });
   }
-
-  const secret = (process.env.PAYSTACK_SECRET_KEY || "").trim();
-  if (!secret) {
-    return res.status(500).json({ error: "PAYSTACK_SECRET_KEY is not configured on the server." });
+  if (!open) {
+    return res.status(503).json({ error: "Card payments are not open yet. You have not been charged." });
   }
 
   try {
     const body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : (req.body || {});
     const { items = [], plan } = body;
+    const isAnnual = body.billingCycle === "annual";
     const user = await signedInUser(req);
     const email = String(user?.email || body.email || "").trim().toLowerCase();
 
@@ -65,14 +76,14 @@ export default async function handler(req, res) {
       : [];
 
     const isSubscription = plan === "growing_pro";
-    const planCode = (process.env.PAYSTACK_GROWING_PRO_PLAN_CODE || "").trim();
+    const planCode = isAnnual ? annualCode : monthlyCode;
 
     if (!isSubscription && !validItems.length) {
       return res.status(400).json({ error: "No valid toolkit items provided." });
     }
 
     if (isSubscription && !planCode) {
-      return res.status(500).json({ error: "PAYSTACK_GROWING_PRO_PLAN_CODE is not configured on the server." });
+      return res.status(503).json({ error: `Pro ${isAnnual ? "yearly" : "monthly"} is not open yet. You have not been charged.` });
     }
 
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
@@ -91,7 +102,7 @@ export default async function handler(req, res) {
     }
 
     const totalZar = isSubscription
-      ? 149
+      ? (isAnnual ? 1490 : 149)
       : validItems.reduce((sum, id) => sum + CATALOG_ZAR[id], 0);
     const amountKobo = Math.round(totalZar * 100);
     const siteUrl = (process.env.SITE_URL || "https://globalbiztoolkit.com").trim().replace(/\/+$/, "");
@@ -100,10 +111,11 @@ export default async function handler(req, res) {
       email,
       amount: amountKobo,
       currency: "ZAR",
-      callback_url: isSubscription ? `${siteUrl}/portal/#subscription` : `${siteUrl}/order.html`,
+      callback_url: isSubscription ? `${siteUrl}/portal/#purchases` : `${siteUrl}/order.html`,
       metadata: {
         mode: isSubscription ? "subscription" : "shop",
         plan: isSubscription ? "growing_pro" : null,
+        billing_cycle: isSubscription ? (isAnnual ? "annual" : "monthly") : null,
         items: validItems,
         user_id: user?.id || null
       }

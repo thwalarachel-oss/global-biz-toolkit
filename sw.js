@@ -1,4 +1,4 @@
-const CACHE_NAME = "gbk-shell-v5";
+const CACHE_NAME = "gbk-shell-v6";
 const STATIC_ASSETS = [
   "/",
   "/index.html",

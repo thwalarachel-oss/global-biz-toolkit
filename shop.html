@@ -85,6 +85,7 @@
     .muted { color:var(--muted); font-size:0.86rem; }
     select { padding:7px 10px; border:1px solid #cbd5e1; border-radius:8px; background:#fff; color:var(--navy); font-weight:600; }
     footer { text-align:center; padding:26px 20px; border-top:1px solid var(--border); background:var(--surface); color:var(--muted); font-size:0.86rem; }
+    @media (max-width:760px) { header { position:static; } }
   </style>
 </head>
 <body>
@@ -374,6 +375,13 @@
 
     renderProducts();
     renderCart();
+
+    fetch("/api/paystack/initialize").then(r => r.json()).then(open => {
+      if (open.shop) return;
+      const btn = document.getElementById("checkoutBtn"), msg = document.getElementById("cartMsg");
+      btn.disabled = true; btn.textContent = "Card payments open soon";
+      msg.textContent = "To buy today, please ask us on WhatsApp."; msg.className = "toast ok";
+    }).catch(() => {});
   </script>
 </body>
 </html>

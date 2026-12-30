@@ -110,6 +110,7 @@
     .auth-msg.ok { display:block; background:var(--ok-bg); color:var(--ok); }
     .auth-msg.err { display:block; background:var(--err-bg); color:var(--err); }
     .link-btn { background:none; border:none; color:var(--blue); font-weight:700; font-size:0.84rem; cursor:pointer; padding:0; text-decoration:underline; }
+    @media (max-width:760px) { header { position:static; } }
   </style>
 </head>
 <body>
@@ -120,6 +121,7 @@
         <a href="/academy/index.html">Academy</a>
         <a href="/markets/">Markets</a>
         <a href="/invoice-studio.html">Action Centre</a>
+        <a href="/freight/">Freight</a>
         <a href="/shop.html">Shop</a>
         <a href="/pricing.html" class="active">Pricing</a>
         <a href="/contact.html">Contact</a>
@@ -166,8 +168,8 @@
       <article class="card">
         <div>
           <div style="font-weight:800;color:var(--muted);font-size:0.82rem;text-transform:uppercase;">1 · Starter Plan</div>
-          <h2 style="margin:4px 0;">Starter — Free Forever</h2>
-          <div class="price-num">R0 <span style="font-size:1rem;font-weight:600;color:var(--muted);">forever</span></div>
+          <h2 style="margin:4px 0;">Starter — Free</h2>
+          <div class="price-num">R0</div>
           <div class="sub-note">No credit card required</div>
           <p class="who-for">For freelancers, students, solo founders, and small businesses testing GlobalBizKit.</p>
           <ul class="features">
@@ -175,7 +177,7 @@
             <li>Invoice numbering, due dates, basic tax/VAT settings &amp; status tracking</li>
             <li>Starter limits: up to 5 new invoices/month, 10 saved customers, 10 saved products</li>
             <li>Retain &amp; download documents you have already created</li>
-            <li>All 19 free business calculators, currency converter &amp; planning tools</li>
+            <li>All the business calculators, currency converter &amp; planning tools</li>
           </ul>
         </div>
         <a class="btn btn-secondary" data-auth-cta="signup" href="/invoice-studio.html">Start Free</a>
@@ -199,6 +201,16 @@
           </ul>
         </div>
         <a class="btn btn-primary" id="proCtaBtn" href="/pricing.html?checkout=growing_pro">Upgrade to Pro</a>
+        <div id="proSoon" class="hidden">
+          <p style="margin:0 0 10px;"><strong>Card payments open soon.</strong> Leave your email and we will tell you the day Pro opens.</p>
+          <form data-updates="payments-open" data-thanks="Thank you. We will email you when Pro opens." class="upd">
+            <label>Email address<input name="email" type="email" autocomplete="email" required placeholder="you@example.co.za" /></label>
+            <input name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="trap" />
+            <label class="tick"><input name="consent" type="checkbox" required /> <span>Email me when Pro opens. <a href="/privacy.html">Privacy</a></span></label>
+            <button class="btn btn-primary" type="submit">Tell me when it opens</button>
+            <p role="status" class="form-msg"></p>
+          </form>
+        </div>
         <div id="proCheckoutMsg" class="auth-msg" role="status" aria-live="polite"></div>
       </article>
     </section>
@@ -245,11 +257,13 @@
             <tr><td>Quotes, Credit Notes &amp; Statements</td><td>Basic</td><td>Full workflow + conversion</td><td>Editable document templates</td></tr>
             <tr><td>Financial Dashboard &amp; CSV/PDF Reports</td><td>Basic status view</td><td>P&amp;L, cash flow, exports</td><td>Formula-driven workbooks</td></tr>
             <tr><td>Branding &amp; Multi-Currency</td><td>Logo + 1 template</td><td>Full branding + FX &amp; tax setup</td><td>Logo-ready templates</td></tr>
-            <tr><td>Billing Commitment</td><td>Free forever</td><td>Monthly (cancel anytime)</td><td>Single payment, no renewal</td></tr>
+            <tr><td>Billing Commitment</td><td>Free</td><td>Renews until you cancel</td><td>Single payment, no renewal</td></tr>
           </tbody>
         </table>
       </div>
     </section>
+
+    <div data-gbi-card="pricing"></div>
 
     <section aria-labelledby="trustHeading">
       <div class="section-head">
@@ -279,7 +293,7 @@
       </div>
       <div class="faq-item">
         <strong>How do I cancel Pro?</strong>
-        <a href="/contact.html">Contact us</a> from the email address on your account before your next payment date, and we will stop the renewal.
+        Open your <a href="/portal/#purchases">portal</a>, go to My Purchases, and press "Change card or cancel". Pro stays on until the end of the time you have paid for. You can also <a href="/contact.html">contact us</a>.
       </div>
       <div class="faq-item">
         <strong>What happens to my existing invoices if I stay on Starter?</strong>
@@ -604,7 +618,17 @@
     }
 
     renderPricing();
+
+    // Only show a Pay button once Paystack is live on the server
+    fetch("/api/paystack/initialize").then(r => r.json()).then(open => {
+      if (open.annual) { const b = document.getElementById("billAnnualBtn"); b.hidden = false; b.style.display = ""; }
+      if (!open.monthly) {
+        document.getElementById("proCtaBtn").classList.add("hidden");
+        document.getElementById("proSoon").classList.remove("hidden");
+      }
+    }).catch(() => {});
   </script>
+<script src="/js/gbk-site.js" defer></script>
 </body>
 </html>
 

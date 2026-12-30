@@ -71,6 +71,7 @@
     footer a { color:var(--slate); text-decoration:none; }
     footer a:hover { color:var(--blue); }
     .muted { color:var(--muted); font-size:0.84rem; }
+    @media (max-width:760px) { header { position:static; } }
   </style>
 </head>
 <body>
@@ -126,6 +127,7 @@
     </div>
 
     <section class="grid" id="resGrid" aria-label="Downloadable business resources"></section>
+    <div data-gbi-card="resources"></div>
   </main>
 
   <footer>
@@ -236,6 +238,7 @@
 
     render();
   </script>
+<script src="/js/gbk-site.js" defer></script>
 </body>
 </html>
 

@@ -70,6 +70,7 @@
     .msg.ok { display:block; background:var(--ok-bg); color:var(--ok); }
     .msg.err { display:block; background:var(--err-bg); color:var(--err); }
     .link-btn { background:none; border:none; color:var(--blue); font-weight:700; font-size:0.83rem; cursor:pointer; padding:0; text-decoration:underline; }
+    @media (max-width:760px) { header { position:static; } }
   </style>
 </head>
 <body>
@@ -87,6 +88,7 @@
         <a href="/academy/index.html">Academy</a>
         <a href="/markets/">Markets</a>
         <a href="/invoice-studio.html">Action Centre</a>
+        <a href="/freight/">Freight</a>
         <a href="/shop.html">Shop</a>
       </nav>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
@@ -199,7 +201,13 @@
 
       <section class="panel" id="tab-purchases">
         <h2>My Purchases &amp; Membership</h2>
-        <p class="sub" id="purchasesSyncNote">Verified one-time digital packs and Growing Business Pro billing stay tied to your account.</p>
+        <p class="sub" id="purchasesSyncNote">Your packs and your Growing Business Pro plan. A new payment can take a minute to show here.</p>
+        <div id="proBox" class="card hidden" style="margin-bottom:14px;">
+          <strong>Growing Business Pro</strong>
+          <p class="sub" id="proStatus" style="margin:4px 0 0;"></p>
+          <button class="btn btn-secondary" type="button" id="manageProBtn">Change card or cancel</button>
+          <div id="manageMsg" class="msg" role="status"></div>
+        </div>
         <div id="purchasesList" class="grid-2" style="margin-bottom:14px;"></div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <a class="btn btn-primary" href="/pricing.html">View Plans</a>
@@ -259,6 +267,7 @@
   <script src="/js/gbk-config.js"></script>
   <script>
     const esc = v => String(v ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+    const PACK_NAMES = { "price-kit":"Baker & Caterer Price Kit", "business-in-a-box":"Business-in-a-Box", "starter-pack":"Small Business Starter Pack", "doc-bundle":"Business Document Bundle", "finance-control":"Financial Control Spreadsheet", "growth-kit":"Growth and Marketing Kit", pro_monthly:"Growing Business Pro, 1 month", pro_annual:"Growing Business Pro, 1 year" };
     const PACKS = new Set(["price-kit","business-in-a-box","starter-pack","doc-bundle","finance-control","growth-kit"]);
     const VALID_TABS = new Set(["overview","learning","workspace","markets","purchases","saved","notifications","settings"]);
 
@@ -334,20 +343,30 @@
       renderLocalFallback();
       if (!sb || !user) return;
 
-      const [profRes, progRes, bmRes, projRes, purRes] = await Promise.all([
+      const [profRes, progRes, bmRes, projRes, purRes, entRes] = await Promise.all([
         sb.from("profiles").select("full_name, default_currency, plan_tier").eq("id", user.id).maybeSingle(),
         sb.from("academy_progress").select("course_slug, status, progress_pct").eq("user_id", user.id),
         sb.from("bookmarks").select("item_type, item_id, title, url").eq("user_id", user.id),
         sb.from("saved_projects").select("id, tool_id, title, currency, result_summary").eq("user_id", user.id).order("updated_at", { ascending: false }).limit(12),
-        sb.from("purchases").select("sku, amount_zar, status, purchased_at").eq("user_id", user.id).order("purchased_at", { ascending: false })
+        sb.from("purchases").select("sku, amount_zar, status, purchased_at").eq("user_id", user.id).order("purchased_at", { ascending: false }),
+        sb.from("user_entitlements").select("*").eq("user_id", user.id).maybeSingle()
       ]);
 
-      const prof = profRes.data;
+      const prof = profRes.data, ent = entRes.data;
+      const paidUp = !ent?.current_period_end || new Date(ent.current_period_end) > new Date();
+      const isPro = [paidUp ? ent?.plan : "", prof?.plan_tier].some(t => ["pro", "growing_pro", "business"].includes(String(t || "").toLowerCase()));
+      planBadge.textContent = isPro ? "PRO" : "STARTER";
+      planBadge.className = `badge ${isPro ? "ok" : ""}`;
+      if (ent?.subscription_code) {
+        const until = ent.current_period_end ? new Date(ent.current_period_end).toLocaleDateString("en-ZA", { day: "numeric", month: "long", year: "numeric" }) : "";
+        document.getElementById("proStatus").textContent =
+          !isPro ? "Your Pro plan has ended. Your saved documents are still here." :
+          ent.billing_status === "cancelled" ? `Your renewal is cancelled. Pro stays on until ${until}.` :
+          ent.billing_status === "attention" ? `Your last payment did not go through. Update your card before ${until} to keep Pro.` :
+          `Your Pro plan is active${until ? ` until ${until}, then it renews` : ""}.`;
+        document.getElementById("proBox").classList.remove("hidden");
+      }
       if (prof) {
-        const tier = String(prof.plan_tier || "starter").toUpperCase();
-        planBadge.textContent = tier;
-        planBadge.className = `badge ${tier === "PRO" ? "ok" : ""}`;
-        planBadge.classList.remove("hidden");
         document.getElementById("profileName").value = prof.full_name || "";
         document.getElementById("profileCurrency").value = prof.default_currency || "ZAR";
         if (prof.full_name) {
@@ -387,10 +406,10 @@
       const paid = purchases.filter(p => p.status === "paid");
       document.getElementById("kpiPurchases").textContent = String(paid.length);
       if (purchases.length) {
-        document.getElementById("purchasesSyncNote").textContent = "Verified records from Supabase purchases.";
+        document.getElementById("purchasesSyncNote").textContent = "Your payments and packs.";
         document.getElementById("purchasesList").innerHTML = purchases.map(p => `
           <div class="card">
-            <div><span class="badge ${p.status === "paid" ? "ok" : "warn"}">${esc(p.status)}</span><strong>${esc(p.sku)}</strong><p class="sub" style="margin:4px 0 0;">R${esc(p.amount_zar)} ZAR</p></div>
+            <div><span class="badge ${p.status === "paid" ? "ok" : "warn"}">${esc(p.status)}</span><strong>${esc(PACK_NAMES[p.sku] || p.sku)}</strong><p class="sub" style="margin:4px 0 0;">R${esc(p.amount_zar)} ZAR</p></div>
             ${p.status === "paid" && PACKS.has(p.sku) ? `<button class="btn btn-primary" type="button" data-download="${esc(p.sku)}">Download</button>` : ""}
           </div>
         `).join("");
@@ -481,6 +500,20 @@
         if (r.ok && out.download_url) window.location.href = out.download_url;
         else note.textContent = out.error || "Could not prepare your download. Please try again.";
       } catch { note.textContent = "Could not reach the server. Please try again."; }
+      btn.disabled = false;
+    });
+
+    document.getElementById("manageProBtn").addEventListener("click", async (e) => {
+      const btn = e.currentTarget, out = document.getElementById("manageMsg");
+      if (!sb) return;
+      btn.disabled = true;
+      try {
+        const { data } = await sb.auth.getSession();
+        const r = await fetch("/api/paystack/manage", { method: "POST", headers: { Authorization: `Bearer ${data?.session?.access_token || ""}` } });
+        const body = await r.json().catch(() => ({}));
+        if (r.ok && body.url) { window.location.href = body.url; return; }
+        out.textContent = body.error || "Could not open your subscription. Please try again."; out.className = "msg err";
+      } catch { out.textContent = "Could not reach the server. Please try again."; out.className = "msg err"; }
       btn.disabled = false;
     });
 
