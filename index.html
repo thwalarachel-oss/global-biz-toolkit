@@ -211,7 +211,7 @@
           <div class="mini-kpi"><strong>23 tools</strong><span>Calculators &amp; documents</span></div>
           <div class="mini-kpi" data-price-zar="149" data-price-suffix="/mo"><strong>R149/mo</strong><span>Growing Business Pro</span></div>
           <div class="mini-kpi" data-price-zar="399" data-price-suffix=" once"><strong>R399 once</strong><span>Business-in-a-Box</span></div>
-          <div class="mini-kpi"><strong>Freight</strong><span>Trip cost calculator</span></div>
+          <div class="mini-kpi"><strong>Freight</strong><span>Dispatch &amp; trip costs</span></div>
         </div>
       </aside>
     </section>
@@ -287,10 +287,10 @@
       <div class="newsletter">
         <div>
           <div class="muted" style="font-weight:700;color:var(--blue);">FREIGHT &amp; LOGISTICS</div>
-          <h2 style="margin:4px 0 6px;">Know what a trip costs before you say yes</h2>
-          <p class="muted" style="margin:0;">Add your distance, diesel, tolls and driver. See your cost per km, what to charge, and what you keep.</p>
+          <h2 style="margin:4px 0 6px;">Run your loads from your phone</h2>
+          <p class="muted" style="margin:0;">Keep your loads, customers, drivers and delivery papers in one place. Work out what each trip costs before you say yes.</p>
         </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;"><a class="btn btn-primary" href="/freight/">Work out a trip</a></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;"><a class="btn btn-primary" href="/freight/dispatch.html">Open Freight Dispatch</a><a class="btn btn-secondary" href="/freight/">Work out a trip</a></div>
       </div>
     </section>
 
@@ -436,6 +436,7 @@
         <a href="/markets/">Markets &amp; Intelligence</a>
         <a href="/invoice-studio.html">Action Centre &amp; Invoice Studio</a>
         <a href="/freight/">Freight &amp; Logistics</a>
+        <a href="/freight/dispatch.html">Freight Dispatch</a>
         <a href="/getbetterinvoices.html">GetBetterInvoices</a>
         <a href="/resources/index.html">Resource Library</a>
         <a href="/shop.html">Shop &amp; Toolkits</a>
@@ -497,7 +498,7 @@
 
     const FAV_KEY = "gbk_fav_tools_v1";
     const REC_KEY = "gbk_recent_tools_v1";
-    const FX_FROM_ZAR = { ZAR:1, USD:0.055, GBP:0.0435, EUR:0.0505 };
+    const FX_FROM_ZAR = { ZAR:1 };
     const SYM = { ZAR:"R", USD:"$", GBP:"£", EUR:"€" };
 
     const SA_2026_27_BRACKETS = [
@@ -531,7 +532,7 @@
     const num = id => { const v = Number(document.getElementById(id)?.value); return Number.isFinite(v) ? v : 0; };
 
     function syncPricingDisplay() {
-      const c = curr(), s = sym(), rate = FX_FROM_ZAR[c] || 1;
+      const c = FX_FROM_ZAR[curr()] ? curr() : "ZAR", s = SYM[c], rate = FX_FROM_ZAR[c];
       const fmt = zar => c === "ZAR" ? `${s}${zar}` : `${s}${(zar * rate).toFixed(2)}`;
       document.getElementById("proPriceDisplay").innerHTML = `${fmt(149)}<span class="muted" style="font-size:0.95rem;font-weight:600;">/month ${esc(c)}</span>`;
       document.getElementById("boxPriceDisplay").innerHTML = `${fmt(399)}<span class="muted" style="font-size:0.95rem;font-weight:600;"> once-off ${esc(c)}</span>`;
@@ -900,6 +901,13 @@
       window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
     }
 
+
+    // Today's rates. Prices stay in rand until they arrive.
+    fetch("/api/markets").then(r => r.json()).then(d => {
+      if (!d.fx?.rates) return;
+      Object.assign(FX_FROM_ZAR, d.fx.rates);
+      syncPricingDisplay();
+    }).catch(() => {});
     syncPricingDisplay(); renderTools(); renderGuides(); renderCalcForm(); renderRecent();
   </script>
 <script src="/js/gbk-site.js" defer></script>

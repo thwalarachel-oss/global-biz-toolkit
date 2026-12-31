@@ -4,7 +4,7 @@ Website for globalbiztoolkit.com. Plain HTML pages, small server functions in `a
 
 ## Before opening payments
 
-1. **Supabase:** SQL Editor > New query > paste `supabase/upgrade.sql` > Run.
+1. **Supabase:** SQL Editor > New query > paste `supabase/upgrade.sql` > Run. Do the same with `supabase/freight.sql` for Freight Dispatch.
 2. **Supabase:** Storage > private bucket `digital-products` > upload the pack files. The file names are in `api/paystack/initialize.js`. The shop refuses to charge for a file that is missing.
 3. **Paystack:** create two plans: R149 monthly and R1,490 annually. Copy each plan code (starts with `PLN_`).
 4. **Paystack:** Settings > API Keys & Webhooks > Live Webhook URL: `https://globalbiztoolkit.com/api/paystack-webhook`
@@ -21,6 +21,14 @@ Website for globalbiztoolkit.com. Plain HTML pages, small server functions in `a
 
 Until the live key is there, pages say "Card payments open soon". Never put these keys in a page or in `js/`.
 To try payments with a test key, use a separate test copy of the site and set `PAYSTACK_ALLOW_TEST` to `yes` there. Never set it on the real site.
+
+## Account emails
+
+Supabase's own email service is only for testing: it sends to your Supabase team members, not to customers. For confirmation and password emails to arrive:
+
+1. Create an account with an email sender such as Resend or Brevo, and verify `globalbiztoolkit.com` there.
+2. Supabase > Authentication > Emails > SMTP Settings: turn on custom SMTP and enter the sender's details.
+3. Supabase > Authentication > URL Configuration: Site URL `https://globalbiztoolkit.com`, and add redirect URL `https://globalbiztoolkit.com/**`
 
 ## Where to look
 

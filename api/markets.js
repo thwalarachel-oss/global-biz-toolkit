@@ -1,43 +1,31 @@
+// GET /api/markets : exchange rates (new every day) and crypto prices (every few minutes).
+// If a source is down we say so. We never show made-up numbers.
+const CODES = ["USD", "EUR", "GBP", "CAD", "AUD", "BWP", "NAD", "SZL", "LSL", "ZMW", "MZN", "KES", "NGN", "CNY", "INR", "AED"];
+
 export default async function handler(req, res) {
-  if (req.method !== "GET") {
-    return res.status(405).json({ error: "Method not allowed" });
-  }
+  if (req.method !== "GET") return res.status(405).json({ error: "Method not allowed" });
+  const get = async (url) => {
+    const r = await fetch(url, { signal: AbortSignal.timeout(8000) });
+    if (!r.ok) throw new Error(`${url} ${r.status}`);
+    return r.json();
+  };
+  const [fxRes, cryptoRes] = await Promise.allSettled([
+    get("https://open.er-api.com/v6/latest/ZAR"),
+    get("https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum&vs_currencies=zar,usd&include_24hr_change=true")
+  ]);
+  const fx = fxRes.value?.result === "success" && fxRes.value.rates?.USD > 0 ? fxRes.value : null;
+  const crypto = cryptoRes.value?.bitcoin ? cryptoRes.value : null;
 
-  res.setHeader("Cache-Control", "s-maxage=300, stale-while-revalidate=600");
-
-  try {
-    const [fxRes, cryptoRes] = await Promise.allSettled([
-      fetch("https://open.er-api.com/v6/latest/ZAR"),
-      fetch("https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum&vs_currencies=zar,usd&include_24hr_change=true")
-    ]);
-
-    const fxData = fxRes.status === "fulfilled" && fxRes.value.ok
-      ? await fxRes.value.json().catch(() => null)
-      : null;
-
-    const cryptoData = cryptoRes.status === "fulfilled" && cryptoRes.value.ok
-      ? await cryptoRes.value.json().catch(() => null)
-      : null;
-
-    return res.status(200).json({
-      updated_at: new Date().toISOString(),
-      fx: fxData?.rates ? {
-        source: "open.er-api.com (ZAR base)",
-        rates: {
-          USD: fxData.rates.USD,
-          EUR: fxData.rates.EUR,
-          GBP: fxData.rates.GBP,
-          CAD: fxData.rates.CAD,
-          AUD: fxData.rates.AUD
-        }
-      } : { source: "unavailable", rates: null },
-      crypto: cryptoData ? {
-        source: "CoinGecko",
-        data: cryptoData
-      } : { source: "unavailable", data: null }
-    });
-  } catch {
-    return res.status(502).json({ error: "Market feeds temporarily unavailable." });
-  }
+  // Do not keep a failed answer
+  res.setHeader("Cache-Control", fx ? "s-maxage=300, stale-while-revalidate=600" : "no-store");
+  const seconds = Number(fx?.time_last_update_unix);
+  return res.status(200).json({
+    updated_at: new Date().toISOString(),
+    fx: fx ? {
+      source: "ExchangeRate-API",
+      updated_at: seconds ? new Date(seconds * 1000).toISOString() : null,
+      rates: Object.fromEntries(CODES.filter((c) => Number(fx.rates[c]) > 0).map((c) => [c, fx.rates[c]]))
+    } : { source: "unavailable", rates: null },
+    crypto: crypto ? { source: "CoinGecko", data: crypto } : { source: "unavailable", data: null }
+  });
 }
-

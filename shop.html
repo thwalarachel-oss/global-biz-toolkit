@@ -86,6 +86,14 @@
     select { padding:7px 10px; border:1px solid #cbd5e1; border-radius:8px; background:#fff; color:var(--navy); font-weight:600; }
     footer { text-align:center; padding:26px 20px; border-top:1px solid var(--border); background:var(--surface); color:var(--muted); font-size:0.86rem; }
     @media (max-width:760px) { header { position:static; } }
+  
+    .btn-added, .btn-added:hover { background:#166534; color:#fff; }
+    .cart-panel { border:2px solid var(--blue); }
+    .cart-bar { position:fixed; left:12px; right:12px; bottom:12px; z-index:60; max-width:560px; margin:0 auto; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 12px 12px 18px; border-radius:14px; background:#0f172a; color:#fff; box-shadow:0 12px 32px rgba(15,23,42,.35); }
+    .cart-bar[hidden] { display:none; }
+    .cart-bar strong { display:block; font-size:1.02rem; } .cart-bar span { font-size:.88rem; color:#cbd5e1; }
+    .cart-bar a { background:#fff; color:#0f172a; flex:none; }
+    body.has-cart { padding-bottom:96px; }
   </style>
 </head>
 <body>
@@ -96,12 +104,14 @@
         <a href="/academy/index.html">Academy</a>
         <a href="/markets/">Markets</a>
         <a href="/invoice-studio.html">Action Centre</a>
+        <a href="/freight/">Freight</a>
         <a href="/shop.html" class="active">Shop</a>
         <a href="/pricing.html">Pricing</a>
         <a href="/contact.html">Contact</a>
       </nav>
       <div class="auth-actions">
         <span class="user-chip hidden" id="navUserEmail"></span>
+        <a class="btn btn-secondary btn-sm" id="navCart" href="#cartPanel">Cart (0)</a>
         <a class="btn btn-primary btn-sm" id="navPortalLink" href="/portal/">Enter Portal</a>
         <button type="button" class="btn btn-secondary btn-sm hidden" id="navSignOutBtn">Sign Out</button>
       </div>
@@ -125,7 +135,7 @@
         <h2 style="margin:4px 0;">Business-in-a-Box</h2>
         <div class="price" id="boxPrice">R399 <span style="font-size:0.95rem;font-weight:600;color:#dbeafe;">once-off</span></div>
         <p style="margin:0 0 14px;color:#dbeafe;font-size:0.9rem;">All core spreadsheets, invoice/quote/receipt templates, planning checklists, and marketing trackers in one bundle.</p>
-        <button type="button" class="btn btn-primary" data-add="business-in-a-box" style="width:100%;">Add Business-in-a-Box to Cart</button>
+        <button type="button" class="btn btn-primary" data-add="business-in-a-box" style="width:100%;">Add to cart</button>
       </aside>
     </section>
 
@@ -152,7 +162,7 @@
 
       <aside id="cartPanel" class="cart-panel" aria-label="Order summary">
         <div style="display:flex;justify-content:space-between;align-items:center;">
-          <h2 style="margin:0;font-size:1.2rem;">Your Toolkit Cart</h2>
+          <h2 style="margin:0;font-size:1.2rem;">Your cart</h2>
           <button type="button" class="btn btn-secondary btn-sm" id="clearCartBtn">Clear</button>
         </div>
         <p class="muted" style="margin:4px 0 12px;">Once-off, no subscription. Your download opens as soon as your payment is confirmed.</p>
@@ -177,6 +187,11 @@
     <div style="margin-top:6px;">© 2026 GlobalBizKit. All rights reserved.</div>
   </footer>
 
+  <div class="cart-bar" id="cartBar" role="status" hidden>
+    <div><strong id="cartBarTitle"></strong><span id="cartBarTotal"></span></div>
+    <a class="btn" href="#cartPanel">View cart</a>
+  </div>
+
   <script src="/js/gbk-config.js"></script>
   <script>
     const PRODUCTS = [
@@ -188,7 +203,7 @@
       { id:"growth-kit", link:"/packs.html#growth-kit", cat:"Growth", featured:false, name:"Business Growth and Marketing Kit", zar:199, desc:"Marketing plan, content calendar, marketing budget, acquisition tracker, competitor analysis & growth strategy." }
     ];
     const CART_KEY = "gbk_shop_cart_v1";
-    const FX = { ZAR:1, USD:0.055, EUR:0.0505, GBP:0.0435 };
+    const FX = { ZAR:1 };
     const SYM = { ZAR:"R", USD:"$", EUR:"€", GBP:"£" };
     let activeCat = "all";
     let currentUser = null;
@@ -199,7 +214,7 @@
 
     function fmtPrice(zar) {
       const cur = document.getElementById("fxSelect").value;
-      if (cur === "ZAR") return `R${zar}`;
+      if (cur === "ZAR" || !FX[cur]) return `R${zar}`;
       return `~${SYM[cur] || ""}${(zar * FX[cur]).toFixed(2)} ${cur}`;
     }
 
@@ -214,13 +229,33 @@
             <div class="price">${esc(fmtPrice(p.zar))} <span class="muted" style="font-weight:600;">once-off</span></div>
             <p class="muted" style="margin:0;">${esc(p.desc)}</p>${p.link ? `<a href="${esc(p.link)}" style="color:var(--blue);font-weight:700;font-size:0.9rem;">See what is inside</a>` : ""}
           </div>
-          <button type="button" class="btn btn-primary" data-add="${esc(p.id)}">Add to Cart</button>
+          <button type="button" class="btn btn-primary" data-add="${esc(p.id)}">Add to cart</button>
         </article>
       `).join("");
     }
 
+    // Shows on every button, in the menu and in the bar at the bottom what is in the cart
+    let barJustAdded = "", cartInView = false;
+    function showCartState(cart) {
+      document.querySelectorAll("[data-add]").forEach(b => {
+        const inCart = cart.includes(b.dataset.add);
+        b.textContent = inCart ? "✓ Added to cart" : "Add to cart";
+        b.classList.toggle("btn-added", inCart);
+      });
+      const total = cart.reduce((sum, id) => sum + (PRODUCTS.find(p => p.id === id)?.zar || 0), 0);
+      document.getElementById("navCart").textContent = `Cart (${cart.length})`;
+      document.getElementById("cartBar").hidden = !cart.length || cartInView;
+      document.body.classList.toggle("has-cart", cart.length > 0);
+      document.getElementById("cartBarTitle").textContent = barJustAdded ? "✓ Added to cart" : "Your cart";
+      document.getElementById("cartBarTotal").textContent = `${cart.length} ${cart.length === 1 ? "pack" : "packs"}, R${total}`;
+    }
+    if ("IntersectionObserver" in window) new IntersectionObserver(list => {
+      cartInView = list.at(-1).isIntersecting; showCartState(getCart());
+    }, { threshold: 0.3 }).observe(document.getElementById("cartPanel"));
+
     function renderCart() {
-      const cart = getCart();
+      const cart = getCart().filter(id => PRODUCTS.some(p => p.id === id));
+      showCartState(cart);
       const box = document.getElementById("cartItems");
       if (!cart.length) {
         box.innerHTML = `<p class="muted" style="margin:0;">Your cart is empty. Add a pack to get started.</p>`;
@@ -234,20 +269,18 @@
         totalZar += p.zar;
         return `<div class="cart-item"><span>${esc(p.name)}</span><span class="cart-item-meta"><strong>R${p.zar}</strong><button type="button" class="remove-btn" data-remove="${esc(p.id)}" aria-label="Remove ${esc(p.name)}">×</button></span></div>`;
       }).join("");
-      document.getElementById("cartTotal").textContent = `${fmtPrice(totalZar)} (ZAR ${totalZar})`;
+      document.getElementById("cartTotal").textContent = `R${totalZar}`;
     }
 
     function addToCart(id, opts = {}) {
       if (!PRODUCTS.some(p => p.id === id)) return;
       const cart = getCart();
       if (!cart.includes(id)) { cart.push(id); setCart(cart); }
+      else if (opts.clicked) { document.getElementById("cartPanel").scrollIntoView({ behavior: "smooth" }); return; }
+      barJustAdded = id;
       renderCart();
-      const msg = document.getElementById("cartMsg");
-      msg.textContent = "Added to cart.";
-      msg.className = "toast ok";
-      if (opts.scrollToCart) {
-        document.getElementById("cartPanel")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
-      }
+      clearTimeout(addToCart.timer);
+      addToCart.timer = setTimeout(() => { barJustAdded = ""; showCartState(getCart()); }, 4000);
     }
 
     function removeFromCart(id) {
@@ -259,14 +292,14 @@
       const chip = e.target.closest("[data-cat]"); if (!chip) return;
       activeCat = chip.dataset.cat;
       document.querySelectorAll("#catFilters .chip").forEach(c => c.classList.toggle("active", c === chip));
-      renderProducts();
+      renderProducts(); renderCart();
     });
 
     document.addEventListener("click", e => {
       const addBtn = e.target.closest("[data-add]");
       if (addBtn) {
         e.preventDefault();
-        addToCart(addBtn.dataset.add, { scrollToCart: addBtn.dataset.add === "business-in-a-box" });
+        addToCart(addBtn.dataset.add, { clicked: true });
         return;
       }
       const remBtn = e.target.closest("[data-remove]");
@@ -373,6 +406,13 @@
       window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
     }
 
+
+    // Today's rates. Prices stay in rand until they arrive.
+    fetch("/api/markets").then(r => r.json()).then(d => {
+      if (!d.fx?.rates) return;
+      Object.assign(FX, d.fx.rates);
+      renderProducts(); renderCart();
+    }).catch(() => {});
     renderProducts();
     renderCart();
 

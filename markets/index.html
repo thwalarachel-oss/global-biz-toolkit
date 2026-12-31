@@ -67,6 +67,7 @@
     .hidden { display:none !important; }
     footer { text-align:center; padding:26px 20px; border-top:1px solid var(--border); background:var(--surface); color:var(--muted); font-size:0.86rem; }
     @media (max-width:760px) { header { position:static; } }
+    .conv { display:block; width:100%; min-height:46px; margin-top:4px; padding:10px 12px; border:1px solid #cbd5e1; border-radius:10px; font:inherit; font-size:16px; font-weight:400; background:#fff; color:inherit; }
   </style>
 </head>
 <body>
@@ -92,13 +93,13 @@
   <main>
     <section class="hero">
       <div>
-        <span class="eyebrow">Updated about every 5 minutes · Rand by default</span>
+        <span class="eyebrow">New exchange rates every day</span>
         <h1>Global Markets &amp; Intelligence</h1>
         <p class="muted" style="margin:0;">Exchange rates and crypto prices from named sources. Prices can be delayed, and this is not financial advice.</p>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
         <button type="button" class="btn btn-primary" id="refreshBtn">Refresh Data</button>
-        <a class="btn btn-secondary" href="/index.html#tools">Open Currency Converter</a>
+        <a class="btn btn-secondary" href="#converter">Currency converter</a>
       </div>
     </section>
 
@@ -110,11 +111,23 @@
       <div class="muted" id="updatedAtText">—</div>
     </div>
 
+    <section class="card" id="converter" style="margin-bottom:22px;">
+      <h2>Currency converter</h2>
+      <form id="convForm" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:12px 0;">
+        <label style="font-weight:700;font-size:0.88rem;">Amount<input id="convAmount" type="number" inputmode="decimal" min="0" step="any" value="100" class="conv" /></label>
+        <label style="font-weight:700;font-size:0.88rem;">From<select id="convFrom" class="conv"></select></label>
+        <label style="font-weight:700;font-size:0.88rem;">To<select id="convTo" class="conv"></select></label>
+      </form>
+      <button type="button" class="btn btn-secondary" id="convSwap">Swap</button>
+      <p id="convResult" role="status" style="font-size:1.7rem;font-weight:800;line-height:1.25;margin:14px 0 2px;overflow-wrap:anywhere;">Getting today's rates…</p>
+      <p class="muted" id="convNote" style="margin:0;"></p>
+    </section>
+
     <section class="card" style="margin-bottom:22px;">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
         <div>
-          <h2>ZAR Foreign Exchange Rates</h2>
-          <p class="muted" style="margin:0;">Indicative spot conversions showing how much <strong>1 ZAR</strong> buys, plus inverse <strong>1 unit in ZAR</strong>.</p>
+          <h2>What the rand is worth today</h2>
+          <p class="muted" style="margin:0;">How many rand you need for one of each currency. Your bank will add its own fee.</p>
         </div>
         <span class="badge" id="fxSourceBadge">Source: —</span>
       </div>
@@ -145,7 +158,7 @@
     </section>
 
     <div class="note-box">
-      <strong>Disclosure:</strong> Data on this page is informational only and not financial, tax, or investment advice. Rates are cached on the server for 5 minutes and may be slightly delayed compared to bank or exchange execution quotes.
+      <strong>Disclosure:</strong> Data on this page is informational only and not financial, tax, or investment advice. Exchange rates change once a day here. Crypto prices refresh about every 5 minutes. Your bank or exchange may give a different price.
     </div>
   </main>
 
@@ -157,6 +170,31 @@
   <script src="/js/gbk-config.js"></script>
   <script>
     const esc = v => String(v ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+
+    const NAMES = { ZAR:"South African rand", USD:"US dollar", EUR:"Euro", GBP:"British pound", CAD:"Canadian dollar", AUD:"Australian dollar", BWP:"Botswana pula", NAD:"Namibian dollar", SZL:"Eswatini lilangeni", LSL:"Lesotho loti", ZMW:"Zambian kwacha", MZN:"Mozambican metical", KES:"Kenyan shilling", NGN:"Nigerian naira", CNY:"Chinese yuan", INR:"Indian rupee", AED:"UAE dirham" };
+    let convRates = null;
+    const conv = (id) => document.getElementById(id);
+    function convert() {
+      const out = conv("convResult"), note = conv("convNote");
+      if (!convRates) { out.textContent = "Rates are not available right now"; note.textContent = "Please try again later."; return; }
+      const from = conv("convFrom").value, to = conv("convTo").value, amount = Number(conv("convAmount").value) || 0;
+      const one = convRates[to] / convRates[from];
+      const show = (v, max) => v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: max }).replace(/,/g, " ");
+      out.textContent = `${show(amount, 2)} ${from} = ${show(amount * one, amount * one < 1 ? 4 : 2)} ${to}`;
+      note.textContent = `1 ${from} = ${show(one, one < 1 ? 5 : 4)} ${to}. This is a guide. Your bank will add its own fee.`;
+    }
+    function setConverter(fx) {
+      convRates = fx?.rates ? { ZAR: 1, ...fx.rates } : null;
+      if (convRates && !conv("convFrom").options.length) {
+        const list = Object.keys(convRates).map(c => `<option value="${esc(c)}">${esc(NAMES[c] || c)} (${esc(c)})</option>`).join("");
+        conv("convFrom").innerHTML = conv("convTo").innerHTML = list;
+        conv("convFrom").value = "USD"; conv("convTo").value = "ZAR";
+      }
+      convert();
+    }
+    conv("convForm").addEventListener("input", convert);
+    conv("convForm").addEventListener("submit", e => e.preventDefault());
+    conv("convSwap").addEventListener("click", () => { const f = conv("convFrom").value; conv("convFrom").value = conv("convTo").value; conv("convTo").value = f; convert(); });
 
     async function loadMarkets() {
       const badge = document.getElementById("feedBadge");
@@ -178,20 +216,21 @@
         if (!res.ok || !data) throw new Error(data?.error || "Feed unavailable");
 
         badge.className = "badge ok";
-        badge.textContent = "Live (Cached)";
-        statusText.textContent = "Prices loaded.";
-        updatedEl.textContent = data.updated_at
-          ? `Updated: ${new Date(data.updated_at).toLocaleString("en-ZA")}`
-          : "Updated recently";
+        badge.textContent = data.fx?.rates ? "Up to date" : "Part missing";
+        statusText.textContent = data.fx?.rates ? "Today's rates are loaded." : "Exchange rates are not available right now.";
+        setConverter(data.fx);
+        updatedEl.textContent = data.fx?.updated_at
+          ? `Exchange rates from ${new Date(data.fx.updated_at).toLocaleDateString("en-ZA", { day: "numeric", month: "long", year: "numeric" })}`
+          : "";
 
         if (data.fx?.rates) {
-          fxSource.textContent = `Source: ${data.fx.source}`;
+          fxSource.innerHTML = `<a href="https://www.exchangerate-api.com" target="_blank" rel="noopener" style="color:inherit;">Rates by Exchange Rate API</a>`;
           fxGrid.innerHTML = Object.entries(data.fx.rates).map(([code, rate]) => {
             const num = Number(rate);
-            const inverse = num > 0 ? (1 / num).toFixed(2) : "—";
+            const inverse = num > 0 ? (1 / num).toFixed(1 / num < 1 ? 4 : 2) : "—";
             return `
               <div class="rate-box">
-                <div class="rate-code">1 ${esc(code)} in ZAR</div>
+                <div class="rate-code">1 ${esc(NAMES[code] || code)}</div>
                 <div class="rate-val">R${esc(inverse)}</div>
                 <div class="muted" style="font-size:0.78rem;">1 ZAR = ${esc(num ? num.toFixed(4) : "—")} ${esc(code)}</div>
               </div>
@@ -233,6 +272,7 @@
         badge.className = "badge err";
         badge.textContent = "Unavailable";
         statusText.textContent = "Prices are not available right now. Please try again later.";
+        setConverter(null);
         updatedEl.textContent = "—";
       } finally {
         btn.disabled = false;

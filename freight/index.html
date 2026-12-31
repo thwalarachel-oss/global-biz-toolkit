@@ -64,6 +64,7 @@
   <main>
     <h1>Know what a trip costs before you say yes</h1>
     <p class="lead">For truck owners and dispatchers. Put in your own numbers and see your cost per km, what to charge, and what you keep.</p>
+    <p style="margin:-8px 0 26px;"><a class="btn btn-secondary" href="/freight/dispatch.html">Open Freight Dispatch</a></p>
 
     <form class="calc" id="trip" novalidate>
       <div class="panel">
@@ -101,7 +102,7 @@
           <div><dt>You keep</dt><dd id="oKeep">–</dd></div>
         </dl>
         <p class="verdict" id="oOffer" hidden></p>
-        <div class="acts"><button class="btn btn-primary" type="button" id="copyQuote">Copy price for WhatsApp</button></div>
+        <div class="acts"><button class="btn btn-primary" type="button" id="copyQuote">Copy price for WhatsApp</button><button class="btn btn-secondary" type="button" id="saveTrip">Save as a load</button></div>
         <p class="form-msg" id="copyMsg" role="status" style="margin-top:8px;"></p>
         <p class="muted" style="margin:12px 0 0;">The numbers shown first are only an example. Use your own fuel price and costs. Prices leave out VAT. Nothing you type here leaves your phone or computer.</p>
       </div>
@@ -113,19 +114,20 @@
 
     <section class="two" id="waiting-list">
       <div>
-        <h2>We are planning a dispatch tool</h2>
-        <p>It is not built yet. Tell us what you need, and we will build that first. This is the plan:</p>
+        <h2>Freight Dispatch</h2>
+        <p>Keep your work in one place, on your phone or laptop:</p>
         <ul class="plain">
           <li>Loads, from booked to delivered to paid</li>
-          <li>Customers and what they owe</li>
-          <li>Trip costs and profit for each load</li>
-          <li>Proof of delivery papers</li>
-          <li>Later: drivers, trucks and a dispatch board</li>
+          <li>Customers, drivers and trucks</li>
+          <li>What each trip costs and what you keep</li>
+          <li>Photos of delivery papers</li>
+          <li>Who still has to pay you</li>
         </ul>
-        <p class="muted">It will be a paid product. We will share the price before you decide.</p>
+        <p class="muted">Free while we test it. You need an account, so your loads are saved and only you can see them.</p>
+        <p><a class="btn btn-primary" href="/freight/dispatch.html">Open Freight Dispatch</a></p>
       </div>
-      <form data-updates="freight-waitlist" data-thanks="Thank you. You are on the freight waiting list." class="upd panel">
-        <h3>Join the waiting list</h3>
+      <form data-updates="freight-waitlist" data-thanks="Thank you. We will use this to decide what to build next." class="upd panel">
+        <h3>Tell us what to add next</h3>
         <label>Email address<input name="email" type="email" autocomplete="email" required placeholder="you@example.co.za" /></label>
         <label>I am a<select name="role"><option>Truck owner</option><option>Dispatcher</option><option>Driver with my own truck</option><option>Starting out</option><option>Something else</option></select></label>
         <label>Country<input name="country" autocomplete="country-name" placeholder="South Africa" /></label>
@@ -133,7 +135,7 @@
         <label>What takes up most of your time? (optional)<textarea name="problem" rows="3" maxlength="600"></textarea></label>
         <input name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="trap" />
         <label class="tick"><input name="consent" type="checkbox" required /> <span>You may email me about the freight tool. <a href="/privacy.html">Privacy</a></span></label>
-        <button class="btn btn-primary" type="submit">Join the waiting list</button>
+        <button class="btn btn-primary" type="submit">Send</button>
         <p role="status" class="form-msg"></p>
       </form>
     </section>
@@ -177,6 +179,14 @@
         document.querySelector('[data-u="use"]').textContent = toMi ? "Miles per gallon" : "Litres used per 100 km";
         document.querySelector('[data-u="price"]').textContent = toMi ? "Fuel price per gallon" : "Fuel price per litre";
         run();
+      });
+      $("saveTrip").addEventListener("click", () => {
+        const km = unit === "km", total = n("loaded") + n("empty"), r = (v) => +v.toFixed(2);
+        const fuel = (km ? total / 100 * n("use") : n("use") ? total / n("use") : 0) * n("price"), wear = total * n("wear");
+        const cost = fuel + wear + n("tolls") + n("driver") + n("other") + n("fixed"), step = f.elements.cur.value === "ZAR" ? 10 : 1;
+        const trip = { currency: f.elements.cur.value, unit, distance: total, fuel: r(fuel), tolls: n("tolls"), driver_cost: n("driver"), other_cost: r(wear + n("other") + n("fixed")), price: n("offer") || Math.ceil(r(cost / (1 - Math.min(n("margin"), 95) / 100)) / step) * step };
+        try { sessionStorage.setItem("gbk_trip", JSON.stringify(trip)); } catch {}
+        location.href = "/freight/dispatch.html";
       });
       $("copyQuote").addEventListener("click", async () => {
         const m = $("copyMsg");

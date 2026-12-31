@@ -320,6 +320,8 @@
         <button type="button" class="link-btn" id="authToggleModeBtn">Need an account? Get Started</button>
         <button type="button" class="link-btn" id="authForgotBtn" style="color:var(--slate);">Forgot password?</button>
       </div>
+      <button type="button" class="link-btn" id="authResendBtn" style="margin-top:10px;">Send my confirmation email again</button>
+      <details class="auth-help"><summary>Forgot which email you used?</summary><p>Your email address is your username. Search your inbox for "GlobalBizKit" to see which one you signed up with. Still stuck? <a href="/contact.html">Contact us</a> with your name and business name.</p></details>
       <div id="authMsg" class="auth-msg" role="status" aria-live="polite"></div>
     </div>
   </div>
@@ -330,6 +332,7 @@
   </footer>
 
   <script src="/js/gbk-config.js"></script>
+  <script src="/js/gbk-auth.js"></script>
   <script>
     const ESSENTIALS = [
       { id:"price-kit", name:"Price It Right and Get Paid: Baker & Caterer Kit", zar:129, summary:"Cost and price calculator, quote, invoice, money tracker and 14 WhatsApp messages for home bakers and caterers." },
@@ -338,7 +341,7 @@
       { id:"finance-control", name:"Business Financial Control Spreadsheet", zar:129, summary:"Formula-driven income/expense trackers, profit & margin calculators, cash flow, sales, budget & monthly dashboard." },
       { id:"growth-kit", name:"Business Growth and Marketing Kit", zar:199, summary:"Marketing plan, content calendar, marketing budget, acquisition tracker, competitor analysis & growth strategy." }
     ];
-    const FX = { ZAR:1, USD:0.055, EUR:0.0505, GBP:0.0435 };
+    const FX = { ZAR:1 };
     const SYM = { ZAR:"R", USD:"$", EUR:"€", GBP:"£" };
     let billingCycle = "monthly";
     let authMode = "signin";
@@ -372,7 +375,7 @@
 
     function formatZar(zar) {
       const cur = document.getElementById("fxSelect").value;
-      if (cur === "ZAR") return `R${zar}`;
+      if (cur === "ZAR" || !FX[cur]) return `R${zar}`;
       return `~${SYM[cur] || ""}${(zar * FX[cur]).toFixed(2)} ${cur}`;
     }
 
@@ -553,9 +556,9 @@
       btn.disabled = true;
       try {
         const res = authMode === "signup"
-          ? await client.auth.signUp({ email, password })
+          ? await client.auth.signUp({ email, password, options: { emailRedirectTo: `${window.location.origin}/pricing.html` } })
           : await client.auth.signInWithPassword({ email, password });
-        if (res.error) return setAuthMessage(res.error.message, "err");
+        if (res.error) return setAuthMessage(gbkAuthText(res.error), "err");
         if (res.data?.session?.user) {
           syncHeaderAuth(res.data.session.user);
           closeAuthModal();
@@ -565,7 +568,7 @@
             window.location.href = redirectTarget;
           }
         } else {
-          setAuthMessage("Account created. Check your email to confirm, then sign in.", "ok");
+          setAuthMessage(GBK_CHECK_EMAIL, "ok");
         }
       } finally {
         btn.disabled = false;
@@ -578,8 +581,9 @@
       const email = document.getElementById("authEmail").value.trim();
       if (!email) return setAuthMessage("Enter your email address first.", "err");
       const { error } = await client.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/portal/` });
-      setAuthMessage(error ? error.message : "Password reset email sent. Check your inbox.", error ? "err" : "ok");
+      setAuthMessage(error ? gbkAuthText(error) : "If this email has an account, we have sent a link to choose a new password. Check your spam folder too.", error ? "err" : "ok");
     });
+    document.getElementById("authResendBtn").addEventListener("click", () => gbkResend(ensureSupabaseClient().client, document.getElementById("authEmail").value, `${window.location.origin}/pricing.html`, setAuthMessage));
 
     document.getElementById("regionSelect").addEventListener("change", (e) => {
       const fx = document.getElementById("fxSelect");
@@ -617,6 +621,13 @@
       window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
     }
 
+
+    // Today's rates. Prices stay in rand until they arrive.
+    fetch("/api/markets").then(r => r.json()).then(d => {
+      if (!d.fx?.rates) return;
+      Object.assign(FX, d.fx.rates);
+      renderPricing();
+    }).catch(() => {});
     renderPricing();
 
     // Only show a Pay button once Paystack is live on the server
