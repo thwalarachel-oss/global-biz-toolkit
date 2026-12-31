@@ -115,7 +115,7 @@ export default async function handler(req, res) {
       ? chosen[isAnnual ? "annual" : "monthly"]
       : validItems.reduce((sum, id) => sum + CATALOG_ZAR[id], 0);
     const amountKobo = Math.round(totalZar * 100);
-    const siteUrl = (process.env.SITE_URL || "https://globalbiztoolkit.com").trim().replace(/\/+$/, "");
+    const siteUrl = (process.env.SITE_URL || "https://www.globalbiztoolkit.com").trim().replace(/\/+$/, "");
 
     const payload = {
       email,
