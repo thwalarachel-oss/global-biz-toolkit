@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>GlobalBizKit Shop | One-Time Business Toolkits (ZAR)</title>
-  <meta name="description" content="Buy one-time editable business toolkits, spreadsheets, templates, and Business-in-a-Box in ZAR with no auto-subscription." />
+  <meta name="description" content="Practical kits for small businesses: set your prices, see where money goes, get paid and find customers. Pay once, no subscription." />
   <meta name="theme-color" content="#2563eb" />
   <meta name="gbk-supabase-url" content="https://jpykiffkzuyvdjmdcttb.supabase.co" />
   <meta name="gbk-supabase-anon-key" content="" />
@@ -85,6 +85,19 @@
     .muted { color:var(--muted); font-size:0.86rem; }
     select { padding:7px 10px; border:1px solid #cbd5e1; border-radius:8px; background:#fff; color:var(--navy); font-weight:600; }
     footer { text-align:center; padding:26px 20px; border-top:1px solid var(--border); background:var(--surface); color:var(--muted); font-size:0.86rem; }
+    @media (max-width:760px) { header { position:static; } }
+  
+    .problem { font-size:1.28rem; line-height:1.25; margin:0 0 6px; } .gets { margin:0; padding-left:20px; color:var(--slate); font-size:.94rem; } .gets li { margin:4px 0; }
+    .shot { display:block; width:100%; height:170px; object-fit:cover; object-position:top; border:1px solid var(--border); border-radius:10px; margin-bottom:14px; }
+    .more { display:grid; gap:2px; margin:6px 0 0; } .more a { color:var(--blue-dark); font-weight:700; font-size:.92rem; padding:4px 0; }
+    .ask { margin-top:34px; background:#fff; border:1px solid var(--border); border-radius:16px; padding:24px; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr)); gap:20px 36px; }
+    .btn-added, .btn-added:hover { background:#166534; color:#fff; }
+    .cart-panel { border:2px solid var(--blue); }
+    .cart-bar { position:fixed; left:12px; right:12px; bottom:12px; z-index:60; max-width:560px; margin:0 auto; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 12px 12px 18px; border-radius:14px; background:#0f172a; color:#fff; box-shadow:0 12px 32px rgba(15,23,42,.35); }
+    .cart-bar[hidden] { display:none; }
+    .cart-bar strong { display:block; font-size:1.02rem; } .cart-bar span { font-size:.88rem; color:#cbd5e1; }
+    .cart-bar a { background:#fff; color:#0f172a; flex:none; }
+    body.has-cart { padding-bottom:96px; }
   </style>
 </head>
 <body>
@@ -95,12 +108,14 @@
         <a href="/academy/index.html">Academy</a>
         <a href="/markets/">Markets</a>
         <a href="/invoice-studio.html">Action Centre</a>
+        <a href="/freight/">Freight</a>
         <a href="/shop.html" class="active">Shop</a>
         <a href="/pricing.html">Pricing</a>
         <a href="/contact.html">Contact</a>
       </nav>
       <div class="auth-actions">
         <span class="user-chip hidden" id="navUserEmail"></span>
+        <a class="btn btn-secondary btn-sm" id="navCart" href="#cartPanel">Cart (0)</a>
         <a class="btn btn-primary btn-sm" id="navPortalLink" href="/portal/">Enter Portal</a>
         <button type="button" class="btn btn-secondary btn-sm hidden" id="navSignOutBtn">Sign Out</button>
       </div>
@@ -108,65 +123,68 @@
   </header>
 
   <main>
-    <section class="hero">
-      <div>
-        <span class="eyebrow">GlobalBizKit Shop · One-Time ZAR Purchases</span>
-        <h1>Editable Toolkits &amp; Business-in-a-Box</h1>
-        <p>Every pack is a standalone one-time purchase with <strong>no recurring subscription</strong> and no auto-enrolment. Display conversions are indicative; checkout settles in ZAR.</p>
-        <div style="display:flex;gap:10px;flex-wrap:wrap;">
-          <a class="btn btn-primary" href="#business-in-a-box">Jump to Business-in-a-Box</a>
-          <a class="btn btn-secondary" href="/pricing.html">Compare Pro Plan</a>
-        </div>
-      </div>
-
-      <aside id="business-in-a-box" class="box-banner" aria-label="Business-in-a-Box bundle">
-        <div style="font-size:0.78rem;font-weight:800;color:#bfdbfe;text-transform:uppercase;">Flagship Bundle · Once-Off</div>
-        <h2 style="margin:4px 0;">Business-in-a-Box</h2>
-        <div class="price" id="boxPrice">R399 <span style="font-size:0.95rem;font-weight:600;color:#dbeafe;">once-off</span></div>
-        <p style="margin:0 0 14px;color:#dbeafe;font-size:0.9rem;">All core spreadsheets, invoice/quote/receipt templates, planning checklists, and marketing trackers in one bundle.</p>
-        <button type="button" class="btn btn-primary" data-add="business-in-a-box" style="width:100%;">Add Business-in-a-Box to Cart</button>
-      </aside>
-    </section>
-
-    <div class="toolbar">
+    <section style="margin-bottom:22px;">
+      <h1 style="max-width:20ch;">What do you need help with?</h1>
+      <p style="color:var(--slate);max-width:60ch;margin:0 0 16px;">Choose your problem. Every pack opens in Excel and Word, or in the free Google apps on your phone. You pay once, and there's no subscription.</p>
       <div class="chips" id="catFilters">
-        <button class="chip active" type="button" data-cat="all">All Packs</button>
-        <button class="chip" type="button" data-cat="Bundle">Bundles</button>
-        <button class="chip" type="button" data-cat="Finance">Finance</button>
-        <button class="chip" type="button" data-cat="Documents">Documents</button>
-        <button class="chip" type="button" data-cat="Growth">Growth</button>
+        <button class="chip active" type="button" data-cat="all">Show everything</button>
+        <button class="chip" type="button" data-cat="prices">Setting my prices</button>
+        <button class="chip" type="button" data-cat="money">Seeing where money goes</button>
+        <button class="chip" type="button" data-cat="paid">Getting paid</button>
+        <button class="chip" type="button" data-cat="customers">Finding customers</button>
+        <button class="chip" type="button" data-cat="start">Starting a business</button>
       </div>
-      <label class="muted">Display Currency:
+      <label class="muted" style="display:inline-block;margin-top:14px;">Show prices in
         <select id="fxSelect">
-          <option value="ZAR" selected>ZAR (R)</option>
-          <option value="USD">USD (indicative)</option>
-          <option value="EUR">EUR (indicative)</option>
-          <option value="GBP">GBP (indicative)</option>
+          <option value="ZAR" selected>Rand (R)</option>
+          <option value="USD">US dollar, about</option>
+          <option value="EUR">Euro, about</option>
+          <option value="GBP">Pound, about</option>
         </select>
       </label>
-    </div>
+    </section>
 
     <div class="shop-layout">
       <section class="products" id="productsGrid" aria-label="Digital toolkits"></section>
 
       <aside id="cartPanel" class="cart-panel" aria-label="Order summary">
         <div style="display:flex;justify-content:space-between;align-items:center;">
-          <h2 style="margin:0;font-size:1.2rem;">Your Toolkit Cart</h2>
+          <h2 style="margin:0;font-size:1.2rem;">Your cart</h2>
           <button type="button" class="btn btn-secondary btn-sm" id="clearCartBtn">Clear</button>
         </div>
-        <p class="muted" style="margin:4px 0 12px;">Standalone once-off items. Paid downloads unlock after server-side payment verification.</p>
+        <p class="muted" style="margin:4px 0 12px;">Once-off, no subscription. Your download opens as soon as your payment is confirmed.</p>
         <div id="cartItems"></div>
         <div style="display:flex;justify-content:space-between;font-weight:800;font-size:1.05rem;margin-top:14px;">
           <span>Total (ZAR)</span>
           <span id="cartTotal">R0</span>
         </div>
+        <label for="buyerEmail" style="display:block;font-weight:700;font-size:0.88rem;margin-top:14px;">Your email, for your receipt</label>
+        <input id="buyerEmail" type="email" autocomplete="email" placeholder="you@example.co.za" style="width:100%;min-height:44px;padding:9px 12px;margin-top:4px;border:1px solid #cbd5e1;border-radius:10px;font:inherit;font-size:16px;" />
         <div style="display:grid;gap:8px;margin-top:14px;">
-          <button type="button" class="btn btn-primary" id="checkoutBtn">Verify &amp; Proceed to Checkout</button>
+          <button type="button" class="btn btn-primary" id="checkoutBtn">Pay securely with Paystack</button>
           <a class="btn btn-wa" href="https://chat.whatsapp.com/GZJBljxursh7NLJx2RdMfQ?s=cl&amp;p=a&amp;iam=2" target="_blank" rel="noopener noreferrer">Order / Ask on WhatsApp</a>
         </div>
         <div id="cartMsg" class="toast" role="status"></div>
       </aside>
     </div>
+
+    <section class="ask">
+      <div>
+        <h2 style="margin:0 0 6px;">Is your problem not here?</h2>
+        <p style="margin:0;color:var(--slate);">Tell us what costs you the most time or money. If we have an answer we'll email it to you. The problems people send most are what we build next.</p>
+      </div>
+      <form data-updates="shop-question" data-thanks="Thank you. We read every message." class="upd">
+        <label>What's the problem?<textarea name="problem" rows="3" maxlength="600" required></textarea></label>
+        <label>Email address<input name="email" type="email" autocomplete="email" required placeholder="you@example.co.za" /></label>
+        <input name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="trap" />
+        <label class="tick"><input name="consent" type="checkbox" required /> <span>You may email me about this. <a href="/privacy.html">Privacy</a></span></label>
+        <button class="btn btn-primary" type="submit">Send</button><p role="status" class="form-msg"></p>
+      </form>
+    </section>
+    <section style="margin-top:26px;"><h2>Rather use a tool that does it for you?</h2>
+      <p style="color:var(--slate);max-width:64ch;"><a href="/freight/dispatch.html">Freight Dispatch</a> runs your loads. <a href="/academy/index.html">The Academy</a> takes you through a problem step by step.</p>
+      <div data-gbi-card="shop"></div>
+    </section>
   </main>
 
   <footer>
@@ -174,17 +192,24 @@
     <div style="margin-top:6px;">© 2026 GlobalBizKit. All rights reserved.</div>
   </footer>
 
+  <div class="cart-bar" id="cartBar" role="status" hidden>
+    <div><strong id="cartBarTitle"></strong><span id="cartBarTotal"></span></div>
+    <a class="btn" href="#cartPanel">View cart</a>
+  </div>
+
   <script src="/js/gbk-config.js"></script>
   <script>
+    // Each pack starts with the problem it solves. Names and prices must match api/paystack/initialize.js
     const PRODUCTS = [
-      { id:"business-in-a-box", cat:"Bundle", featured:true, name:"Business-in-a-Box (Complete Bundle)", zar:399, desc:"Everything in Starter Pack, Document Bundle, Financial Control, and Growth Kit combined at a single once-off price." },
-      { id:"starter-pack", cat:"Bundle", featured:false, name:"Complete Small Business Starter Pack", zar:199, desc:"Business plan, profile, budget, income/expenses, cash flow, startup checklist, customer DB, quote, invoice & proposal templates." },
-      { id:"doc-bundle", cat:"Documents", featured:false, name:"Professional Business Document Bundle", zar:149, desc:"Quotation, PO, receipt, delivery note, credit note, statement, payment reminder & business letter templates." },
-      { id:"finance-control", cat:"Finance", featured:false, name:"Business Financial Control Spreadsheet", zar:129, desc:"Formula-driven income/expense trackers, profit & margin calculators, cash flow, sales, budget & monthly dashboard." },
-      { id:"growth-kit", cat:"Growth", featured:false, name:"Business Growth and Marketing Kit", zar:199, desc:"Marketing plan, content calendar, marketing budget, acquisition tracker, competitor analysis & growth strategy." }
+      { id:"price-kit", need:"prices", problem:"I'm busy, but there's no money left", name:"Price It Right and Get Paid Kit", who:"For home bakers and caterers", zar:129, link:"/price-kit.html", img:"price-kit-cake.jpg", desc:"See what each order really costs you, then what to charge.", get:["Price for one cake, or for each guest","Quote and invoice to send","14 WhatsApp messages, also for \"can you do it cheaper?\""], tryIt:["Try the free price calculator","/index.html?calc=margin"] },
+      { id:"finance-control", need:"money", problem:"I don't know where my money goes", name:"Financial Control Spreadsheet", who:"For any small business that's already selling", zar:129, link:"/packs.html#finance-control", img:"finance-dashboard.jpg", desc:"Type in what comes in and goes out. See what you keep each month.", get:["Monthly dashboard","Cash flow that warns you before you run short","Budget next to what really happened"], tryIt:["Check how long your cash will last, free","/index.html?calc=runway"] },
+      { id:"doc-bundle", need:"paid", problem:"Customers argue or pay late", name:"Business Document Bundle", who:"For people who send quotes and invoices", zar:149, link:"/packs.html#doc-bundle", desc:"Have proof of what was agreed, and the right words to ask for your money.", get:["Quote, invoice papers, delivery note and statement","Four payment letters, from friendly to final","Letters for complaints and price increases"], tryIt:["Read the free guide to getting paid","/guides/invoicing-payment-terms-playbook.html"] },
+      { id:"growth-kit", need:"customers", problem:"I need more customers", name:"Growth and Marketing Kit", who:"For businesses that advertise but can't see what works", zar:199, link:"/packs.html#growth-kit", desc:"Find out which posts and adverts bring people who buy, and do more of that.", get:["Tracker for where each new customer came from","Marketing budget and content calendar","Plan for the next months"], tryIt:["Work out what a customer costs you, free","/marketing-budget-calculator.html"] },
+      { id:"starter-pack", need:"start", problem:"I'm starting and don't know where to begin", name:"Small Business Starter Pack", who:"For your first year", zar:199, link:"/packs.html#starter-pack", img:"starter-business-plan.jpg", desc:"A checklist to follow, a budget, and a business plan you fill in section by section.", get:["Startup checklist and budget","Business plan with hints in every section","Company profile, proposal, quote and invoice"], tryIt:["Work out your start-up costs, free","/startup-cost-calculator.html"] },
+      { id:"business-in-a-box", need:"start", problem:"I want all of it, set up once", name:"Business-in-a-Box", who:"The four packs above, without the baker kit", zar:399, link:"/business-in-a-box.html", desc:"Bought one by one they cost R676.", get:["4 Excel workbooks and 7 Word documents","A page that tells you what to use first"], tryIt:null }
     ];
     const CART_KEY = "gbk_shop_cart_v1";
-    const FX = { ZAR:1, USD:0.055, EUR:0.0505, GBP:0.0435 };
+    const FX = { ZAR:1 };
     const SYM = { ZAR:"R", USD:"$", EUR:"€", GBP:"£" };
     let activeCat = "all";
     let currentUser = null;
@@ -195,28 +220,50 @@
 
     function fmtPrice(zar) {
       const cur = document.getElementById("fxSelect").value;
-      if (cur === "ZAR") return `R${zar}`;
+      if (cur === "ZAR" || !FX[cur]) return `R${zar}`;
       return `~${SYM[cur] || ""}${(zar * FX[cur]).toFixed(2)} ${cur}`;
     }
 
     function renderProducts() {
-      const list = PRODUCTS.filter(p => activeCat === "all" || p.cat === activeCat);
-      document.getElementById("boxPrice").innerHTML = `${esc(fmtPrice(399))} <span style="font-size:0.95rem;font-weight:600;color:#dbeafe;">once-off</span>`;
+      const list = PRODUCTS.filter(p => activeCat === "all" || p.need === activeCat);
       document.getElementById("productsGrid").innerHTML = list.map(p => `
-        <article class="card ${p.featured ? "featured" : ""}">
+        <article class="card" id="${esc(p.id)}">
           <div>
-            <div class="tag">${esc(p.cat)} · Once-Off</div>
-            <h3 style="margin:4px 0;">${esc(p.name)}</h3>
-            <div class="price">${esc(fmtPrice(p.zar))} <span class="muted" style="font-weight:600;">once-off</span></div>
-            <p class="muted" style="margin:0;">${esc(p.desc)}</p>
+            ${p.img ? `<a href="${esc(p.link)}"><img class="shot" src="/assets/products/${esc(p.img)}" alt="A page from the ${esc(p.name)}" loading="lazy" /></a>` : ""}
+            <h2 class="problem">${esc(p.problem)}</h2>
+            <p style="margin:0 0 8px;">${esc(p.desc)}</p>
+            <ul class="gets">${p.get.map(g => `<li>${esc(g)}</li>`).join("")}</ul>
+            <p style="margin:12px 0 0;"><strong>${esc(p.name)}</strong><br /><span class="muted">${esc(p.who)}</span></p>
+            <div class="price">${esc(fmtPrice(p.zar))} <span class="muted" style="font-weight:600;">once</span></div>
+            <p class="more"><a href="${esc(p.link)}">See what's inside</a>${p.tryIt ? `<a href="${esc(p.tryIt[1])}">${esc(p.tryIt[0])}</a>` : ""}</p>
           </div>
-          <button type="button" class="btn btn-primary" data-add="${esc(p.id)}">Add to Cart</button>
+          <button type="button" class="btn btn-primary" data-add="${esc(p.id)}">Add to cart</button>
         </article>
       `).join("");
     }
 
+    // Shows on every button, in the menu and in the bar at the bottom what is in the cart
+    let barJustAdded = "", cartInView = false;
+    function showCartState(cart) {
+      document.querySelectorAll("[data-add]").forEach(b => {
+        const inCart = cart.includes(b.dataset.add);
+        b.textContent = inCart ? "✓ Added to cart" : "Add to cart";
+        b.classList.toggle("btn-added", inCart);
+      });
+      const total = cart.reduce((sum, id) => sum + (PRODUCTS.find(p => p.id === id)?.zar || 0), 0);
+      document.getElementById("navCart").textContent = `Cart (${cart.length})`;
+      document.getElementById("cartBar").hidden = !cart.length || cartInView;
+      document.body.classList.toggle("has-cart", cart.length > 0);
+      document.getElementById("cartBarTitle").textContent = barJustAdded ? "✓ Added to cart" : "Your cart";
+      document.getElementById("cartBarTotal").textContent = `${cart.length} ${cart.length === 1 ? "pack" : "packs"}, R${total}`;
+    }
+    if ("IntersectionObserver" in window) new IntersectionObserver(list => {
+      cartInView = list.at(-1).isIntersecting; showCartState(getCart());
+    }, { threshold: 0.3 }).observe(document.getElementById("cartPanel"));
+
     function renderCart() {
-      const cart = getCart();
+      const cart = getCart().filter(id => PRODUCTS.some(p => p.id === id));
+      showCartState(cart);
       const box = document.getElementById("cartItems");
       if (!cart.length) {
         box.innerHTML = `<p class="muted" style="margin:0;">Your cart is empty. Add a pack to get started.</p>`;
@@ -230,20 +277,18 @@
         totalZar += p.zar;
         return `<div class="cart-item"><span>${esc(p.name)}</span><span class="cart-item-meta"><strong>R${p.zar}</strong><button type="button" class="remove-btn" data-remove="${esc(p.id)}" aria-label="Remove ${esc(p.name)}">×</button></span></div>`;
       }).join("");
-      document.getElementById("cartTotal").textContent = `${fmtPrice(totalZar)} (ZAR ${totalZar})`;
+      document.getElementById("cartTotal").textContent = `R${totalZar}`;
     }
 
     function addToCart(id, opts = {}) {
       if (!PRODUCTS.some(p => p.id === id)) return;
       const cart = getCart();
       if (!cart.includes(id)) { cart.push(id); setCart(cart); }
+      else if (opts.clicked) { document.getElementById("cartPanel").scrollIntoView({ behavior: "smooth" }); return; }
+      barJustAdded = id;
       renderCart();
-      const msg = document.getElementById("cartMsg");
-      msg.textContent = "Added to cart.";
-      msg.className = "toast ok";
-      if (opts.scrollToCart) {
-        document.getElementById("cartPanel")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
-      }
+      clearTimeout(addToCart.timer);
+      addToCart.timer = setTimeout(() => { barJustAdded = ""; showCartState(getCart()); }, 4000);
     }
 
     function removeFromCart(id) {
@@ -255,14 +300,14 @@
       const chip = e.target.closest("[data-cat]"); if (!chip) return;
       activeCat = chip.dataset.cat;
       document.querySelectorAll("#catFilters .chip").forEach(c => c.classList.toggle("active", c === chip));
-      renderProducts();
+      renderProducts(); renderCart();
     });
 
     document.addEventListener("click", e => {
       const addBtn = e.target.closest("[data-add]");
       if (addBtn) {
         e.preventDefault();
-        addToCart(addBtn.dataset.add, { scrollToCart: addBtn.dataset.add === "business-in-a-box" });
+        addToCart(addBtn.dataset.add, { clicked: true });
         return;
       }
       const remBtn = e.target.closest("[data-remove]");
@@ -305,6 +350,16 @@
         if (token) headers.Authorization = `Bearer ${token}`;
       }
 
+      email = email || document.getElementById("buyerEmail").value.trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        msg.textContent = "Please enter your email address first.";
+        msg.className = "toast err";
+        document.getElementById("buyerEmail").focus();
+        return;
+      }
+      const payBtn = document.getElementById("checkoutBtn");
+      payBtn.disabled = true;
+
       try {
         const res = await fetch("/api/paystack/initialize", {
           method: "POST",
@@ -316,12 +371,13 @@
           window.location.href = data.authorization_url;
           return;
         }
-        msg.textContent = data.error || "Checkout endpoint not wired yet — use WhatsApp above or deploy /api/paystack/initialize.";
+        msg.textContent = data.error || "Checkout is not available right now. You have not been charged. Please ask us on WhatsApp.";
         msg.className = "toast err";
       } catch {
-        msg.textContent = "Could not reach checkout API. Use WhatsApp above for manual assistance.";
+        msg.textContent = "Could not reach checkout. You have not been charged. Please try again or ask us on WhatsApp.";
         msg.className = "toast err";
       }
+      payBtn.disabled = false;
     });
 
     const sku = new URLSearchParams(window.location.search).get("sku");
@@ -334,6 +390,7 @@
       const portalBtn = document.getElementById("navPortalLink");
       if (user) {
         emailEl.textContent = user.email;
+        document.getElementById("buyerEmail").value = user.email;
         emailEl.classList.remove("hidden");
         signOutBtn.classList.remove("hidden");
         portalBtn.textContent = "Open Portal";
@@ -357,9 +414,24 @@
       window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
     }
 
+
+    // Today's rates. Prices stay in rand until they arrive.
+    fetch("/api/markets").then(r => r.json()).then(d => {
+      if (!d.fx?.rates) return;
+      Object.assign(FX, d.fx.rates);
+      renderProducts(); renderCart();
+    }).catch(() => {});
     renderProducts();
     renderCart();
+
+    fetch("/api/paystack/initialize").then(r => r.json()).then(open => {
+      if (open.shop) return;
+      const btn = document.getElementById("checkoutBtn"), msg = document.getElementById("cartMsg");
+      btn.disabled = true; btn.textContent = "Card payments open soon";
+      msg.textContent = "To buy today, please ask us on WhatsApp."; msg.className = "toast ok";
+    }).catch(() => {});
   </script>
+<script src="/js/gbk-site.js" defer></script>
 </body>
 </html>
 

@@ -70,6 +70,7 @@
     .msg.ok { display:block; background:var(--ok-bg); color:var(--ok); }
     .msg.err { display:block; background:var(--err-bg); color:var(--err); }
     .link-btn { background:none; border:none; color:var(--blue); font-weight:700; font-size:0.83rem; cursor:pointer; padding:0; text-decoration:underline; }
+    @media (max-width:760px) { header { position:static; } }
   </style>
 </head>
 <body>
@@ -87,6 +88,7 @@
         <a href="/academy/index.html">Academy</a>
         <a href="/markets/">Markets</a>
         <a href="/invoice-studio.html">Action Centre</a>
+        <a href="/freight/">Freight</a>
         <a href="/shop.html">Shop</a>
       </nav>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
@@ -117,7 +119,19 @@
       <button id="pResetBtn" class="link-btn" type="button">Forgot password?</button>
       <a class="sub" style="margin:0;font-size:0.8rem;" href="/index.html">Return to public site</a>
     </div>
+    <button id="pResendBtn" class="link-btn" type="button" style="margin-top:10px;">Send my confirmation email again</button>
+    <details class="auth-help"><summary>Forgot which email you used?</summary><p>Your email address is your username. Search your inbox for "GlobalBizKit" to see which one you signed up with. Still stuck? <a href="/contact.html">Contact us</a> with your name and business name.</p></details>
     <div id="pAuthMsg" class="msg" role="status"></div>
+  </section>
+
+  <section id="newPassGate" class="auth-gate hidden">
+    <h1 style="font-size:1.35rem;margin-bottom:4px;">Choose a new password</h1>
+    <div class="field">
+      <label for="newPass">New password</label>
+      <input id="newPass" type="password" autocomplete="new-password" placeholder="At least 8 characters" />
+    </div>
+    <button id="newPassBtn" class="btn btn-primary" type="button" style="width:100%;">Save new password</button>
+    <div id="newPassMsg" class="msg" role="status"></div>
   </section>
 
   <div id="portalShell" class="shell">
@@ -181,31 +195,38 @@
         <h2>My Business Workspace</h2>
         <p class="sub">Four integrated Action Centre studios—reusing your existing calculators and Invoice Studio.</p>
         <div class="grid-2">
-          <div class="card"><strong>Startup &amp; Strategy Studio</strong><p class="sub" style="margin:4px 0 0;">Idea checks, startup costs, and break-even.</p><a class="btn btn-secondary" href="/index.html?calc=startup-cost#liveCalcPanel">Open Startup Estimator</a></div>
-          <div class="card"><strong>Business Finance Studio</strong><p class="sub" style="margin:4px 0 0;">Cash flow, margins, VAT, and invoices.</p><a class="btn btn-secondary" href="/index.html?calc=cashflow#liveCalcPanel">Open Cash Flow Tool</a></div>
-          <div class="card"><strong>Operations Studio</strong><p class="sub" style="margin:4px 0 0;">Reorder points, SOPs, and HR cost planning.</p><a class="btn btn-secondary" href="/index.html?calc=reorder#liveCalcPanel">Open Reorder Tool</a></div>
-          <div class="card"><strong>Marketing &amp; Growth Studio</strong><p class="sub" style="margin:4px 0 0;">ROI, CAC payback, CLV, and sales forecasting.</p><a class="btn btn-secondary" href="/index.html?calc=roi#liveCalcPanel">Open ROI Tool</a></div>
+          <div class="card"><strong>Startup &amp; Strategy Studio</strong><p class="sub" style="margin:4px 0 0;">Idea checks, startup costs, and break-even.</p><a class="btn btn-secondary" href="/index.html?calc=startup-cost">Open Startup Estimator</a></div>
+          <div class="card"><strong>Business Finance Studio</strong><p class="sub" style="margin:4px 0 0;">Cash flow, margins, VAT, and invoices.</p><a class="btn btn-secondary" href="/index.html?calc=cashflow">Open Cash Flow Tool</a></div>
+          <div class="card"><strong>Operations Studio</strong><p class="sub" style="margin:4px 0 0;">Reorder points, SOPs, and HR cost planning.</p><a class="btn btn-secondary" href="/index.html?calc=reorder">Open Reorder Tool</a></div>
+          <div class="card"><strong>Marketing &amp; Growth Studio</strong><p class="sub" style="margin:4px 0 0;">ROI, CAC payback, CLV, and sales forecasting.</p><a class="btn btn-secondary" href="/index.html?calc=roi">Open ROI Tool</a></div>
         </div>
       </section>
 
       <section class="panel" id="tab-markets">
         <h2>Global Markets &amp; Intelligence</h2>
-        <p class="sub">Stage 4 connects authorised server-side feeds (CoinGecko, FX, indices, commodities, economic calendar) with source attribution and delayed/unavailable labels. No mock live prices are displayed here.</p>
+        <p class="sub">See exchange rates and crypto prices, with their sources, on the Markets page.</p>
         <div class="card">
-          <strong>Feed Status: Pending Stage 4 Backend Wiring</strong>
-          <p class="sub" style="margin:4px 0 0;">API keys stay strictly in Vercel Environment Variables—never in frontend JavaScript.</p>
+          <strong>Markets page</strong>
           <a class="btn btn-secondary" href="/markets/">Open Markets Hub</a>
         </div>
       </section>
 
       <section class="panel" id="tab-purchases">
         <h2>My Purchases &amp; Membership</h2>
-        <p class="sub" id="purchasesSyncNote">Verified one-time digital packs and Growing Business Pro billing stay tied to your account.</p>
+        <p class="sub" id="purchasesSyncNote">Your packs and your Growing Business Pro plan. A new payment can take a minute to show here.</p>
+        <p class="sub">Freight Dispatch has its own plan. <a href="/freight/dispatch.html">Open Freight Dispatch</a> to change or cancel it.</p>
+        <div id="proBox" class="card hidden" style="margin-bottom:14px;">
+          <strong>Growing Business Pro</strong>
+          <p class="sub" id="proStatus" style="margin:4px 0 0;"></p>
+          <button class="btn btn-secondary" type="button" id="manageProBtn">Change card or cancel</button>
+          <div id="manageMsg" class="msg" role="status"></div>
+        </div>
         <div id="purchasesList" class="grid-2" style="margin-bottom:14px;"></div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <a class="btn btn-primary" href="/pricing.html">View Plans</a>
           <a class="btn btn-secondary" href="/shop.html">Browse Toolkits</a>
         </div>
+        <div data-gbi-card="portal"></div>
       </section>
 
       <section class="panel" id="tab-saved">
@@ -258,8 +279,11 @@
   </div>
 
   <script src="/js/gbk-config.js"></script>
+  <script src="/js/gbk-auth.js"></script>
   <script>
     const esc = v => String(v ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+    const PACK_NAMES = { "price-kit":"Baker & Caterer Price Kit", "business-in-a-box":"Business-in-a-Box", "starter-pack":"Small Business Starter Pack", "doc-bundle":"Business Document Bundle", "finance-control":"Financial Control Spreadsheet", "growth-kit":"Growth and Marketing Kit", pro_monthly:"Growing Business Pro, 1 month", pro_annual:"Growing Business Pro, 1 year", freight_monthly:"Freight Dispatch, 1 month", freight_annual:"Freight Dispatch, 1 year" };
+    const PACKS = new Set(["price-kit","business-in-a-box","starter-pack","doc-bundle","finance-control","growth-kit"]);
     const VALID_TABS = new Set(["overview","learning","workspace","markets","purchases","saved","notifications","settings"]);
 
     const openTab = (id, updateHash = true) => {
@@ -310,6 +334,12 @@
     const planBadge = document.getElementById("planBadge");
     const signOutBtn = document.getElementById("signOutBtn");
     let activeUser = null;
+    // Coming from the "reset password" email
+    let settingPassword = /[#&?]type=recovery/.test(window.location.href);
+    // Pages that need an account send people here first, then get them back
+    const next = new URLSearchParams(window.location.search).get("next");
+    const nextPage = (["/freight/dispatch.html", "/invoice-studio.html"].includes(next) || /^\/academy\/course\.html\?c=[a-z-]+$/.test(next || "")) ? next : "";
+    const portalUrl = `${window.location.origin}/portal/${nextPage ? `?next=${encodeURIComponent(nextPage)}` : ""}`;
 
     const pMsg = (t, type = "err") => { const el = document.getElementById("pAuthMsg"); el.textContent = t; el.className = `msg ${type}`; };
     const profMsg = (t, type = "ok") => { const el = document.getElementById("profileMsg"); el.textContent = t; el.className = `msg ${type}`; };
@@ -325,7 +355,7 @@
         ? bms.map(id => `<div class="card"><strong>Course ${esc(String(id).padStart(2,"0"))}</strong><a class="btn btn-secondary" href="/academy/masterclass.html?course=${encodeURIComponent(id)}">Resume Course</a></div>`).join("")
         : `<div class="card"><strong>No bookmarked courses yet</strong><p class="sub" style="margin:4px 0 8px;">Bookmark any masterclass in the Academy to see it here.</p><a class="btn btn-primary" href="/academy/index.html">Browse Academy</a></div>`;
       document.getElementById("recentList").innerHTML = recs.length
-        ? recs.map(id => `<div class="card"><strong>${esc(String(id).toUpperCase())}</strong><a class="btn btn-secondary" href="/index.html?calc=${encodeURIComponent(id)}#liveCalcPanel">Open Tool</a></div>`).join("")
+        ? recs.map(id => `<div class="card"><strong>${esc(String(id).toUpperCase())}</strong><a class="btn btn-secondary" href="/index.html?calc=${encodeURIComponent(id)}">Open Tool</a></div>`).join("")
         : `<div class="card"><strong>No recent tools yet</strong><p class="sub" style="margin:4px 0 0;">Tools you open from the homepage will appear here.</p></div>`;
       document.getElementById("purchasesList").innerHTML = `<div class="card"><strong>No verified purchases yet</strong><p class="sub" style="margin:4px 0 0;">Once-off packs appear here after server-side Paystack verification.</p></div>`;
     }
@@ -334,20 +364,30 @@
       renderLocalFallback();
       if (!sb || !user) return;
 
-      const [profRes, progRes, bmRes, projRes, purRes] = await Promise.all([
+      const [profRes, progRes, bmRes, projRes, purRes, entRes] = await Promise.all([
         sb.from("profiles").select("full_name, default_currency, plan_tier").eq("id", user.id).maybeSingle(),
         sb.from("academy_progress").select("course_slug, status, progress_pct").eq("user_id", user.id),
         sb.from("bookmarks").select("item_type, item_id, title, url").eq("user_id", user.id),
         sb.from("saved_projects").select("id, tool_id, title, currency, result_summary").eq("user_id", user.id).order("updated_at", { ascending: false }).limit(12),
-        sb.from("purchases").select("sku, amount_zar, status, purchased_at").eq("user_id", user.id).order("purchased_at", { ascending: false })
+        sb.from("purchases").select("sku, amount_zar, status, purchased_at").eq("user_id", user.id).order("purchased_at", { ascending: false }),
+        sb.from("user_entitlements").select("*").eq("user_id", user.id).maybeSingle()
       ]);
 
-      const prof = profRes.data;
+      const prof = profRes.data, ent = entRes.data;
+      const paidUp = !ent?.current_period_end || new Date(ent.current_period_end) > new Date();
+      const isPro = [paidUp ? ent?.plan : "", prof?.plan_tier].some(t => ["pro", "growing_pro", "business"].includes(String(t || "").toLowerCase()));
+      planBadge.textContent = isPro ? "PRO" : "STARTER";
+      planBadge.className = `badge ${isPro ? "ok" : ""}`;
+      if (ent?.subscription_code) {
+        const until = ent.current_period_end ? new Date(ent.current_period_end).toLocaleDateString("en-ZA", { day: "numeric", month: "long", year: "numeric" }) : "";
+        document.getElementById("proStatus").textContent =
+          !isPro ? "Your Pro plan has ended. Your saved documents are still here." :
+          ent.billing_status === "cancelled" ? `Your renewal is cancelled. Pro stays on until ${until}.` :
+          ent.billing_status === "attention" ? `Your last payment did not go through. Update your card before ${until} to keep Pro.` :
+          `Your Pro plan is active${until ? ` until ${until}, then it renews` : ""}.`;
+        document.getElementById("proBox").classList.remove("hidden");
+      }
       if (prof) {
-        const tier = String(prof.plan_tier || "starter").toUpperCase();
-        planBadge.textContent = tier;
-        planBadge.className = `badge ${tier === "PRO" ? "ok" : ""}`;
-        planBadge.classList.remove("hidden");
         document.getElementById("profileName").value = prof.full_name || "";
         document.getElementById("profileCurrency").value = prof.default_currency || "ZAR";
         if (prof.full_name) {
@@ -378,7 +418,7 @@
         document.getElementById("recentList").innerHTML = projects.map(p => `
           <div class="card">
             <div><span class="badge">${esc(p.currency || "ZAR")}</span><strong>${esc(p.title)}</strong><p class="sub" style="margin:4px 0 0;">${esc(p.result_summary || p.tool_id)}</p></div>
-            <a class="btn btn-secondary" href="/index.html?calc=${encodeURIComponent(p.tool_id)}#liveCalcPanel">Open Calculator</a>
+            <a class="btn btn-secondary" href="/index.html?calc=${encodeURIComponent(p.tool_id)}">Open Calculator</a>
           </div>
         `).join("");
       }
@@ -387,10 +427,11 @@
       const paid = purchases.filter(p => p.status === "paid");
       document.getElementById("kpiPurchases").textContent = String(paid.length);
       if (purchases.length) {
-        document.getElementById("purchasesSyncNote").textContent = "Verified records from Supabase purchases.";
+        document.getElementById("purchasesSyncNote").textContent = "Your payments and packs.";
         document.getElementById("purchasesList").innerHTML = purchases.map(p => `
           <div class="card">
-            <div><span class="badge ${p.status === "paid" ? "ok" : "warn"}">${esc(p.status)}</span><strong>${esc(p.sku)}</strong><p class="sub" style="margin:4px 0 0;">R${esc(p.amount_zar)} ZAR</p></div>
+            <div><span class="badge ${p.status === "paid" ? "ok" : "warn"}">${esc(p.status)}</span><strong>${esc(PACK_NAMES[p.sku] || p.sku)}</strong><p class="sub" style="margin:4px 0 0;">R${esc(p.amount_zar)} ZAR</p></div>
+            ${p.status === "paid" && PACKS.has(p.sku) ? `<button class="btn btn-primary" type="button" data-download="${esc(p.sku)}">Download</button>` : ""}
           </div>
         `).join("");
       }
@@ -398,6 +439,12 @@
 
     function applyUser(user) {
       activeUser = user || null;
+      if (user && settingPassword) {
+        gate.classList.add("hidden"); shell.classList.add("hidden");
+        document.getElementById("newPassGate").classList.remove("hidden");
+        return;
+      }
+      if (user && nextPage) { window.location.replace(nextPage); return; }
       if (user) {
         gate.classList.add("hidden");
         shell.classList.remove("hidden");
@@ -419,7 +466,7 @@
 
     if (sb) {
       sb.auth.getSession().then(({ data }) => applyUser(data?.session?.user || null)).catch(() => renderLocalFallback());
-      sb.auth.onAuthStateChange((_ev, s) => applyUser(s?.user || null));
+      sb.auth.onAuthStateChange((ev, s) => { if (ev === "PASSWORD_RECOVERY") settingPassword = true; applyUser(s?.user || null); });
     } else {
       renderLocalFallback();
     }
@@ -427,20 +474,30 @@
     document.getElementById("pSignInBtn").addEventListener("click", async () => {
       if (!sb) return pMsg("Configure supabaseAnonKey in /js/gbk-config.js first.");
       const { error } = await sb.auth.signInWithPassword({ email: pEmail.value.trim(), password: pPass.value });
-      if (error) pMsg(error.message);
+      if (error) pMsg(gbkAuthText(error));
     });
     document.getElementById("pSignUpBtn").addEventListener("click", async () => {
       if (!sb) return pMsg("Configure supabaseAnonKey in /js/gbk-config.js first.");
-      const { data, error } = await sb.auth.signUp({ email: pEmail.value.trim(), password: pPass.value });
-      if (error) return pMsg(error.message);
-      if (!data?.session) pMsg("Account created — check your email to confirm, then sign in.", "ok");
+      const { data, error } = await sb.auth.signUp({ email: pEmail.value.trim(), password: pPass.value, options: { emailRedirectTo: portalUrl } });
+      if (error) return pMsg(gbkAuthText(error));
+      if (!data?.session) pMsg(GBK_CHECK_EMAIL, "ok");
     });
     document.getElementById("pResetBtn").addEventListener("click", async () => {
       if (!sb) return pMsg("Configure supabaseAnonKey in /js/gbk-config.js first.");
       const email = pEmail.value.trim();
       if (!email) return pMsg("Enter your email address first.");
       const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/portal/` });
-      pMsg(error ? error.message : "Password reset email sent.", error ? "err" : "ok");
+      pMsg(error ? gbkAuthText(error) : "If this email has an account, we have sent a link to choose a new password. Check your spam folder too.", error ? "err" : "ok");
+    });
+    document.getElementById("pResendBtn").addEventListener("click", () => gbkResend(sb, pEmail.value, portalUrl, pMsg));
+    document.getElementById("newPassBtn").addEventListener("click", async () => {
+      const out = document.getElementById("newPassMsg"), password = document.getElementById("newPass").value;
+      if (password.length < 8) { out.textContent = "Use at least 8 characters."; out.className = "msg err"; return; }
+      const { error } = await sb.auth.updateUser({ password });
+      if (error) { out.textContent = gbkAuthText(error); out.className = "msg err"; return; }
+      settingPassword = false;
+      document.getElementById("newPassGate").classList.add("hidden");
+      applyUser(activeUser);
     });
     signOutBtn.addEventListener("click", async () => { if (sb) await sb.auth.signOut().catch(() => {}); });
 
@@ -468,9 +525,39 @@
       if (!error) hydratePortalData(activeUser);
     });
 
+    document.getElementById("purchasesList").addEventListener("click", async (e) => {
+      const btn = e.target.closest("[data-download]");
+      if (!btn || !sb) return;
+      const note = document.getElementById("purchasesSyncNote");
+      btn.disabled = true;
+      try {
+        const { data } = await sb.auth.getSession();
+        const r = await fetch(`/api/downloads/sign?sku=${encodeURIComponent(btn.dataset.download)}`, { headers: { Authorization: `Bearer ${data?.session?.access_token || ""}` } });
+        const out = await r.json().catch(() => ({}));
+        if (r.ok && out.download_url) window.location.href = out.download_url;
+        else note.textContent = out.error || "Could not prepare your download. Please try again.";
+      } catch { note.textContent = "Could not reach the server. Please try again."; }
+      btn.disabled = false;
+    });
+
+    document.getElementById("manageProBtn").addEventListener("click", async (e) => {
+      const btn = e.currentTarget, out = document.getElementById("manageMsg");
+      if (!sb) return;
+      btn.disabled = true;
+      try {
+        const { data } = await sb.auth.getSession();
+        const r = await fetch("/api/paystack/manage", { method: "POST", headers: { Authorization: `Bearer ${data?.session?.access_token || ""}` } });
+        const body = await r.json().catch(() => ({}));
+        if (r.ok && body.url) { window.location.href = body.url; return; }
+        out.textContent = body.error || "Could not open your subscription. Please try again."; out.className = "msg err";
+      } catch { out.textContent = "Could not reach the server. Please try again."; out.className = "msg err"; }
+      btn.disabled = false;
+    });
+
     const initialHash = window.location.hash.replace(/^#/, "");
     if (VALID_TABS.has(initialHash)) openTab(initialHash, false);
   </script>
+<script src="/js/gbk-site.js" defer></script>
 </body>
 </html>
 

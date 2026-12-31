@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Downloadable Business Resource Library — GlobalBizKit</title>
   <meta name="description" content="Free business plan templates, financial worksheets, marketing strategies, proposal outlines, startup checklists, and registration guides in PDF, Excel, and print formats." />
-  <link rel="canonical" href="https://global-biz-toolkit-zmn6.vercel.app/resources.html" />
+  <link rel="canonical" href="https://globalbiztoolkit.com/resources.html" />
   <meta name="theme-color" content="#0f172a" />
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
@@ -54,7 +54,7 @@
 
   <main>
     <h1>Downloadable Business Resource Library</h1>
-    <p class="lead">Real, client-generated PDF, Excel (.xlsx), and printable templates across 10 core business categories. No signups, no broken links.</p>
+    <p class="lead">Free PDF, Excel and printable templates. No sign-up needed.</p>
 
     <div class="controls">
       <input class="search" id="resSearch" type="search" placeholder="Search templates, checklists, or guides..." aria-label="Search resources" />
@@ -65,6 +65,7 @@
     <div class="grid" id="resGrid"></div>
 
     <p class="note">Disclaimer: Templates are starting frameworks for general business use. Verify tax, invoicing, and company-registration rules with local authorities (e.g., CIPC/SARS, Companies House, IRS, CRA, ATO, MCA) or an accountant.</p>
+    <div data-gbi-card="resources"></div>
   </main>
 
   <div class="feedback" id="toast" role="status" aria-live="polite"></div>
@@ -321,6 +322,7 @@
     renderFilters();
     renderGrid();
   </script>
+<script src="/js/gbk-site.js" defer></script>
 </body>
 </html>
 

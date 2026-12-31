@@ -120,6 +120,10 @@
     @media (max-width:860px) { .calc-box { grid-template-columns:1fr; } }
     label { display:block; font-size:0.8rem; font-weight:700; color:var(--slate); margin-bottom:4px; }
     input, select { width:100%; padding:9px 11px; border:1px solid #cbd5e1; border-radius:9px; font-size:0.92rem; background:#fff; color:var(--navy); }
+    #calcDialog { width:min(860px,100%); max-width:100%; max-height:100dvh; margin:auto; padding:0; border:0; border-radius:18px; color:inherit; } #calcDialog::backdrop { background:rgba(15,23,42,.55); }
+    .calc-bar { position:sticky; top:0; z-index:2; display:flex; justify-content:flex-end; padding:10px 14px; background:#fff; border-bottom:1px solid var(--border); } #calcClose { min-height:44px; }
+    @media (max-width:760px) { #calcDialog { width:100%; height:100dvh; border-radius:0; } #calcDialog .calc-box { padding:18px; } }
+    .gbi-strip { background:#10264b; color:#fff; } .gbi-strip div { max-width:1240px; margin:0 auto; padding:9px 20px; display:flex; justify-content:center; align-items:center; gap:6px 14px; flex-wrap:wrap; font-size:.92rem; text-align:center; } .gbi-strip a { color:#fff; font-weight:700; padding:6px 0; }
     .field-row { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px; }
     @media (max-width:520px) { .field-row { grid-template-columns:1fr; } }
     .result-card { background:linear-gradient(180deg,#f8fafc 0%,#eff6ff 100%); border:1px solid #bfdbfe; border-radius:14px; padding:18px; display:flex; flex-direction:column; justify-content:space-between; gap:12px; }
@@ -155,6 +159,7 @@
       .reveal { opacity:1 !important; transform:none !important; transition:none !important; }
       .btn, .pillar, .card, .mini-kpi { transition:none !important; }
     }
+    @media (max-width:760px) { header { position:static; } }
   </style>
 </head>
 <body>
@@ -165,6 +170,7 @@
         <a href="/academy/index.html">Academy</a>
         <a href="/markets/">Markets</a>
         <a href="/invoice-studio.html">Action Centre</a>
+        <a href="/freight/">Freight</a>
         <a href="/shop.html">Shop</a>
         <a href="#pricing">Pricing</a>
         <a href="/contact.html">Contact</a>
@@ -183,12 +189,14 @@
     </div>
   </header>
 
+  <div class="gbi-strip"><div><span>Need to send invoices? Try GetBetterInvoices, free for your first 3 months.</span><a data-gbi-link="home-top" href="https://www.getbetterinvoices.com/" target="_blank" rel="noopener">Start Now</a></div></div>
+
   <main class="container">
     <section class="hero anim-hero">
       <div>
-        <span class="eyebrow">GLOBAL BUSINESS PORTAL · ZAR DEFAULT · PWA READY</span>
+        <span class="eyebrow">FREE TOOLS FOR SMALL BUSINESSES</span>
         <h1>Your Business. Your Numbers. Your Growth.</h1>
-        <p>One connected platform for structured business education, verified market intelligence, practical calculators and Invoice Studio, and one-time toolkits.</p>
+        <p>Work out your prices, send invoices, learn the basics and get ready-made templates, all in one place.</p>
         <div class="cta-row">
           <a class="btn btn-primary" href="/portal/">Enter GlobalBizKit Portal</a>
           <a class="btn btn-secondary" href="/invoice-studio.html">Open Action Centre</a>
@@ -206,10 +214,10 @@
         <h2>Academy · Markets · Action Centre · Shop</h2>
         <p style="color:#dbeafe;margin:0;font-size:0.92rem;">Start free with browser calculators, manage invoices in Action Centre, or buy once-off toolkits in ZAR with no auto-subscriptions.</p>
         <div class="mini-kpis">
-          <div class="mini-kpi"><strong>22 + Studio</strong><span>Calculators &amp; Invoice Studio</span></div>
+          <div class="mini-kpi"><strong>23 tools</strong><span>Calculators &amp; documents</span></div>
           <div class="mini-kpi" data-price-zar="149" data-price-suffix="/mo"><strong>R149/mo</strong><span>Growing Business Pro</span></div>
           <div class="mini-kpi" data-price-zar="399" data-price-suffix=" once"><strong>R399 once</strong><span>Business-in-a-Box</span></div>
-          <div class="mini-kpi"><strong>7 Depts</strong><span>9 Flagship Programmes</span></div>
+          <div class="mini-kpi"><strong>Freight</strong><span>Dispatch &amp; trip costs</span></div>
         </div>
       </aside>
     </section>
@@ -218,7 +226,7 @@
       <a class="pillar" href="/academy/index.html">
         <div class="tag">01 · Academy</div>
         <h3>Global Business Academy</h3>
-        <p>7 core departments, 9 flagship tracks &amp; completion records.</p>
+        <p>Six masterclasses built on real business cases.</p>
       </a>
       <a class="pillar" href="/markets/">
         <div class="tag">02 · Intelligence</div>
@@ -233,7 +241,7 @@
       <a class="pillar" href="/shop.html">
         <div class="tag">04 · Shop</div>
         <h3>GlobalBizKit Shop</h3>
-        <p>Curated workbooks &amp; toolkits in ZAR with no auto-renew.</p>
+        <p>Kits that help with prices, money, late payers and finding customers.</p>
       </a>
     </nav>
 
@@ -241,7 +249,7 @@
       <div class="sec-head">
         <div>
           <h2>Business &amp; Life Calculators</h2>
-          <p>Click <strong>Open Calculator</strong> to load it in the live panel below.</p>
+          <p>Tap a calculator and it opens straight away.</p>
         </div>
         <span class="muted" id="toolCountLabel">Showing tools</span>
       </div>
@@ -258,27 +266,22 @@
 
       <div class="grid-3" id="toolsGrid"></div>
 
-      <div class="calc-box" id="liveCalcPanel">
+    </section>
+
+    <section class="band reveal" id="freight">
+      <div class="newsletter">
         <div>
-          <div class="muted" style="font-weight:700;color:var(--blue);text-transform:uppercase;">Live Calculator Panel</div>
-          <h3 id="calcTitle" style="margin:4px 0 12px;">SARS PAYE &amp; Income Tax Estimator (2026/27)</h3>
-          <div id="calcInputs"></div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
-            <button class="btn btn-primary btn-sm" type="button" id="calcRunBtn">Calculate</button>
-            <button class="btn btn-secondary btn-sm" type="button" id="calcResetBtn">Reset</button>
-            <button class="btn btn-secondary btn-sm" type="button" id="calcCopyBtn">Copy Summary</button>
-          </div>
+          <div class="muted" style="font-weight:700;color:var(--blue);">FREIGHT &amp; LOGISTICS</div>
+          <h2 style="margin:4px 0 6px;">Run your loads from your phone</h2>
+          <p class="muted" style="margin:0;">Keep your loads, customers, drivers and delivery papers in one place. Work out what each trip costs before you say yes.</p>
         </div>
-        <div class="result-card">
-          <div>
-            <div class="muted">CALCULATED RESULT (ESTIMATE)</div>
-            <div id="calcOutput" style="font-size:1.15rem;font-weight:800;margin-top:8px;color:var(--navy);">Enter values and click Calculate.</div>
-            <p class="muted" id="calcExplain" style="margin:8px 0 0;"></p>
-            <p class="muted" id="calcNote" style="margin-top:10px;">Informational estimate only — verify tax and statutory rules with a qualified advisor.</p>
-          </div>
-          <a class="btn btn-secondary btn-sm" href="/invoice-studio.html">Use Figures in Invoice Studio</a>
-        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;"><a class="btn btn-primary" href="/freight/dispatch.html">Get Freight Dispatch</a><a class="btn btn-secondary" href="/freight/">Work out a trip</a></div>
       </div>
+    </section>
+
+    <section class="band reveal" id="invoicing">
+      <div class="muted" style="font-weight:700;color:var(--blue);">INVOICING &amp; BUSINESS FINANCE</div>
+      <div data-gbi-card="home"></div>
     </section>
 
     <section class="band reveal" id="guides">
@@ -289,7 +292,7 @@
         </div>
         <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
           <span class="muted" id="guideCountLabel">8 guides</span>
-          <a class="btn btn-secondary btn-sm" href="/academy/index.html">All 15 Courses →</a>
+          <a class="btn btn-secondary btn-sm" href="/academy/index.html">Open the Academy →</a>
         </div>
       </div>
       <div class="toolbar" id="guideFilters">
@@ -353,27 +356,38 @@
       </div>
     </section>
 
+    <section class="band">
+      <div class="newsletter">
+        <div>
+          <div class="muted" style="font-weight:700;color:var(--blue);">NEW IN THE SHOP</div>
+          <h2 style="margin:4px 0 6px;">Do you bake or cater from home?</h2>
+          <p class="muted" style="margin:0;">Find out what each order really costs you, set a price that pays you, and ask for your deposit with confidence.</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;"><a class="btn btn-primary" href="/price-kit.html">See the R129 price kit</a><a class="btn btn-secondary" href="/packs.html">See all packs</a></div>
+      </div>
+    </section>
+
     <section class="band reveal">
       <div class="newsletter">
         <div>
-          <div class="muted" style="font-weight:700;color:var(--blue);">NEWSLETTER &amp; UPDATES</div>
-          <h2 style="margin:4px 0 6px;">Get Weekly Business Insights &amp; New Tools</h2>
-          <p class="muted" style="margin:0;">Choose what you want to receive. Unsubscribe anytime; privacy notice applies.</p>
-          <div class="topic-checks">
-            <label><input type="checkbox" value="insights" checked /> Weekly insights</label>
-            <label><input type="checkbox" value="tools" checked /> New tools</label>
-            <label><input type="checkbox" value="resources" /> New downloads</label>
-            <label><input type="checkbox" value="guides" /> Growth guides</label>
-          </div>
-          <label><input type="checkbox" id="nlConsent" style="width:auto;" /> I consent to receive GlobalBizKit emails under the privacy policy.</label>
+          <div class="muted" style="font-weight:700;color:var(--blue);">STAY IN TOUCH</div>
+          <h2 style="margin:4px 0 6px;">Join our WhatsApp community</h2>
+          <p class="muted" style="margin:0;">Hear about new tools and guides, and ask questions. Other members can see your number, and you can leave at any time.</p>
         </div>
+        <div><a class="btn btn-primary" href="https://chat.whatsapp.com/GZJBljxursh7NLJx2RdMfQ" target="_blank" rel="noopener noreferrer">Join on WhatsApp</a></div>
+      </div>
+      <div class="newsletter" style="margin-top:16px;" id="email-updates">
         <div>
-          <form id="newsletterForm" style="display:flex;gap:8px;flex-wrap:wrap;">
-            <input id="nlEmail" type="email" required placeholder="you@business.co.za" aria-label="Email address" style="flex:1;min-width:220px;" />
-            <button class="btn btn-primary" type="submit">Subscribe</button>
-          </form>
-          <div id="nlStatus" class="toast" role="status"></div>
+          <h2 style="margin:0 0 6px;">Prefer email?</h2>
+          <p class="muted" style="margin:0;">Get new tools and guides by email. To leave the list, just ask us.</p>
         </div>
+        <form data-updates="news" data-thanks="Thank you. You are on the list." class="upd">
+            <label>Email address<input name="email" type="email" autocomplete="email" required placeholder="you@example.co.za" /></label>
+            <input name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="trap" />
+            <label class="tick"><input name="consent" type="checkbox" required /> <span>Yes, email me tools and guides. <a href="/privacy.html">Privacy</a></span></label>
+            <button class="btn btn-primary" type="submit">Join the list</button>
+            <p role="status" class="form-msg"></p>
+          </form>
       </div>
     </section>
   </main>
@@ -395,6 +409,31 @@
     </div>
   </div>
 
+  <dialog id="calcDialog" aria-labelledby="calcTitle">
+      <div class="calc-bar"><button type="button" class="btn btn-secondary btn-sm" id="calcClose" aria-label="Close calculator">Close</button></div>
+      <div class="calc-box" id="liveCalcPanel" style="margin:0;border:0;">
+        <div>
+          <div class="muted" style="font-weight:700;color:var(--blue);text-transform:uppercase;">Calculator</div>
+          <h3 id="calcTitle" style="margin:4px 0 12px;">SARS PAYE &amp; Income Tax Estimator (2026/27)</h3>
+          <div id="calcInputs"></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
+            <button class="btn btn-primary btn-sm" type="button" id="calcRunBtn">Calculate</button>
+            <button class="btn btn-secondary btn-sm" type="button" id="calcResetBtn">Reset</button>
+            <button class="btn btn-secondary btn-sm" type="button" id="calcCopyBtn">Copy Summary</button>
+          </div>
+        </div>
+        <div class="result-card">
+          <div>
+            <div class="muted">CALCULATED RESULT (ESTIMATE)</div>
+            <div id="calcOutput" style="font-size:1.15rem;font-weight:800;margin-top:8px;color:var(--navy);">Enter values and click Calculate.</div>
+            <p class="muted" id="calcExplain" style="margin:8px 0 0;"></p>
+            <p class="muted" id="calcNote" style="margin-top:10px;">Informational estimate only — verify tax and statutory rules with a qualified advisor.</p>
+          </div>
+          <a class="btn btn-secondary btn-sm" href="/invoice-studio.html">Use Figures in Invoice Studio</a>
+        </div>
+      </div>
+  </dialog>
+
   <footer>
     <div class="container foot-grid">
       <div>
@@ -406,6 +445,9 @@
         <a href="/academy/index.html">Global Business Academy</a>
         <a href="/markets/">Markets &amp; Intelligence</a>
         <a href="/invoice-studio.html">Action Centre &amp; Invoice Studio</a>
+        <a href="/freight/">Freight &amp; Logistics</a>
+        <a href="/freight/dispatch.html">Freight Dispatch</a>
+        <a href="/getbetterinvoices.html">GetBetterInvoices</a>
         <a href="/resources/index.html">Resource Library</a>
         <a href="/shop.html">Shop &amp; Toolkits</a>
       </div>
@@ -419,7 +461,8 @@
         <strong>Trust</strong>
         <a href="/sitemap.xml">Sitemap</a>
         <a href="/robots.txt">Robots.txt</a>
-        <a href="/contact.html#privacy">Privacy &amp; Unsubscribe</a>
+        <a href="/privacy.html">Privacy</a>
+        <a href="/legal.html">Refunds &amp; Licence</a>
       </div>
     </div>
   </footer>
@@ -465,7 +508,7 @@
 
     const FAV_KEY = "gbk_fav_tools_v1";
     const REC_KEY = "gbk_recent_tools_v1";
-    const FX_FROM_ZAR = { ZAR:1, USD:0.055, GBP:0.0435, EUR:0.0505 };
+    const FX_FROM_ZAR = { ZAR:1 };
     const SYM = { ZAR:"R", USD:"$", GBP:"£", EUR:"€" };
 
     const SA_2026_27_BRACKETS = [
@@ -499,7 +542,7 @@
     const num = id => { const v = Number(document.getElementById(id)?.value); return Number.isFinite(v) ? v : 0; };
 
     function syncPricingDisplay() {
-      const c = curr(), s = sym(), rate = FX_FROM_ZAR[c] || 1;
+      const c = FX_FROM_ZAR[curr()] ? curr() : "ZAR", s = SYM[c], rate = FX_FROM_ZAR[c];
       const fmt = zar => c === "ZAR" ? `${s}${zar}` : `${s}${(zar * rate).toFixed(2)}`;
       document.getElementById("proPriceDisplay").innerHTML = `${fmt(149)}<span class="muted" style="font-size:0.95rem;font-weight:600;">/month ${esc(c)}</span>`;
       document.getElementById("boxPriceDisplay").innerHTML = `${fmt(399)}<span class="muted" style="font-size:0.95rem;font-weight:600;"> once-off ${esc(c)}</span>`;
@@ -613,24 +656,9 @@
         renderTools();
         renderCalcForm();
 
-        const panel = document.getElementById("liveCalcPanel");
-        const titleEl = document.getElementById("calcTitle");
-        if (panel) {
-          panel.hidden = false;
-          panel.classList.remove("calc-flash");
-          void panel.offsetWidth;
-          panel.classList.add("calc-flash");
-
-          const rect = panel.getBoundingClientRect();
-          const offscreen = rect.bottom < 70 || rect.top > window.innerHeight - 40;
-          if (offscreen) {
-            panel.scrollIntoView({ behavior: "auto", block: "nearest" });
-          }
-        }
-        if (titleEl) {
-          titleEl.setAttribute("tabindex", "-1");
-          titleEl.focus({ preventScroll: true });
-        }
+        const box = document.getElementById("calcDialog");
+        if (!box.open) box.showModal();
+        box.scrollTop = 0;
       } catch (err) {
         console.error("Calculator open failed:", err);
       }
@@ -773,6 +801,9 @@
       }
     });
 
+    const calcDialog = document.getElementById("calcDialog");
+    document.getElementById("calcClose").addEventListener("click", () => calcDialog.close());
+    calcDialog.addEventListener("click", e => { if (e.target === calcDialog) calcDialog.close(); });
     const calcInputsEl = document.getElementById("calcInputs");
     calcInputsEl.addEventListener("input", runCalc);
     calcInputsEl.addEventListener("change", runCalc);
@@ -817,21 +848,6 @@
       }
     });
 
-    document.getElementById("newsletterForm").addEventListener("submit", async e => {
-      e.preventDefault();
-      const status = document.getElementById("nlStatus");
-      const email = document.getElementById("nlEmail").value.trim();
-      if (!document.getElementById("nlConsent").checked) { status.textContent = "Please tick the consent box first."; status.className = "toast err"; return; }
-      const topics = [...document.querySelectorAll(".topic-checks input:checked")].map(i => i.value);
-      try {
-        const res = await fetch("/api/subscribe", { method:"POST", headers:{ "Content-Type":"application/json" }, body:JSON.stringify({ email, topics, consent:true }) });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok) throw new Error(data.error || "Subscription endpoint unavailable.");
-        status.textContent = data.message || "✓ Subscribed. Check your inbox for confirmation."; status.className = "toast ok";
-      } catch (err) {
-        status.textContent = err.message || "Could not complete subscription right now."; status.className = "toast err";
-      }
-    });
 
     // IntersectionObserver scroll reveals
     const io = new IntersectionObserver((entries) => {
@@ -844,7 +860,7 @@
     // Query params (?q= and ?calc=)
     const qp = new URLSearchParams(window.location.search);
     if (qp.get("q")) document.getElementById("heroSearch").value = qp.get("q");
-    if (qp.get("calc") && CALC_FORMS[qp.get("calc")]) activeTool = qp.get("calc");
+    if (qp.get("calc") && CALC_FORMS[qp.get("calc")]) { activeTool = qp.get("calc"); setTimeout(() => openCalculatorDirect(activeTool)); }
 
     // Shared Supabase session badge (uses /js/gbk-config.js if configured)
     const cfg = window.GBK_CONFIG || {};
@@ -883,8 +899,16 @@
       window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
     }
 
+
+    // Today's rates. Prices stay in rand until they arrive.
+    fetch("/api/markets").then(r => r.json()).then(d => {
+      if (!d.fx?.rates) return;
+      Object.assign(FX_FROM_ZAR, d.fx.rates);
+      syncPricingDisplay();
+    }).catch(() => {});
     syncPricingDisplay(); renderTools(); renderGuides(); renderCalcForm(); renderRecent();
   </script>
+<script src="/js/gbk-site.js" defer></script>
 </body>
 </html>
 

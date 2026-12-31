@@ -1,5 +1,6 @@
 // api/downloads/sign.js
 const SKU_TO_OBJECT = {
+  "price-kit": "baker-caterer-price-kit.xlsx",
   "business-in-a-box": "globalbizkit-business-in-a-box.zip",
   "starter-pack": "complete-small-business-starter-pack.zip",
   "doc-bundle": "professional-business-document-bundle.zip",
@@ -30,7 +31,7 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: "Invalid SKU." });
   }
 
-  // Verify Supabase JWT and read authenticated user email
+  // Verify the Supabase session
   const userRes = await fetch(`${supabaseUrl}/auth/v1/user`, {
     headers: { apikey: serviceKey, Authorization: `Bearer ${token}` },
   });
@@ -38,13 +39,12 @@ export default async function handler(req, res) {
     return res.status(401).json({ error: "Invalid or expired session." });
   }
   const user = await userRes.json();
-  const email = String(user?.email || "").toLowerCase();
 
   // Confirm verified paid order on server
   const orderUrl =
-    `${supabaseUrl}/rest/v1/digital_orders` +
-    `?select=id,status&sku=eq.${encodeURIComponent(sku)}` +
-    `&or=(user_id.eq.${encodeURIComponent(user.id)},buyer_email.eq.${encodeURIComponent(email)})` +
+    `${supabaseUrl}/rest/v1/purchases` +
+    `?select=sku,status&sku=eq.${encodeURIComponent(sku)}` +
+    `&user_id=eq.${encodeURIComponent(user.id)}` +
     `&status=eq.paid&limit=1`;
 
   const orderRes = await fetch(orderUrl, {

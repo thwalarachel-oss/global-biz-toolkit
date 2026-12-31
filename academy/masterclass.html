@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Masterclass: Commercial Contracting, Deposits &amp; Scope Control | GlobalBizKit</title>
   <meta name="description" content="Executive masterclass for South African and global service businesses covering 50% deposit structures, revision caps, ownership transfer, worked ZAR cash-flow numbers, and downloadable checklists with Harvard references." />
-  <link rel="canonical" href="https://www.globalbiztoolkit.com/academy/masterclass.html" />
+  <link rel="canonical" href="https://globalbiztoolkit.com/academy/masterclass.html" />
   <style>
     :root {
       --navy:#0f172a; --slate:#334155; --muted:#64748b; --blue:#2563eb; --blue-dark:#1d4ed8;
@@ -61,6 +61,7 @@
       main { padding:0; max-width:100%; }
       .hero, .module { border:1px solid #cbd5e1; box-shadow:none; break-inside:avoid; }
     }
+      @media (max-width:640px) { table { display:block; overflow-x:auto; } }
   </style>
 </head>
 <body>
@@ -228,6 +229,7 @@
       <p class="ref-entry">Republic of South Africa (2008) <em>Consumer Protection Act 68 of 2008</em>. Pretoria: Government Printer.</p>
       <p class="ref-entry">South African Institute of Chartered Accountants (2026) <em>Small and Medium Practices: Cash Flow and Engagement Management Guidance</em>. Johannesburg: SAICA.</p>
     </section>
+    <div data-gbi-card="masterclass"></div>
   </main>
 
   <div class="toast" id="toast">Checklist downloaded</div>
@@ -289,7 +291,7 @@
         "------------------------------------------------------------------",
         ...CHECKLIST_ITEMS.map((item, i) => `[${checked[i] ? "x" : " "}] ${i + 1}. ${item}`),
         "",
-        "Generated from https://www.globalbiztoolkit.com/academy/masterclass.html"
+        "Generated from https://globalbiztoolkit.com/academy/masterclass.html"
       ];
       const blob = new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" });
       const url = URL.createObjectURL(blob);
@@ -305,6 +307,7 @@
 
     renderChecklist();
   </script>
+<script src="/js/gbk-site.js" defer></script>
 </body>
 </html>
 

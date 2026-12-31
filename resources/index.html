@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Business Resource Library | GlobalBizKit</title>
   <meta name="description" content="Download genuinely usable business plan templates, cash flow spreadsheets, budgeting sheets, P&amp;L templates, SWOT worksheets, risk registers, SOPs, tender checklists, and HR onboarding packs." />
-  <link rel="canonical" href="https://globalbiztoolkit.com/resources/index.html" />
+  <link rel="canonical" href="https://globalbiztoolkit.com/resources/" />
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -71,6 +71,7 @@
     footer a { color:var(--slate); text-decoration:none; }
     footer a:hover { color:var(--blue); }
     .muted { color:var(--muted); font-size:0.84rem; }
+    @media (max-width:760px) { header { position:static; } }
   </style>
 </head>
 <body>
@@ -106,7 +107,7 @@
       <aside class="upgrade-card">
         <div style="font-size:0.76rem;font-weight:700;color:#bfdbfe;text-transform:uppercase;">Complete Editable Suite</div>
         <h2>Need Full Formula-Driven Workbooks?</h2>
-        <p>Upgrade to the <strong>GlobalBizKit Business-in-a-Box</strong> for <strong>R399 once-off</strong> (no subscription) — full Excel dashboards, P&amp;L models, customer databases, and instruction manual.</p>
+        <p>Upgrade to the <strong>GlobalBizKit Business-in-a-Box</strong> for <strong>R399 once-off</strong> (no subscription) — a finance dashboard, cash flow, budget, customer list, business documents, a business plan and marketing plans.</p>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <a class="btn btn-secondary btn-sm" style="color:var(--navy);" href="../shop.html#business-in-a-box">View Business-in-a-Box</a>
           <a class="btn btn-sm" style="background:rgba(255,255,255,0.16);color:#fff;border-color:rgba(255,255,255,0.3);" href="../academy/index.html">Open Academy</a>
@@ -126,6 +127,7 @@
     </div>
 
     <section class="grid" id="resGrid" aria-label="Downloadable business resources"></section>
+    <div data-gbi-card="resources"></div>
   </main>
 
   <footer>
@@ -236,6 +238,7 @@
 
     render();
   </script>
+<script src="/js/gbk-site.js" defer></script>
 </body>
 </html>
 

@@ -7,7 +7,7 @@
   <meta name="description" content="Create, manage, and export client invoices, quotations, credit notes, statements, and reminders backed by Supabase for GlobalBizKit." />
   <meta name="gbk-supabase-url" content="https://jpykiffkzuyvdjmdcttb.supabase.co" />
   <meta name="gbk-supabase-anon-key" content="" />
-  <link rel="canonical" href="https://www.globalbiztoolkit.com/invoice-studio.html" />
+  <link rel="canonical" href="https://globalbiztoolkit.com/invoice-studio.html" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -132,6 +132,7 @@
       .doc.tpl-classic .doc-head { margin:0 0 16px; padding:14px 16px; }
     }
   </style>
+  <script src="/js/gbk-auth.js"></script>
 </head>
 <body>
   <header>
@@ -174,8 +175,10 @@
       </div>
       <div style="margin-top:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
         <button type="button" class="link-btn" id="forgotPwBtn">Forgot password?</button>
-        <span class="note-muted" style="margin:0;">Min. 6 characters for new accounts</span>
+        <button type="button" class="link-btn" id="resendBtn">Send my confirmation email again</button>
       </div>
+      <p class="note-muted" style="margin:8px 0 0;">New passwords need at least 6 characters.</p>
+      <details class="auth-help"><summary>Forgot which email you used?</summary><p>Your email address is your username. Search your inbox for "GlobalBizKit" to see which one you signed up with. Still stuck? <a href="/contact.html">Contact us</a> with your name and business name.</p></details>
     </section>
 
     <div id="authModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="authHeading" aria-hidden="true">
@@ -713,14 +716,13 @@
       if (!sb || !currentUser?.id) { renderEntitlementUI(); return; }
       try {
         const [{ data: ent }, { data: prof }] = await Promise.all([
-          sb.from("user_entitlements").select("plan,has_business_in_a_box,signed_download_url").eq("user_id", currentUser.id).maybeSingle(),
+          sb.from("user_entitlements").select("*").eq("user_id", currentUser.id).maybeSingle(),
           sb.from("profiles").select("plan_tier").eq("id", currentUser.id).maybeSingle()
         ]);
-        const tierFromEnt = String(ent?.plan || "").toLowerCase();
-        const tierFromProf = String(prof?.plan_tier || "").toLowerCase();
-        entitlement.plan = ["pro", "business"].includes(tierFromEnt)
-          ? tierFromEnt
-          : (["pro", "business"].includes(tierFromProf) ? tierFromProf : "free");
+        // Paid Pro is stored as "growing_pro" and lasts until current_period_end
+        const paidUp = !ent?.current_period_end || new Date(ent.current_period_end) > new Date();
+        const tiers = [paidUp ? ent?.plan : "", prof?.plan_tier].map(t => String(t || "").toLowerCase());
+        entitlement.plan = tiers.includes("business") ? "business" : tiers.some(t => t === "pro" || t === "growing_pro") ? "pro" : "free";
         entitlement.hasBusinessInABox = Boolean(ent?.has_business_in_a_box);
         entitlement.downloadUrl = ent?.signed_download_url || "";
       } catch (_) {}
@@ -1118,18 +1120,18 @@
       const password = document.getElementById("authPassword").value;
       if (!email || !password) return toast("Please enter both email and password.", "err");
       if (mode === "signup" && password.length < 6) return toast("Password must be at least 6 characters.", "err");
-      const res = mode === "signin" ? await sb.auth.signInWithPassword({ email, password }) : await sb.auth.signUp({ email, password });
-      if (res.error) return toast(res.error.message, "err");
+      const res = mode === "signin" ? await sb.auth.signInWithPassword({ email, password }) : await sb.auth.signUp({ email, password, options: { emailRedirectTo: `${window.location.origin}/invoice-studio.html` } });
+      if (res.error) return toast(gbkAuthText(res.error), "err");
       if (res.data?.session?.user) { applyAuthState(res.data.session.user); toast("✓ Signed in.", "ok", true); }
-      else toast("Check your email to confirm your account, then sign in.", "ok");
+      else toast(GBK_CHECK_EMAIL, "ok", true);
     }
 
     async function handlePasswordReset() {
       if (!sb && !initSupabase()) return;
       const email = document.getElementById("authEmail").value.trim();
       if (!email) return toast("Enter your email address first to reset your password.", "err");
-      const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: window.location.href.split("?")[0] });
-      toast(error ? error.message : "✓ Password reset email sent.", error ? "err" : "ok");
+      const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/portal/` });
+      toast(error ? gbkAuthText(error) : "If this email has an account, we have sent a link to choose a new password. Check your spam folder too.", error ? "err" : "ok", true);
     }
 
     async function saveDocument({ advanceAfterSave = false } = {}) {
@@ -1231,6 +1233,7 @@
     document.getElementById("signInBtn").addEventListener("click", () => handleAuth("signin"));
     document.getElementById("signUpBtn").addEventListener("click", () => handleAuth("signup"));
     document.getElementById("forgotPwBtn").addEventListener("click", handlePasswordReset);
+    document.getElementById("resendBtn").addEventListener("click", () => { if (sb || initSupabase()) gbkResend(sb, document.getElementById("authEmail").value, `${window.location.origin}/invoice-studio.html`, (t, k) => toast(t, k, true)); });
     document.getElementById("signOutBtn").addEventListener("click", () => sb?.auth.signOut());
     document.getElementById("togglePwBtn").addEventListener("click", () => {
       const pw = document.getElementById("authPassword"); const btn = document.getElementById("togglePwBtn");

@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Freight Dispatch: Loads, Drivers and Delivery Papers | GlobalBizKit</title>
+  <meta name="description" content="Keep your loads, customers, drivers, trucks and delivery papers in one place, and see what each trip earns." />
+  <meta name="theme-color" content="#2563eb" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="/logo.png" />
+  <link rel="canonical" href="https://globalbiztoolkit.com/freight/dispatch.html" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root { --navy:#0f172a; --slate:#334155; --muted:#5b6b82; --blue:#2563eb; --blue-dark:#1d4ed8; --blue-soft:#eff6ff; --bg:#f8fafc; --border:#dbe3ed; --ok:#166534; --err:#991b1b; }
+    * { box-sizing:border-box; } [hidden] { display:none !important; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,Arial,sans-serif; background:var(--bg); color:var(--navy); line-height:1.5; }
+    header { background:#fff; border-bottom:1px solid var(--border); }
+    .nav { max-width:1240px; margin:0 auto; padding:12px 20px; display:flex; justify-content:space-between; align-items:center; gap:8px 16px; flex-wrap:wrap; }
+    .brand { display:inline-flex; align-items:center; gap:10px; text-decoration:none; color:var(--navy); font-weight:800; } .brand img { width:32px; height:32px; object-fit:contain; } .brand b { color:var(--blue); }
+    .links { display:flex; gap:4px; flex-wrap:wrap; margin:0 -8px; } .links a { text-decoration:none; color:var(--slate); font-weight:600; font-size:.9rem; padding:9px 8px; }
+    main { max-width:1240px; margin:0 auto; padding:24px 20px 72px; }
+    h1 { font-size:clamp(1.6rem,5vw,2.1rem); line-height:1.15; margin:0; letter-spacing:-.02em; } h2 { font-size:1.2rem; margin:0; } h3 { font-size:1rem; margin:0; }
+    .top { display:flex; justify-content:space-between; align-items:center; gap:14px; flex-wrap:wrap; margin-bottom:18px; } .muted { color:var(--muted); font-size:.9rem; }
+    .btn { display:inline-flex; align-items:center; justify-content:center; min-height:46px; padding:9px 16px; border-radius:10px; border:1px solid #cbd5e1; background:#fff; color:var(--navy); font:inherit; font-weight:700; font-size:.94rem; text-decoration:none; cursor:pointer; }
+    .btn.main { background:var(--blue); border-color:var(--blue); color:#fff; } .btn.main:hover { background:var(--blue-dark); } .btn.small { min-height:42px; padding:6px 12px; font-size:.88rem; } .btn.del { color:var(--err); } .btn:disabled { opacity:.6; }
+    :focus-visible { outline:3px solid #93c5fd; outline-offset:1px; }
+    .sums { display:grid; grid-template-columns:repeat(4,1fr); background:#fff; border:1px solid var(--border); border-radius:14px; margin-bottom:20px; } .sums div { padding:14px 16px; border-left:1px solid var(--border); min-width:0; } .sums div:first-child { border-left:0; }
+    .sums strong { display:block; font-size:1.3rem; line-height:1.2; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; } .sums span { font-size:.86rem; color:var(--muted); }
+    @media (max-width:760px) { .sums { grid-template-columns:1fr 1fr; } .sums div:nth-child(odd) { border-left:0; } .sums div:nth-child(n+3) { border-top:1px solid var(--border); } }
+    .tabs { display:flex; gap:6px; overflow-x:auto; margin:0 -20px 16px; padding:2px 20px; } .tabs button { flex:none; min-height:44px; padding:8px 15px; border-radius:999px; border:1px solid #cbd5e1; background:#fff; font:inherit; font-weight:700; font-size:.9rem; color:var(--slate); cursor:pointer; } .tabs button[aria-pressed=true] { background:var(--navy); border-color:var(--navy); color:#fff; }
+    .board { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr)); gap:14px; }
+    .load { background:#fff; border:1px solid var(--border); border-radius:14px; padding:16px; display:flex; flex-direction:column; gap:10px; min-width:0; } .load .row { display:flex; justify-content:space-between; gap:10px; align-items:flex-start; }
+    .route { font-weight:700; font-size:1.05rem; overflow-wrap:anywhere; } .meta { margin:0; color:var(--slate); font-size:.92rem; overflow-wrap:anywhere; }
+    .pill { flex:none; font-size:.8rem; font-weight:700; padding:3px 10px; border-radius:999px; background:#e2e8f0; color:#1e293b; } .pill.on_road { background:#dbeafe; color:#1e40af; } .pill.delivered { background:#fef3c7; color:#854d0e; } .pill.invoiced { background:#ede9fe; color:#5b21b6; } .pill.paid { background:#dcfce7; color:#166534; } .pill.cancelled { background:#fee2e2; color:#991b1b; }
+    .cash { display:flex; gap:18px; font-variant-numeric:tabular-nums; } .cash strong { display:block; } .cash .bad { color:var(--err); } .warn { margin:0; font-size:.9rem; font-weight:600; color:#854d0e; }
+    .acts { display:flex; gap:8px; flex-wrap:wrap; margin-top:auto; }
+    .empty, .gate { background:#fff; border:1px solid var(--border); border-radius:14px; padding:26px 22px; max-width:620px; } .gate p, .empty p { color:var(--slate); }
+    .list { background:#fff; border:1px solid var(--border); border-radius:14px; max-width:720px; } .list div { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:12px 16px; border-top:1px solid var(--border); } .list div:first-child { border-top:0; } .list a { color:var(--blue-dark); }
+    dialog { width:min(660px,100%); max-width:100%; max-height:100dvh; margin:auto; border:0; border-radius:16px; padding:0; color:inherit; } dialog::backdrop { background:rgba(15,23,42,.55); } @media (max-width:700px) { dialog { width:100%; height:100dvh; border-radius:0; } }
+    dialog form { padding:20px; display:grid; gap:18px; } fieldset { border:0; padding:0; margin:0; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr)); gap:12px; min-width:0; } legend { font-weight:800; padding:0; margin-bottom:8px; }
+    label { font-size:.87rem; font-weight:700; color:var(--slate); } input, select, textarea { display:block; width:100%; min-height:46px; margin-top:4px; padding:10px 12px; border:1px solid #cbd5e1; border-radius:10px; background:#fff; color:var(--navy); font:inherit; font-size:16px; font-weight:400; }
+    .upd label.tick input { width:20px; min-height:20px; height:20px; margin:1px 0 0; padding:0; }
+    .foot { position:sticky; bottom:0; background:#fff; padding:12px 0 0; border-top:1px solid var(--border); display:flex; gap:10px; flex-wrap:wrap; } .foot .main { flex:1; }
+    .err { color:var(--err); font-weight:600; margin:0; } .err:empty { display:none; }
+    .plan { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr)); gap:18px 36px; max-width:none; } .plan ul { margin:12px 0 0; padding-left:20px; color:var(--slate); } .plan li { margin:6px 0; }
+    .price { font-size:2.1rem; font-weight:800; line-height:1.1; } .cycle { display:flex; gap:8px; margin:0 0 14px; } .cycle button { flex:1; min-height:44px; border:1px solid #cbd5e1; border-radius:10px; background:#fff; font:inherit; font-weight:700; cursor:pointer; } .cycle button[aria-pressed=true] { background:var(--navy); color:#fff; }
+    .note { background:#fffbeb; border:1px solid #fde68a; color:#713f12; border-radius:12px; padding:12px 16px; margin:0 0 16px; display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; font-weight:600; }
+    .alerts { list-style:none; margin:0 0 18px; padding:0; background:#fff; border:1px solid var(--border); border-radius:14px; } .alerts li { padding:11px 16px; border-top:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; gap:12px; } .alerts li:first-child { border-top:0; }
+    .days { max-width:760px; } .days h3 { margin:18px 0 8px; } .days .list { max-width:none; } .clash { color:var(--err); font-weight:600; }
+    .money { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr)); gap:16px; margin-top:14px; } .money .list { max-width:none; } .money .list h3 { padding:14px 16px; } .money .list div:first-of-type { border-top:1px solid var(--border); }
+    .sheet { display:none; } @media print { body > *:not(.sheet) { display:none !important; } .sheet { display:block; padding:10mm; font-size:12pt; } .sheet table { width:100%; border-collapse:collapse; margin:14px 0; } .sheet th, .sheet td { border:1px solid #555; padding:9px; text-align:left; vertical-align:top; } .sheet th { width:34%; } }
+    #toast { position:fixed; left:16px; right:16px; bottom:16px; max-width:480px; margin:auto; padding:13px 16px; border-radius:12px; background:var(--navy); color:#fff; font-weight:600; z-index:90; }
+  </style>
+</head>
+<body>
+  <header><div class="nav">
+    <a class="brand" href="/index.html"><img src="/logo.png" alt="" /><span>Global<b>BizKit</b></span></a>
+    <nav class="links" aria-label="Main"><a href="/freight/">Trip cost calculator</a><a href="/portal/">Portal</a><a href="/contact.html">Contact</a></nav>
+  </div></header>
+  <main>
+    <div class="top"><h1>Freight Dispatch</h1><button class="btn main" id="newLoad" hidden>Add a load</button></div>
+    <section class="gate" id="gate"><h2 id="gateTitle">One moment…</h2><p id="gateText">Opening your loads.</p></section>
+    <section class="gate plan" id="plan" hidden>
+      <div>
+        <h2>Run your loads from your phone</h2>
+        <p>Freight Dispatch is for truck owners and dispatchers who are tired of losing papers, dates and money in WhatsApp.</p>
+        <ul>
+          <li>Every load from booked to paid</li>
+          <li>A schedule that warns you when a driver or truck is booked twice</li>
+          <li>Send the trip to your driver on WhatsApp</li>
+          <li>Photos of delivery papers, and trip sheets to print and sign</li>
+          <li>Late payments, with a reminder ready to send</li>
+          <li>Profit for each customer and truck, every month</li>
+          <li>A warning before licence discs and driver permits expire</li>
+        </ul>
+        <p><a class="btn" href="/freight/dispatch.html?demo=1">See it with example loads</a></p>
+      </div>
+      <div>
+        <div class="cycle" role="group" aria-label="How often you pay"><button type="button" data-cycle="monthly" aria-pressed="true">Monthly</button><button type="button" data-cycle="annual" aria-pressed="false">Yearly</button></div>
+        <div class="price" id="planPrice"></div>
+        <p class="muted" id="planNote"></p>
+        <p class="err" id="planErr" role="alert"></p>
+        <button class="btn main" id="subscribe" style="width:100%;" hidden></button>
+        <div id="soon" hidden>
+          <p><strong>Card payments open soon.</strong> Leave your email and we will tell you the day it opens.</p>
+          <form data-updates="freight-waitlist" data-thanks="Thank you. We will email you when Freight Dispatch opens." class="upd">
+            <label>Email address<input name="email" type="email" autocomplete="email" required placeholder="you@example.co.za" /></label>
+            <input name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="trap" />
+            <label class="tick"><input name="consent" type="checkbox" required /> <span>Email me about Freight Dispatch. <a href="/privacy.html">Privacy</a></span></label>
+            <button class="btn main" type="submit">Tell me when it opens</button><p role="status" class="form-msg"></p>
+          </form>
+        </div>
+        <p class="muted" id="signinLine">Already a member? <a href="/portal/?next=/freight/dispatch.html">Sign in</a></p>
+      </div>
+    </section>
+    <div id="app" hidden>
+      <p class="note" id="note" hidden><span id="noteText"></span><a class="btn small" id="noteLink" href="#"></a></p>
+      <ul class="alerts" id="alerts" hidden></ul>
+      <div class="sums" id="sums"></div>
+      <div class="tabs" id="tabs" role="group" aria-label="Show"></div>
+      <section class="board" id="board"></section>
+      <section id="people" hidden></section>
+      <p class="muted" style="margin-top:24px;"><button class="btn small" id="csv">Download my loads</button> <button class="btn small" id="manage" hidden>Change card or cancel</button></p>
+      <div data-gbi-card="freight-invoice" data-title="Turn Completed Deliveries Into Professional Invoices." data-text="Press &quot;Copy for invoice&quot; on a delivered load, then paste it into a new invoice in GetBetterInvoices. The two products are not linked, so nothing is sent by itself."></div>
+    </div>
+  </main>
+
+  <dialog id="loadBox" aria-labelledby="loadTitle"><form id="loadForm" novalidate>
+    <h2 id="loadTitle">Add a load</h2>
+    <fieldset><legend>The trip</legend>
+      <label>Pick up from<input name="pickup" maxlength="160" placeholder="City Deep, Johannesburg" /></label>
+      <label>Deliver to<input name="dropoff" maxlength="160" placeholder="Durban harbour" /></label>
+      <label>Pick-up date<input name="pickup_on" type="date" /></label>
+      <label>Delivery date<input name="deliver_on" type="date" /></label>
+      <label>Load number<input name="ref" maxlength="40" /></label>
+      <label>Status<select name="status"></select></label>
+    </fieldset>
+    <fieldset><legend>Who</legend>
+      <label>Customer<select name="customer_id" data-kind="customer"></select></label>
+      <label>Driver<select name="driver_id" data-kind="driver"></select></label>
+      <label>Truck<select name="truck_id" data-kind="truck"></select></label>
+    </fieldset>
+    <fieldset><legend>Money</legend>
+      <label>Currency<select name="currency"><option value="ZAR">Rand (R)</option><option value="USD">US dollar ($)</option><option value="GBP">Pound (£)</option><option value="EUR">Euro (€)</option></select></label>
+      <label>Price to the customer<input name="price" type="number" inputmode="decimal" min="0" step="any" /></label>
+      <label>Fuel<input name="fuel" type="number" inputmode="decimal" min="0" step="any" /></label>
+      <label>Tolls<input name="tolls" type="number" inputmode="decimal" min="0" step="any" /></label>
+      <label>Driver pay<input name="driver_cost" type="number" inputmode="decimal" min="0" step="any" /></label>
+      <label>Other costs<input name="other_cost" type="number" inputmode="decimal" min="0" step="any" /></label>
+      <label>Distance<input name="distance" type="number" inputmode="decimal" min="0" step="any" /></label>
+      <label>Distance in<select name="unit"><option value="km">Kilometres</option><option value="mi">Miles</option></select></label>
+    </fieldset>
+    <p class="meta" id="profit" role="status"></p>
+    <fieldset><legend>Extra</legend>
+      <label>Invoice number<input name="invoice_no" maxlength="60" /></label>
+      <label>Customer must pay by<input name="pay_by" type="date" /></label>
+      <label>Notes<textarea name="notes" rows="2" maxlength="1000"></textarea></label>
+    </fieldset>
+    <p class="err" id="loadErr" role="alert"></p>
+    <div class="foot"><button class="btn main" type="submit">Save load</button><button class="btn" type="button" data-close>Close</button><button class="btn del" type="button" id="delLoad">Delete</button></div>
+  </form></dialog>
+
+  <dialog id="personBox" aria-labelledby="personTitle"><form id="personForm" novalidate>
+    <h2 id="personTitle"></h2>
+    <label><span id="personLabel"></span><input name="name" maxlength="120" /></label>
+    <label id="phoneRow">Phone, for calls and WhatsApp (optional)<input name="phone" type="tel" maxlength="40" /></label>
+    <fieldset id="docRow"><label>Paper to watch (optional)<input name="doc_name" maxlength="60" /></label><label>Expires on<input name="doc_expires" type="date" /></label></fieldset>
+    <p class="err" id="personErr" role="alert"></p>
+    <div class="foot"><button class="btn main" type="submit">Save</button><button class="btn" type="button" data-close>Close</button></div>
+  </form></dialog>
+  <input type="file" id="paperFile" accept="image/jpeg,image/png,image/webp,application/pdf" hidden />
+  <div class="sheet" id="sheet"></div>
+  <div id="toast" role="status" hidden></div>
+
+  <script src="/js/gbk-config.js"></script>
+  <script src="/js/gbk-site.js" defer></script>
+  <script>
+  (() => {
+    const $ = (id) => document.getElementById(id), esc = (v) => String(v ?? "").replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    const STATUS = { booked: "Booked", on_road: "On the road", delivered: "Delivered", invoiced: "Invoiced", paid: "Paid", cancelled: "Cancelled" };
+    const NEXT = { booked: ["on_road", "Truck has left"], on_road: ["delivered", "Mark delivered"], delivered: ["invoiced", "Mark invoiced"], invoiced: ["paid", "Mark paid"] };
+    const KIND = { customer: ["customer", "Customers"], driver: ["driver", "Drivers"], truck: ["truck", "Trucks"] };
+    const SYM = { ZAR: "R", USD: "$", GBP: "£", EUR: "€" }, MONEY = ["price", "fuel", "tolls", "driver_cost", "other_cost"];
+    const cfg = window.GBK_CONFIG || {};
+    const sb = window.supabase?.createClient && cfg.supabaseAnonKey ? window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey) : null;
+    const demo = new URLSearchParams(location.search).has("demo");
+    const iso = (d) => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10), today = () => iso(new Date()), plus = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return iso(d); };
+    // Example mode: made-up loads that live only on this page
+    const EXAMPLE = {
+      freight_contacts: [{ id: "c1", kind: "customer", name: "Example Foods", phone: "000 000 0001" }, { id: "c2", kind: "customer", name: "Example Hardware", phone: "000 000 0002" }, { id: "d1", kind: "driver", name: "Driver A", phone: "000 000 0003", doc_name: "Driver permit", doc_expires: plus(18) }, { id: "d2", kind: "driver", name: "Driver B", phone: "000 000 0004" }, { id: "t1", kind: "truck", name: "Truck 1", doc_name: "Licence disc", doc_expires: plus(-3) }, { id: "t2", kind: "truck", name: "Truck 2" }],
+      freight_loads: [
+        ["LOAD-006", "booked", "c2", "d1", "t1", "Pretoria", "Polokwane", 2, 3, 280, 9800, 3100, 240, 900, 1300], ["LOAD-005", "booked", "c1", "d1", "t2", "Johannesburg", "Durban", 1, 2, 570, 21500, 7600, 620, 1800, 2900], ["LOAD-004", "on_road", "c1", "d2", "t2", "Cape Town", "Gqeberha", -1, 0, 750, 26800, 9900, 310, 2100, 3600],
+        ["LOAD-003", "delivered", "c2", "d1", "t1", "Johannesburg", "Mbombela", -4, -3, 340, 12400, 4200, 380, 1000, 1700], ["LOAD-002", "invoiced", "c2", "d2", "t2", "Durban", "Johannesburg", -20, -19, 570, 18900, 7600, 620, 1800, 2900], ["LOAD-001", "paid", "c1", "d1", "t1", "Pretoria", "Bloemfontein", -26, -25, 460, 15200, 5700, 450, 1200, 2100]
+      ].map(([ref, status, customer_id, driver_id, truck_id, pickup, dropoff, a, b, distance, price, fuel, tolls, driver_cost, other_cost], i) => ({ id: "l" + i, ref, status, customer_id, driver_id, truck_id, pickup, dropoff, pickup_on: plus(a), deliver_on: plus(b), distance, unit: "km", currency: "ZAR", price, fuel, tolls, driver_cost, other_cost, pay_by: status === "invoiced" ? plus(-5) : null, papers_path: ["invoiced", "paid"].includes(status) ? "example" : null }))
+    };
+    const demoClient = () => ({
+      from: (t) => { let op, row, id, one; const c = { select: () => c, order: () => c, insert: (r) => (op = "add", row = r, c), update: (r) => (op = "set", row = r, c), delete: () => (op = "del", c), eq: (_, v) => (id = v, c), single: () => (one = true, c), then: (ok) => {
+        let list = EXAMPLE[t], out = list;
+        if (op === "add") { out = [{ id: crypto.randomUUID?.() || String(Math.random()), ...row }]; EXAMPLE[t] = [...out, ...list]; }
+        if (op === "set") { EXAMPLE[t] = list.map((r) => r.id === id ? { ...r, ...row } : r); out = EXAMPLE[t].filter((r) => r.id === id); }
+        if (op === "del") { EXAMPLE[t] = list.filter((r) => r.id !== id); out = []; }
+        return Promise.resolve({ data: one ? out[0] : [...out], error: null }).then(ok);
+      } }; return c; },
+      storage: { from: () => ({ upload: async () => ({ error: null }), remove: async () => ({ error: null }), createSignedUrl: async () => ({ error: true }) }) }
+    });
+    const db = demo ? demoClient() : sb;
+    let user = null, loads = [], people = [], view = "open", editing = null, addingKind = "", addingFor = null, paperFor = null;
+
+    const money = (v, c) => (v < 0 ? "-" : "") + SYM[c] + Math.abs(v).toLocaleString("en-US", { maximumFractionDigits: 2, minimumFractionDigits: Number.isInteger(+(+v).toFixed(2)) ? 0 : 2 }).replace(/,/g, c === "ZAR" ? " " : ",");
+    const cost = (l) => MONEY.slice(1).reduce((t, k) => t + (Number(l[k]) || 0), 0), left = (l) => (Number(l.price) || 0) - cost(l);
+    const who = (id) => people.find((p) => p.id === id);
+    const day = (d) => d ? new Date(d + "T12:00:00").toLocaleDateString("en-ZA", { day: "numeric", month: "short", year: "numeric" }) : "";
+    const total = (list, fn) => { const t = {}; list.forEach((l) => { t[l.currency] = (t[l.currency] || 0) + fn(l); }); return Object.entries(t).map(([c, v]) => money(v, c)).join(" + ") || "0"; };
+    const toast = (t) => { $("toast").textContent = t; $("toast").hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { $("toast").hidden = true; }, 4000); };
+    const problem = (e) => /fetch|network/i.test(e?.message || "") ? "Could not reach the server. Check your internet and try again." : e?.code === "42501" ? "Your plan has ended. Renew it to add or change loads." : "That did not save. Please try again.";
+    function show(id) { ["gate", "plan", "app"].forEach((x) => { $(x).hidden = x !== id; }); $("newLoad").hidden = id !== "app"; }
+    function gate(title, text) { $("gateTitle").textContent = title; $("gateText").textContent = text; show("gate"); }
+
+    // ---- the subscription
+    const PRICE = { monthly: ["R299", "a month", "Renews every month until you cancel."], annual: ["R2 990", "a year", "That is R598 less than paying monthly. Renews every year until you cancel."] };
+    let cycle = "monthly", canPay = {};
+    function drawPlan() {
+      const [p, per, note] = PRICE[cycle], open = cycle === "annual" ? canPay.freightAnnual : canPay.freight;
+      $("planPrice").innerHTML = `${p} <span style="font-size:1rem;font-weight:600;">${per}</span>`; $("planNote").textContent = note;
+      $("subscribe").textContent = user ? "Subscribe with Paystack" : "Create an account to subscribe"; $("subscribe").hidden = !open; $("soon").hidden = Boolean(open); $("signinLine").hidden = Boolean(user);
+      document.querySelectorAll("[data-cycle]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.cycle === cycle));
+    }
+    async function plan() { show("plan"); drawPlan(); canPay = await fetch("/api/paystack/initialize").then((r) => r.json()).catch(() => ({})); drawPlan(); }
+    async function call(path, body) {
+      const { data } = await sb.auth.getSession();
+      const r = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${data?.session?.access_token || ""}` }, body: JSON.stringify(body || {}) });
+      const out = await r.json().catch(() => ({})); if (!r.ok) throw new Error(out.error || "Something went wrong. Please try again."); return out;
+    }
+    $("subscribe").addEventListener("click", async () => {
+      if (!user) { location.href = "/portal/?next=/freight/dispatch.html"; return; }
+      $("subscribe").disabled = true; $("planErr").textContent = "";
+      try { location.href = (await call("/api/paystack/initialize", { plan: "freight_pro", billingCycle: cycle })).authorization_url; }
+      catch (err) { $("planErr").textContent = err instanceof TypeError ? "Could not reach the server. Please try again." : err.message; $("subscribe").disabled = false; }
+    });
+    $("manage").addEventListener("click", async () => { try { location.href = (await call("/api/paystack/manage?product=freight")).url; } catch (err) { toast(err instanceof TypeError ? "Could not reach the server. Please try again." : err.message); } });
+
+    async function open(u, tries = 0) {
+      if (u?.id === user?.id && u && !tries) return;
+      user = u;
+      if (!u) return plan();
+      const [a, b, c] = await Promise.all([db.from("freight_loads").select("*").order("created_at", { ascending: false }), db.from("freight_contacts").select("*").order("name"), demo ? { data: null } : sb.from("product_access").select("*").eq("user_id", u.id).eq("product", "freight").maybeSingle()]);
+      const failed = a.error || b.error || c.error;
+      if (failed) {
+        user = null;
+        return /PGRST205|42P01/.test(failed.code || "") ? plan() : gate("We could not open your loads", "Check your internet and open this page again.");
+      }
+      const access = c.data, until = access?.current_period_end ? new Date(access.current_period_end) : null, paid = demo || (until && until > new Date());
+      if (!paid && new URLSearchParams(location.search).get("paid") && tries < 10) {
+        gate("Thank you. Opening your account…", "Your payment is being confirmed. This can take up to a minute."); setTimeout(() => open(u, tries + 1), 4000); return;
+      }
+      loads = a.data; people = b.data;
+      if (!paid && !loads.length && !people.length) return plan();
+      const nice = until?.toLocaleDateString("en-ZA", { day: "numeric", month: "long", year: "numeric" });
+      const say = demo ? ["This is an example. The loads are made up, and nothing you change is saved.", "Get Freight Dispatch", "/freight/dispatch.html"] : !paid ? ["Your plan has ended. You can still see, download and delete your loads.", "Renew", "#renew"] : access.status === "attention" ? [`Your last payment did not go through. Update your card before ${nice}.`, "", ""] : access.status === "cancelled" ? [`Your renewal is cancelled. You can use Freight Dispatch until ${nice}.`, "", ""] : null;
+      $("note").hidden = !say; if (say) { $("noteText").textContent = say[0]; $("noteLink").textContent = say[1]; $("noteLink").href = say[2]; $("noteLink").hidden = !say[1]; }
+      $("manage").hidden = demo || !access?.subscription_code;
+      show("app"); draw();
+      let trip = null; try { trip = JSON.parse(sessionStorage.getItem("gbk_trip") || "null"); if (paid) sessionStorage.removeItem("gbk_trip"); } catch {}
+      if (trip && paid && !demo) edit(null, trip);
+    }
+    $("noteLink").addEventListener("click", (e) => { if ($("noteLink").getAttribute("href") === "#renew") { e.preventDefault(); plan(); } });
+
+    function draw() {
+      const live = loads.filter((l) => l.status !== "cancelled"), on = (s) => live.filter((l) => l.status === s);
+      const noPapers = live.filter((l) => ["delivered", "invoiced"].includes(l.status) && !l.papers_path);
+      $("sums").innerHTML = [[on("on_road").length, "on the road"], [noPapers.length, "missing delivery papers"], [total(on("delivered"), (l) => +l.price || 0), "to invoice"], [total(on("invoiced"), (l) => +l.price || 0), "waiting to be paid"]].map(([v, t]) => `<div><strong>${esc(v)}</strong><span>${t}</span></div>`).join("");
+      const openLoads = live.filter((l) => l.status !== "paid");
+      drawAlerts(live);
+      const tabs = [["open", `Open (${openLoads.length})`], ["x:schedule", "Schedule"], ["x:money", "Money"], ...Object.entries(STATUS).map(([k, n]) => [k, `${n} (${loads.filter((l) => l.status === k).length})`]), ...Object.entries(KIND).map(([k, n]) => ["p:" + k, n[1]])];
+      $("tabs").innerHTML = tabs.map(([k, n]) => `<button data-view="${k}" aria-pressed="${k === view}">${esc(n)}</button>`).join("");
+      const other = view.includes(":"), contacts = view.startsWith("p:"); $("people").hidden = !other; $("board").hidden = other;
+      if (view === "x:schedule") return drawSchedule(live);
+      if (view === "x:money") return drawMoney(live);
+      if (contacts) return drawPeople(view.slice(2));
+      const list = view === "open" ? openLoads : loads.filter((l) => l.status === view);
+      $("board").innerHTML = list.length ? list.map(card).join("") : loads.length ? '<div class="empty"><p style="margin:0">No loads here.</p></div>' : '<div class="empty"><h2>Add your first load</h2><p>Put in where it goes, the price and what the trip costs you. You can add the driver and papers later.</p><button class="btn main" data-new>Add a load</button></div>';
+    }
+    // ---- things that need attention
+    const late = (l) => l.status === "invoiced" && l.pay_by && l.pay_by < today();
+    const daysTo = (d) => Math.round((new Date(d + "T12:00:00") - new Date(today() + "T12:00:00")) / 864e5), days = (n) => `${n} day${n === 1 ? "" : "s"}`;
+    function drawAlerts(live) {
+      const list = [];
+      live.filter(late).forEach((l) => list.push([`${l.ref}: ${money(+l.price || 0, l.currency)} is ${days(-daysTo(l.pay_by))} late${who(l.customer_id) ? " from " + who(l.customer_id).name : ""}`, `<button class="btn small" data-remind="${l.id}">Send reminder</button>`]));
+      people.filter((p) => p.doc_expires && daysTo(p.doc_expires) <= 30).forEach((p) => { const n = daysTo(p.doc_expires); list.push([`${p.name}: ${p.doc_name || "paper"} ${n < 0 ? "expired " + days(-n) + " ago" : n === 0 ? "expires today" : "expires in " + days(n)}`, `<button class="btn small" data-edit-person="${p.id}">Update</button>`]); });
+      $("alerts").hidden = !list.length; $("alerts").innerHTML = list.map(([t, b]) => `<li><span>${esc(t)}</span>${b}</li>`).join("");
+    }
+    // ---- schedule: the next two weeks, with double bookings
+    function clashes(l, live) {
+      if (!l.pickup_on || !["booked", "on_road"].includes(l.status)) return "";
+      const end = (x) => x.deliver_on || x.pickup_on, hit = (k) => l[k] && live.find((o) => o.id !== l.id && o[k] === l[k] && ["booked", "on_road"].includes(o.status) && o.pickup_on && o.pickup_on <= end(l) && end(o) >= l.pickup_on);
+      return ["driver_id", "truck_id"].map((k) => { const o = hit(k); return o ? `${who(l[k])?.name || "Someone"} is also on ${o.ref}` : ""; }).filter(Boolean).join(". ");
+    }
+    function drawSchedule(live) {
+      const active = live.filter((l) => ["booked", "on_road"].includes(l.status)), out = [];
+      const overdue = active.filter((l) => (l.deliver_on || l.pickup_on) && (l.deliver_on || l.pickup_on) < today());
+      const row = (l, what) => { const c = clashes(l, live); return `<div data-id="${l.id}"><span><strong>${what}: ${esc(l.pickup)} → ${esc(l.dropoff)}</strong><br><span class="muted">${esc([l.ref, who(l.driver_id)?.name || "No driver yet", who(l.truck_id)?.name].filter(Boolean).join(", "))}</span>${c ? `<br><span class="clash">Booked twice: ${esc(c)}</span>` : ""}</span><button class="btn small" data-act="edit">Open</button></div>`; };
+      if (overdue.length) out.push(`<h3>Should be done already</h3><div class="list">${overdue.map((l) => row(l, "Deliver")).join("")}</div>`);
+      for (let i = 0; i < 14; i++) { const d = plus(i), rows = [...active.filter((l) => l.pickup_on === d).map((l) => row(l, "Pick up")), ...active.filter((l) => l.deliver_on === d && l.deliver_on !== l.pickup_on).map((l) => row(l, "Deliver"))]; if (rows.length) out.push(`<h3>${i === 0 ? "Today, " : i === 1 ? "Tomorrow, " : ""}${new Date(d + "T12:00:00").toLocaleDateString("en-ZA", { weekday: "long", day: "numeric", month: "long" })}</h3><div class="list">${rows.join("")}</div>`); }
+      const undated = active.filter((l) => !l.pickup_on && !l.deliver_on); if (undated.length) out.push(`<h3>No date yet</h3><div class="list">${undated.map((l) => row(l, "Load")).join("")}</div>`);
+      $("people").innerHTML = `<div class="days">${out.join("") || '<div class="empty"><p style="margin:0">Nothing booked for the next two weeks.</p></div>'}</div>`;
+    }
+    // ---- money: one month at a time
+    let month = "";
+    function drawMoney(live) {
+      const when = (l) => (l.deliver_on || l.pickup_on || String(l.created_at || today())).slice(0, 7), months = [...new Set([today().slice(0, 7), ...live.map(when)])].sort().reverse(); if (!months.includes(month)) month = today().slice(0, 7);
+      const list = live.filter((l) => when(l) === month), done = list.filter((l) => ["delivered", "invoiced", "paid"].includes(l.status));
+      const name = (m) => new Date(m + "-15T12:00:00").toLocaleDateString("en-ZA", { month: "long", year: "numeric" });
+      const group = (key, none) => { const g = {}; done.forEach((l) => { (g[who(l[key])?.name || none] ||= []).push(l); }); return Object.entries(g).sort((a, b) => b[1].reduce((t, l) => t + left(l), 0) - a[1].reduce((t, l) => t + left(l), 0)).map(([n, ls]) => `<div><span><strong>${esc(n)}</strong><br><span class="muted">${ls.length} load${ls.length === 1 ? "" : "s"}, ${esc(total(ls, (l) => +l.price || 0))}</span></span><strong>${esc(total(ls, left))}</strong></div>`).join("") || '<div><span class="muted">Nothing delivered yet</span></div>'; };
+      const line = (t, v) => `<div><span>${t}</span><strong>${esc(v)}</strong></div>`, owed = live.filter((l) => l.status === "invoiced");
+      $("people").innerHTML = `<label style="display:block;max-width:260px;">Month<select id="month">${months.map((m) => `<option value="${m}"${m === month ? " selected" : ""}>${name(m)}</option>`).join("")}</select></label><div class="money">
+        <div class="list"><h3>Delivered in ${name(month)}</h3>${line("Loads", String(done.length))}${line("Income", total(done, (l) => +l.price || 0))}${line("Trip costs", total(done, cost))}${line("You keep", total(done, left))}</div>
+        <div class="list"><h3>What you keep, by customer</h3>${group("customer_id", "No customer")}</div>
+        <div class="list"><h3>What you keep, by truck</h3>${group("truck_id", "No truck")}</div>
+        <div class="list"><h3>Who owes you now</h3>${owed.map((l) => `<div><span><strong>${esc(who(l.customer_id)?.name || l.ref)}</strong><br><span class="${late(l) ? "clash" : "muted"}">${esc(l.ref)}${l.pay_by ? `, ${late(l) ? "was due" : "due"} ${day(l.pay_by)}` : ""}</span></span><span style="text-align:right"><strong>${money(+l.price || 0, l.currency)}</strong><br><button class="btn small" data-remind="${l.id}">Remind</button></span></div>`).join("") || '<div><span class="muted">Nobody</span></div>'}</div></div>`;
+    }
+    // ---- WhatsApp and paper
+    function whatsapp(phone, text) { let n = String(phone || "").replace(/\D/g, ""); if (/^0\d{9}$/.test(n)) n = "27" + n.slice(1); if (demo) return toast("In your own account this opens WhatsApp with the message ready."); window.open(`https://wa.me/${n}?text=${encodeURIComponent(text)}`, "_blank", "noopener"); }
+    const tripText = (l) => [`Trip ${l.ref}`, `Pick up: ${l.pickup}${l.pickup_on ? ", " + day(l.pickup_on) : ""}`, `Deliver to: ${l.dropoff}${l.deliver_on ? ", " + day(l.deliver_on) : ""}`, who(l.truck_id) && `Truck: ${who(l.truck_id).name}`, l.notes && `Notes: ${l.notes}`, "Please send a photo of the signed papers when you deliver."].filter(Boolean).join("\n");
+    const remindText = (l) => `Hi ${who(l.customer_id)?.name || ""}, ${l.invoice_no ? "invoice " + l.invoice_no : "the invoice for load " + l.ref} for ${money(+l.price || 0, l.currency)}${l.pay_by ? (late(l) ? " was due on " : " is due on ") + day(l.pay_by) : " is still open"}. Which day will it be paid? Thank you.`;
+    function printSheet(l) {
+      const r = (a, b) => `<tr><th>${a}</th><td>${esc(b || "") || "&nbsp;"}</td></tr>`, d = who(l.driver_id);
+      $("sheet").innerHTML = `<h1>Trip sheet ${esc(l.ref)}</h1><table>${r("Pick up from", l.pickup)}${r("Pick-up date", day(l.pickup_on))}${r("Deliver to", l.dropoff)}${r("Delivery date", day(l.deliver_on))}${r("Customer", who(l.customer_id)?.name)}${r("Driver", d?.name)}${r("Truck", who(l.truck_id)?.name)}${r("Notes", l.notes)}</table><h2>Proof of delivery</h2><table>${r("Goods received (number and type)")}${r("Damage or missing items")}${r("Received by (name)")}${r("Signature")}${r("Date and time")}${r("Driver signature")}</table>`;
+      window.print();
+    }
+    function card(l) {
+      const c = who(l.customer_id), d = who(l.driver_id), t = who(l.truck_id), n = NEXT[l.status], done = ["delivered", "invoiced", "paid"].includes(l.status);
+      return `<article class="load" data-id="${l.id}"><div class="row"><div><span class="muted">${esc(l.ref)}</span><div class="route">${esc(l.pickup)} → ${esc(l.dropoff)}</div></div><span class="pill ${l.status}">${STATUS[l.status]}</span></div>
+        <p class="meta">${[c && esc(c.name), l.pickup_on && "Pick up " + day(l.pickup_on), l.deliver_on && "Deliver " + day(l.deliver_on)].filter(Boolean).join("<br>") || "No customer or dates yet"}</p>
+        ${d || t ? `<p class="meta">${[d && esc(d.name) + (d.phone ? `, <a href="tel:${esc(d.phone.replace(/[^\d+]/g, ""))}">${esc(d.phone)}</a>` : ""), t && esc(t.name)].filter(Boolean).join("<br>")}</p>` : ""}
+        <div class="cash"><div><strong>${money(+l.price || 0, l.currency)}</strong><span class="muted">price</span></div><div><strong class="${left(l) < 0 ? "bad" : ""}">${money(left(l), l.currency)}</strong><span class="muted">${left(l) < 0 ? "loss" : "you keep"}</span></div></div>
+        ${["delivered", "invoiced"].includes(l.status) && !l.papers_path ? '<p class="warn">Delivery papers are missing</p>' : ""}${late(l) ? `<p class="warn" style="color:var(--err)">Payment is ${days(-daysTo(l.pay_by))} late</p>` : ""}
+        <div class="acts">${n ? `<button class="btn small main" data-act="next">${n[1]}</button>` : ""}<button class="btn small" data-act="edit">Open</button>${["booked", "on_road"].includes(l.status) ? `<button class="btn small" data-act="driver">Send to driver</button><button class="btn small" data-act="print">Trip sheet</button>` : ""}${l.status === "invoiced" ? `<button class="btn small" data-remind="${l.id}">Remind customer</button>` : ""}${l.papers_path ? '<button class="btn small" data-act="seePaper">See papers</button>' : ""}${done ? `<button class="btn small" data-act="paper">${l.papers_path ? "Change papers" : "Add papers"}</button><button class="btn small" data-act="copy">Copy for invoice</button>` : ""}</div></article>`;
+    }
+    function drawPeople(kind) {
+      const list = people.filter((p) => p.kind === kind), one = KIND[kind][0];
+      $("people").innerHTML = `<div class="top"><h2>${KIND[kind][1]}</h2><button class="btn small main" data-add-person="${kind}">Add a ${one}</button></div>` + (list.length ? `<div class="list">${list.map((p) => `<div><span><strong>${esc(p.name)}</strong>${p.phone ? `<br><a href="tel:${esc(p.phone.replace(/[^\d+]/g, ""))}">${esc(p.phone)}</a>` : ""}${p.doc_expires ? `<br><span class="${daysTo(p.doc_expires) < 0 ? "clash" : "muted"}">${esc(p.doc_name || "Paper")}: ${day(p.doc_expires)}</span>` : ""}</span><span style="flex:none"><button class="btn small" data-edit-person="${p.id}">Change</button> <button class="btn small del" data-del-person="${p.id}" aria-label="Delete ${esc(p.name)}">Delete</button></span></div>`).join("")}</div>` : `<div class="empty"><p style="margin:0">No ${KIND[kind][1].toLowerCase()} yet.</p></div>`);
+    }
+
+    // ---- loads
+    const f = $("loadForm").elements;
+    f.status.innerHTML = Object.entries(STATUS).map(([k, n]) => `<option value="${k}">${n}</option>`).join("");
+    function fillPeople() { document.querySelectorAll("[data-kind]").forEach((s) => { const keep = s.value; s.innerHTML = '<option value="">Not chosen</option>' + people.filter((p) => p.kind === s.dataset.kind).map((p) => `<option value="${p.id}">${esc(p.name)}</option>`).join("") + `<option value="+">+ Add a new ${s.dataset.kind}</option>`; s.value = keep; if (!s.value) s.value = ""; s.dataset.last = s.value; }); }
+    function edit(load, start) {
+      editing = load; $("loadForm").reset(); fillPeople();
+      const top = Math.max(0, ...loads.map((l) => +(/^LOAD-(\d+)$/.exec(l.ref)?.[1] || 0)));
+      const v = load || { ref: "LOAD-" + String(top + 1).padStart(3, "0"), status: "booked", currency: loads[0]?.currency || "ZAR", unit: loads[0]?.unit || "km", ...start };
+      for (const el of $("loadForm").elements) if (el.name && v[el.name] != null) el.value = el.type === "number" && +v[el.name] === 0 ? "" : v[el.name];
+      document.querySelectorAll("[data-kind]").forEach((s) => { s.dataset.last = s.value; });
+      $("loadTitle").textContent = load ? load.ref : "Add a load"; $("delLoad").hidden = !load; $("loadErr").textContent = ""; showProfit(); $("loadBox").showModal();
+    }
+    const num = (el) => { const v = parseFloat(el.value); return Number.isFinite(v) && v > 0 ? v : 0; };
+    function showProfit() { const l = Object.fromEntries(MONEY.map((k) => [k, num(f[k])])), k = left(l), d = num(f.distance); $("profit").textContent = l.price || cost(l) ? `Trip cost ${money(cost(l), f.currency.value)}. ${k < 0 ? "You lose" : "You keep"} ${money(Math.abs(k), f.currency.value)}${d ? `. Cost per ${f.unit.value === "mi" ? "mile" : "km"} ${money(+(cost(l) / d).toFixed(2), f.currency.value)}` : ""}.` : ""; }
+    $("loadForm").addEventListener("input", showProfit);
+    $("loadForm").addEventListener("change", (e) => { const s = e.target; if (!s.dataset?.kind) return; if (s.value === "+") { s.value = s.dataset.last || ""; addPerson(s.dataset.kind, s); } else s.dataset.last = s.value; });
+    $("loadForm").addEventListener("submit", async (e) => {
+      e.preventDefault(); const say = (t) => { $("loadErr").textContent = t; };
+      const row = {}; for (const el of f) if (el.name) row[el.name] = MONEY.includes(el.name) ? num(el) : el.name === "distance" ? num(el) || null : el.value.trim() || null;
+      if (!row.pickup || !row.dropoff) return say("Add where the load comes from and where it goes.");
+      if (row.pickup_on && row.deliver_on && row.deliver_on < row.pickup_on) return say("The delivery date is before the pick-up date.");
+      if (!row.ref) return say("Add a load number.");
+      if (loads.some((l) => l.ref === row.ref && l.id !== editing?.id)) return say("You already have a load with this number.");
+      if (row.status === "invoiced" && !row.pay_by) row.pay_by = plus(30);
+      const btn = e.submitter || $("loadForm").querySelector("[type=submit]"); btn.disabled = true;
+      const q = editing ? db.from("freight_loads").update(row).eq("id", editing.id) : db.from("freight_loads").insert(row);
+      const { data, error } = await q.select().single(); btn.disabled = false;
+      if (error) return say(problem(error));
+      loads = editing ? loads.map((l) => l.id === data.id ? data : l) : [data, ...loads];
+      $("loadBox").close(); if (!editing) view = "open"; draw(); const twice = clashes(data, loads.filter((l) => l.status !== "cancelled")); toast(twice ? `${data.ref} saved. Check this: ${twice}.` : `${data.ref} saved.`);
+    });
+    $("delLoad").addEventListener("click", async () => {
+      if (!confirm(`Delete ${editing.ref} and its papers? You cannot undo this.`)) return;
+      if (editing.papers_path) await db.storage.from("delivery-papers").remove([editing.papers_path]);
+      const { error } = await db.from("freight_loads").delete().eq("id", editing.id);
+      if (error) { $("loadErr").textContent = problem(error); return; }
+      loads = loads.filter((l) => l.id !== editing.id); $("loadBox").close(); draw(); toast("Load deleted.");
+    });
+    async function change(l, row) { const { data, error } = await db.from("freight_loads").update(row).eq("id", l.id).select().single(); if (error) { toast(problem(error)); return false; } loads = loads.map((x) => x.id === data.id ? data : x); draw(); return true; }
+
+    // ---- customers, drivers, trucks
+    const personRow = (g, name) => ({ name, phone: g.phone.value.trim() || null, doc_name: g.doc_name.value.trim() || null, doc_expires: g.doc_expires.value || null });
+    let changing = null;
+    function addPerson(kind, select, person) { changing = person || null; addingKind = kind; addingFor = select || null; $("personForm").reset(); $("personTitle").textContent = person ? person.name : `Add a ${kind}`; const g = $("personForm").elements; if (person) for (const k of ["name", "phone", "doc_name", "doc_expires"]) g[k].value = person[k] || ""; g.doc_name.placeholder = kind === "truck" ? "Licence disc" : "Driver permit"; $("docRow").hidden = kind === "customer"; $("personLabel").textContent = kind === "truck" ? "Number plate or name" : "Name"; $("phoneRow").hidden = kind === "truck"; $("personErr").textContent = ""; $("personBox").showModal(); }
+    $("personForm").addEventListener("submit", async (e) => {
+      e.preventDefault(); const g = $("personForm").elements, name = g.name.value.trim();
+      if (!name) { $("personErr").textContent = "Add a name."; return; }
+      if (g.doc_name.value.trim() && !g.doc_expires.value) { $("personErr").textContent = "Add the date it expires."; return; }
+      const { data, error } = await (changing ? db.from("freight_contacts").update(personRow(g, name)).eq("id", changing.id) : db.from("freight_contacts").insert({ kind: addingKind, ...personRow(g, name) })).select().single();
+      if (error) { $("personErr").textContent = problem(error); return; }
+      people = [...people.filter((p) => p.id !== data.id), data].sort((a, b) => a.name.localeCompare(b.name)); $("personBox").close();
+      if (addingFor) { fillPeople(); addingFor.value = data.id; addingFor.dataset.last = data.id; } draw();
+    });
+
+    // ---- buttons
+    document.addEventListener("click", async (e) => {
+      const b = e.target.closest("button"); if (!b) return;
+      if (b.dataset.view) { view = b.dataset.view; draw(); return; }
+      if (b.id === "newLoad" || "new" in b.dataset) return edit(null);
+      if ("close" in b.dataset) return b.closest("dialog").close();
+      if (b.dataset.cycle) { cycle = b.dataset.cycle; return drawPlan(); }
+      if (b.dataset.editPerson) { const p = who(b.dataset.editPerson); return addPerson(p.kind, null, p); }
+      if (b.dataset.remind) { const l = loads.find((x) => x.id === b.dataset.remind); return whatsapp(who(l.customer_id)?.phone, remindText(l)); }
+      if (b.dataset.addPerson) return addPerson(b.dataset.addPerson);
+      if (b.dataset.delPerson) {
+        const p = who(b.dataset.delPerson); if (!confirm(`Delete ${p.name}? Their loads stay, without the name.`)) return;
+        const { error } = await db.from("freight_contacts").delete().eq("id", p.id); if (error) return toast(problem(error));
+        people = people.filter((x) => x.id !== p.id); loads.forEach((l) => ["customer_id", "driver_id", "truck_id"].forEach((k) => { if (l[k] === p.id) l[k] = null; })); return draw();
+      }
+      const l = loads.find((x) => x.id === b.closest("[data-id]")?.dataset.id); if (!l) return;
+      if (b.dataset.act === "edit") edit(l);
+      if (b.dataset.act === "driver") whatsapp(who(l.driver_id)?.phone, tripText(l));
+      if (b.dataset.act === "print") printSheet(l);
+      if (b.dataset.act === "next") { const [to] = NEXT[l.status]; b.disabled = true; if (await change(l, { status: to, ...(to === "invoiced" && !l.pay_by ? { pay_by: plus(30) } : {}) })) toast(`${l.ref}: ${STATUS[to]}.`); else b.disabled = false; }
+      if (b.dataset.act === "paper") { paperFor = l; $("paperFile").value = ""; $("paperFile").click(); }
+      if (b.dataset.act === "seePaper") {
+        const tab = window.open("", "_blank"); // opened first, or phones block it
+        const { data, error } = await db.storage.from("delivery-papers").createSignedUrl(l.papers_path, 120);
+        if (error) { tab?.close(); return toast("Could not open the papers. Please try again."); }
+        if (tab) { tab.opener = null; tab.location = data.signedUrl; } else location.href = data.signedUrl;
+      }
+      if (b.dataset.act === "copy") {
+        const c = who(l.customer_id), text = [c && `Customer: ${c.name}`, `Transport ${l.ref}: ${l.pickup} to ${l.dropoff}`, l.deliver_on && `Delivery date: ${day(l.deliver_on)}`, `Amount: ${money(+l.price || 0, l.currency)}`].filter(Boolean).join("\n");
+        try { await navigator.clipboard.writeText(text); toast("Copied. Paste it into your invoice."); } catch { prompt("Copy this for your invoice:", text.replace(/\n/g, ", ")); }
+      }
+    });
+    $("paperFile").addEventListener("change", async () => {
+      const file = $("paperFile").files[0], l = paperFor; if (!file || !l) return;
+      const ext = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "application/pdf": "pdf" }[file.type];
+      if (!ext) return toast("Choose a photo (JPG or PNG) or a PDF.");
+      if (file.size > 8 * 1024 * 1024) return toast("That file is too big. The limit is 8 MB.");
+      toast("Saving the papers…"); const path = `${user.id}/${l.id}/${Date.now()}.${ext}`, old = l.papers_path;
+      const { error } = await db.storage.from("delivery-papers").upload(path, file, { contentType: file.type });
+      if (error) return toast("The papers did not save. Please try again.");
+      if (await change(l, { papers_path: path })) { toast("Papers saved."); if (old) await db.storage.from("delivery-papers").remove([old]); } else await db.storage.from("delivery-papers").remove([path]);
+    });
+    document.addEventListener("change", (e) => { if (e.target.id === "month") { month = e.target.value; draw(); } });
+    $("csv").addEventListener("click", () => {
+      const cell = (v) => { v = String(v ?? ""); if (/^[=+\-@\t]/.test(v) && !/^-?\d+(\.\d+)?$/.test(v)) v = "'" + v; return `"${v.replace(/"/g, '""')}"`; };
+      const rows = [["Load", "Status", "Customer", "Driver", "Truck", "Pick up", "Deliver to", "Pick-up date", "Delivery date", "Distance", "Unit", "Currency", "Price", "Cost", "You keep", "Invoice number", "Papers", "Notes"], ...loads.map((l) => [l.ref, STATUS[l.status], who(l.customer_id)?.name, who(l.driver_id)?.name, who(l.truck_id)?.name, l.pickup, l.dropoff, l.pickup_on, l.deliver_on, l.distance, l.unit, l.currency, l.price, cost(l), left(l), l.invoice_no, l.papers_path ? "Yes" : "No", l.notes])];
+      const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + rows.map((r) => r.map(cell).join(",")).join("\r\n")], { type: "text/csv" })); a.download = "my-loads.csv"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    });
+
+    if (demo) open({ id: "example" });
+    else if (!sb) gate("Sign-in is not available right now", "Please try again later.");
+    else { sb.auth.getSession().then(({ data }) => open(data?.session?.user || null)).catch(() => open(null)); sb.auth.onAuthStateChange((ev, s) => { if (ev === "SIGNED_OUT" || (ev === "SIGNED_IN" && !user)) setTimeout(() => open(s?.user || null)); }); }
+  })();
+  </script>
+</body>
+</html>

@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Business Guides & Playbooks — GlobalBizKit</title>
+  <link rel="canonical" href="https://globalbiztoolkit.com/guides/" />
   <meta name="description" content="Practical, no-fluff guides on pricing, cash flow, invoicing, and break-even analysis for freelancers and small businesses." />
   <style>
     :root {
@@ -83,7 +84,7 @@
           <h2>How to Price Your Services for Profit (Without Losing Clients)</h2>
           <p>Learn the simple cost-plus and value-based pricing formulas so you cover overheads, pay yourself properly, and quote with confidence.</p>
         </div>
-        <a href="/guides/pricing-services-for-profit.html" class="read-link">Read Guide →</a>
+        <a href="/guides/pricing-profit-margins-guide.html" class="read-link">Read Guide →</a>
       </article>
 
       <article class="card">
@@ -95,6 +96,7 @@
         <a href="/guides/invoicing-payment-terms-playbook.html" class="read-link">Read Guide →</a>
       </article>
     </section>
+    <div data-gbi-card="guides"></div>
   </main>
 
   <footer>
@@ -106,20 +108,15 @@
       <div>
         <h4>Tools</h4>
         <ul>
-          <li><a href="/">Invoice Generator</a></li>
-          <li><a href="/">Quotation Generator</a></li>
-          <li><a href="/">Receipt Generator</a></li>
-          <li><a href="/">Rate Calculator</a></li>
+          <li><a href="/invoice-generator.html">Invoice Generator</a></li>
+          <li><a href="/quotation-generator.html">Quotation Generator</a></li>
+          <li><a href="/receipt-generator.html">Receipt Generator</a></li>
+          <li><a href="/freelance-rate-calculator.html">Rate Calculator</a></li>
         </ul>
       </div>
       <div>
-        <h4>Monthly Business Tips</h4>
-        <p style="font-size:0.9rem;">Get practical pricing and cash-flow tips. No spam, unsubscribe anytime.</p>
-        <form id="newsletterForm" class="newsletter-form">
-          <input type="email" placeholder="you@business.com" required />
-          <button type="submit">Join</button>
-        </form>
-        <p id="newsletterMsg"></p>
+        <h4>Stay in touch</h4>
+        <p style="font-size:0.9rem;">Ask questions and hear about new guides in our <a href="https://chat.whatsapp.com/GZJBljxursh7NLJx2RdMfQ" target="_blank" rel="noopener noreferrer">WhatsApp community</a>.</p>
       </div>
     </div>
     <div class="footer-bottom">
@@ -128,30 +125,7 @@
     </div>
   </footer>
 
-  <script>
-    document.getElementById("newsletterForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const emailInput = e.target.querySelector('input[type="email"]');
-      const msgEl = document.getElementById("newsletterMsg");
-      msgEl.textContent = "Subscribing...";
-      try {
-        const res = await fetch("/api/subscribe", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email: emailInput.value.trim(), first_name: "", consent: true })
-        });
-        const data = await res.json().catch(() => ({}));
-        if (res.ok) {
-          msgEl.textContent = data.message || "Subscribed! Welcome to GlobalBizKit.";
-          e.target.reset();
-        } else {
-          msgEl.textContent = data.error || "Could not subscribe. Please try again.";
-        }
-      } catch {
-        msgEl.textContent = "Network error. Please try again.";
-      }
-    });
-  </script>
+<script src="/js/gbk-site.js" defer></script>
 </body>
 </html>
 
