@@ -1,5 +1,6 @@
 -- Freight Dispatch. Run in Supabase: SQL Editor > New query > paste > Run. Safe to run more than once.
--- Every person sees only their own loads, contacts and delivery papers.
+-- Run upgrade.sql first. Every person sees only their own loads, contacts and delivery papers.
+-- Adding and changing needs a paid plan. After a plan ends, people can still read and delete what is theirs.
 
 create table if not exists public.freight_contacts (
   id uuid primary key default gen_random_uuid(),
@@ -40,12 +41,31 @@ create table if not exists public.freight_loads (
 create index if not exists freight_loads_user_idx on public.freight_loads (user_id, created_at desc);
 create index if not exists freight_contacts_user_idx on public.freight_contacts (user_id);
 
+-- Dates to watch: licence disc, driver's permit. And when an invoice must be paid.
+alter table public.freight_contacts add column if not exists doc_name text check (char_length(doc_name) <= 60);
+alter table public.freight_contacts add column if not exists doc_expires date;
+alter table public.freight_loads add column if not exists pay_by date;
+
 alter table public.freight_contacts enable row level security;
 alter table public.freight_loads enable row level security;
 drop policy if exists "own contacts" on public.freight_contacts;
+drop policy if exists "own contacts read" on public.freight_contacts;
+drop policy if exists "own contacts delete" on public.freight_contacts;
+drop policy if exists "paid contacts add" on public.freight_contacts;
+drop policy if exists "paid contacts change" on public.freight_contacts;
+create policy "own contacts read" on public.freight_contacts for select to authenticated using (auth.uid() = user_id);
+create policy "own contacts delete" on public.freight_contacts for delete to authenticated using (auth.uid() = user_id);
+create policy "paid contacts add" on public.freight_contacts for insert to authenticated with check (auth.uid() = user_id and public.has_access('freight'));
+create policy "paid contacts change" on public.freight_contacts for update to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id and public.has_access('freight'));
 drop policy if exists "own loads" on public.freight_loads;
-create policy "own contacts" on public.freight_contacts for all to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
-create policy "own loads" on public.freight_loads for all to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
+drop policy if exists "own loads read" on public.freight_loads;
+drop policy if exists "own loads delete" on public.freight_loads;
+drop policy if exists "paid loads add" on public.freight_loads;
+drop policy if exists "paid loads change" on public.freight_loads;
+create policy "own loads read" on public.freight_loads for select to authenticated using (auth.uid() = user_id);
+create policy "own loads delete" on public.freight_loads for delete to authenticated using (auth.uid() = user_id);
+create policy "paid loads add" on public.freight_loads for insert to authenticated with check (auth.uid() = user_id and public.has_access('freight'));
+create policy "paid loads change" on public.freight_loads for update to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id and public.has_access('freight'));
 revoke all on public.freight_contacts, public.freight_loads from anon;
 grant select, insert, update, delete on public.freight_contacts, public.freight_loads to authenticated;
 
@@ -54,6 +74,12 @@ insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_typ
 values ('delivery-papers', 'delivery-papers', false, 8388608, array['image/jpeg', 'image/png', 'image/webp', 'application/pdf'])
 on conflict (id) do update set public = false, file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;
 drop policy if exists "own delivery papers" on storage.objects;
-create policy "own delivery papers" on storage.objects for all to authenticated
-  using (bucket_id = 'delivery-papers' and (storage.foldername(name))[1] = auth.uid()::text)
-  with check (bucket_id = 'delivery-papers' and (storage.foldername(name))[1] = auth.uid()::text);
+drop policy if exists "own delivery papers read" on storage.objects;
+drop policy if exists "own delivery papers delete" on storage.objects;
+drop policy if exists "paid delivery papers add" on storage.objects;
+create policy "own delivery papers read" on storage.objects for select to authenticated
+  using (bucket_id = 'delivery-papers' and (storage.foldername(name))[1] = auth.uid()::text);
+create policy "own delivery papers delete" on storage.objects for delete to authenticated
+  using (bucket_id = 'delivery-papers' and (storage.foldername(name))[1] = auth.uid()::text);
+create policy "paid delivery papers add" on storage.objects for insert to authenticated
+  with check (bucket_id = 'delivery-papers' and (storage.foldername(name))[1] = auth.uid()::text and public.has_access('freight'));

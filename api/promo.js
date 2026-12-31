@@ -1,5 +1,5 @@
 // POST /api/promo : adds one to a daily total of promotion views or clicks. Nothing about the visitor is kept.
-const PLACEMENTS = ["home", "pricing", "freight", "freight-invoice", "getbetterinvoices", "guides", "guide-payments", "guide-playbook", "masterclass", "resources"];
+const PLACEMENTS = ["home", "shop", "home-top", "portal", "academy", "pricing", "freight", "freight-invoice", "getbetterinvoices", "guides", "guide-payments", "guide-playbook", "masterclass", "resources"];
 
 export default async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).end();

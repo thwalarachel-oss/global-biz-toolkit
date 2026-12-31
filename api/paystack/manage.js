@@ -1,4 +1,4 @@
-// POST /api/paystack/manage : opens Paystack's own page, where a customer changes their card or cancels Pro.
+// POST /api/paystack/manage (add ?product=freight for Freight Dispatch) : opens Paystack's own page, where a customer changes their card or cancels.
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
   if (req.method !== "POST") return res.status(405).json({ error: "Method not allowed" });
@@ -14,7 +14,7 @@ export default async function handler(req, res) {
     const who = await fetch(`${url}/auth/v1/user`, { headers: { apikey: key, Authorization: `Bearer ${token}` } });
     const user = who.ok ? await who.json() : null;
     if (!user?.id) return res.status(401).json({ error: "Please sign in again." });
-    const found = await fetch(`${url}/rest/v1/user_entitlements?user_id=eq.${encodeURIComponent(user.id)}&select=subscription_code`, {
+    const found = await fetch(`${url}/rest/v1/${req.query?.product === "freight" ? "product_access?product=eq.freight&" : "user_entitlements?"}user_id=eq.${encodeURIComponent(user.id)}&select=subscription_code`, {
       headers: { apikey: key, Authorization: `Bearer ${key}` }
     });
     const code = (found.ok ? await found.json() : [])?.[0]?.subscription_code;

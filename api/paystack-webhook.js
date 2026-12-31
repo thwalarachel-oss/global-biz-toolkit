@@ -4,8 +4,11 @@ import crypto from "crypto";
 
 export const config = { api: { bodyParser: false } };
 
-const PRO_MONTHLY_CENTS = 14900;
-const PRO_ANNUAL_CENTS = 149000;
+// Keep prices in step with PLANS in api/paystack/initialize.js
+const PLANS = {
+  growing_pro: { monthly: 14900, annual: 149000, env: "PAYSTACK_GROWING_PRO", sku: "pro" },
+  freight_pro: { monthly: 29900, annual: 299000, env: "PAYSTACK_FREIGHT", sku: "freight" }
+};
 const GRACE_DAYS = 2; // so Pro does not blink off while a renewal is being processed
 // Keep in step with CATALOG_ZAR in api/paystack/initialize.js
 const SHOP_ZAR = { "price-kit": 129, "business-in-a-box": 399, "starter-pack": 199, "doc-bundle": 149, "finance-control": 129, "growth-kit": 199 };
@@ -65,6 +68,12 @@ export default async function handler(req, res) {
     body: JSON.stringify([{ ...row, updated_at: new Date().toISOString() }])
   });
 
+  const saveFreight = (row) => db("/rest/v1/product_access?on_conflict=user_id,product", {
+    method: "POST",
+    headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
+    body: JSON.stringify([{ product: "freight", ...row, updated_at: new Date().toISOString() }])
+  });
+
   const data = event?.data || {};
   let metadata = data.metadata;
   if (typeof metadata === "string") { try { metadata = JSON.parse(metadata); } catch { metadata = {}; } }
@@ -72,12 +81,25 @@ export default async function handler(req, res) {
   const customer = data.customer?.customer_code || null;
   const email = String(data.customer?.email || "").toLowerCase();
 
+  // Which plan is this, and is it monthly or yearly? A plan code from Paystack always wins.
+  const planCode = data.plan?.plan_code || data.plan_object?.plan_code || (typeof data.plan === "string" ? data.plan : "");
+  function whichPlan() {
+    for (const [name, p] of Object.entries(PLANS)) {
+      if (planCode && planCode === env(`${p.env}_PLAN_CODE`)) return { name, cycle: "monthly" };
+      if (planCode && planCode === env(`${p.env}_ANNUAL_PLAN_CODE`)) return { name, cycle: "annual" };
+    }
+    if (planCode || !Object.hasOwn(PLANS, String(metadata.plan))) return null;
+    return { name: metadata.plan, cycle: metadata.billing_cycle === "annual" ? "annual" : "monthly" };
+  }
+
   // Whose payment is this? Our own checkout says so. Renewals only carry the Paystack customer.
   async function findUser() {
     if (metadata.user_id) return metadata.user_id;
     if (customer) {
-      const rows = await db(`/rest/v1/user_entitlements?customer_code=eq.${encodeURIComponent(customer)}&select=user_id&limit=1`);
-      if (rows?.[0]?.user_id) return rows[0].user_id;
+      for (const table of ["user_entitlements", "product_access"]) {
+        const rows = await db(`/rest/v1/${table}?customer_code=eq.${encodeURIComponent(customer)}&select=user_id&limit=1`);
+        if (rows?.[0]?.user_id) return rows[0].user_id;
+      }
     }
     // Exact match only: never fall back to the first account in the list
     for (let page = 1; email && page <= 20; page++) {
@@ -95,28 +117,28 @@ export default async function handler(req, res) {
     if (type === "charge.success") {
       if (data.currency && data.currency !== "ZAR") return res.status(200).json({ received: true, note: "Not ZAR" });
       const amount = Number(data.amount) || 0;
-      const planCode = data.plan?.plan_code || data.plan_object?.plan_code || (typeof data.plan === "string" ? data.plan : "");
-      const annualCode = env("PAYSTACK_GROWING_PRO_ANNUAL_PLAN_CODE");
-      const isAnnual = planCode ? planCode === annualCode : metadata.billing_cycle === "annual";
-      const isPro = planCode
-        ? [env("PAYSTACK_GROWING_PRO_PLAN_CODE"), annualCode].filter(Boolean).includes(planCode)
-        : metadata.plan === "growing_pro";
+      const bought = whichPlan();
+      if (planCode && !bought) return res.status(200).json({ received: true, note: "Unknown plan" });
 
       const userId = await findUser();
       if (!userId || !data.reference) return res.status(200).json({ received: true, note: "No matching account" });
       const [current = {}] = (await db(`/rest/v1/user_entitlements?user_id=eq.${encodeURIComponent(userId)}&select=*`)) || [];
 
       let rows = [];
-      if (isPro) {
-        if (amount < (isAnnual ? PRO_ANNUAL_CENTS : PRO_MONTHLY_CENTS)) return res.status(200).json({ received: true, note: "Amount too low" });
-        const until = addMonths(data.paid_at || data.paidAt || Date.now(), isAnnual ? 12 : 1);
+      if (bought) {
+        const plan = PLANS[bought.name], isFreight = bought.name === "freight_pro";
+        if (amount < plan[bought.cycle]) return res.status(200).json({ received: true, note: "Amount too low" });
+        const [before = {}] = isFreight
+          ? (await db(`/rest/v1/product_access?user_id=eq.${encodeURIComponent(userId)}&product=eq.freight&select=*`)) || []
+          : [current];
+        const until = addMonths(data.paid_at || data.paidAt || Date.now(), bought.cycle === "annual" ? 12 : 1);
         until.setUTCDate(until.getUTCDate() + GRACE_DAYS);
-        const already = current.current_period_end ? new Date(current.current_period_end) : new Date(0);
-        await savePlan({
-          user_id: userId, plan: "growing_pro", customer_code: customer || current.customer_code || null, billing_status: "active",
-          current_period_end: new Date(Math.max(until, already)).toISOString() // a repeated message changes nothing
-        });
-        rows = [{ user_id: userId, sku: isAnnual ? "pro_annual" : "pro_monthly", amount_zar: amount / 100, paystack_reference: data.reference, status: "paid" }];
+        const already = before.current_period_end ? new Date(before.current_period_end) : new Date(0);
+        const current_period_end = new Date(Math.max(until, already)).toISOString(); // a repeated message changes nothing
+        const customer_code = customer || before.customer_code || null;
+        if (isFreight) await saveFreight({ user_id: userId, status: "active", customer_code, current_period_end });
+        else await savePlan({ user_id: userId, plan: "growing_pro", customer_code, billing_status: "active", current_period_end });
+        rows = [{ user_id: userId, sku: `${plan.sku}_${bought.cycle}`, amount_zar: amount / 100, paystack_reference: data.reference, status: "paid" }];
       } else {
         const items = [...new Set(Array.isArray(metadata.items) ? metadata.items : [])].filter((id) => id in SHOP_ZAR);
         if (!items.length || amount < items.reduce((sum, id) => sum + SHOP_ZAR[id] * 100, 0)) return res.status(200).json({ received: true, note: "Not a shop order" });
@@ -130,16 +152,19 @@ export default async function handler(req, res) {
         method: "POST", headers: { Prefer: "resolution=ignore-duplicates,return=minimal" }, body: JSON.stringify(rows)
       });
     } else if (type === "subscription.create") {
-      const userId = await findUser();
-      if (userId) await savePlan({ user_id: userId, customer_code: customer, subscription_code: data.subscription_code, billing_status: "active" });
+      const bought = whichPlan(), userId = bought ? await findUser() : null;
+      if (userId && bought.name === "freight_pro") await saveFreight({ user_id: userId, customer_code: customer, subscription_code: data.subscription_code, status: "active" });
+      else if (userId) await savePlan({ user_id: userId, customer_code: customer, subscription_code: data.subscription_code, billing_status: "active" });
     } else if (type === "subscription.not_renew" || type === "subscription.disable" || type === "invoice.payment_failed") {
       // Pro stays on until the date already paid for, then stops by itself
       const code = data.subscription_code || data.subscription?.subscription_code;
       if (code) {
-        await db(`/rest/v1/user_entitlements?subscription_code=eq.${encodeURIComponent(code)}`, {
-          method: "PATCH", headers: { Prefer: "return=minimal" },
-          body: JSON.stringify({ billing_status: type === "invoice.payment_failed" ? "attention" : "cancelled", updated_at: new Date().toISOString() })
-        });
+        const now = type === "invoice.payment_failed" ? "attention" : "cancelled";
+        for (const [table, column] of [["user_entitlements", "billing_status"], ["product_access", "status"]]) {
+          await db(`/rest/v1/${table}?subscription_code=eq.${encodeURIComponent(code)}`, {
+            method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ [column]: now, updated_at: new Date().toISOString() })
+          });
+        }
       }
     }
     return res.status(200).json({ received: true });

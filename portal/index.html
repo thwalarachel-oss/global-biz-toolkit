@@ -195,10 +195,10 @@
         <h2>My Business Workspace</h2>
         <p class="sub">Four integrated Action Centre studios—reusing your existing calculators and Invoice Studio.</p>
         <div class="grid-2">
-          <div class="card"><strong>Startup &amp; Strategy Studio</strong><p class="sub" style="margin:4px 0 0;">Idea checks, startup costs, and break-even.</p><a class="btn btn-secondary" href="/index.html?calc=startup-cost#liveCalcPanel">Open Startup Estimator</a></div>
-          <div class="card"><strong>Business Finance Studio</strong><p class="sub" style="margin:4px 0 0;">Cash flow, margins, VAT, and invoices.</p><a class="btn btn-secondary" href="/index.html?calc=cashflow#liveCalcPanel">Open Cash Flow Tool</a></div>
-          <div class="card"><strong>Operations Studio</strong><p class="sub" style="margin:4px 0 0;">Reorder points, SOPs, and HR cost planning.</p><a class="btn btn-secondary" href="/index.html?calc=reorder#liveCalcPanel">Open Reorder Tool</a></div>
-          <div class="card"><strong>Marketing &amp; Growth Studio</strong><p class="sub" style="margin:4px 0 0;">ROI, CAC payback, CLV, and sales forecasting.</p><a class="btn btn-secondary" href="/index.html?calc=roi#liveCalcPanel">Open ROI Tool</a></div>
+          <div class="card"><strong>Startup &amp; Strategy Studio</strong><p class="sub" style="margin:4px 0 0;">Idea checks, startup costs, and break-even.</p><a class="btn btn-secondary" href="/index.html?calc=startup-cost">Open Startup Estimator</a></div>
+          <div class="card"><strong>Business Finance Studio</strong><p class="sub" style="margin:4px 0 0;">Cash flow, margins, VAT, and invoices.</p><a class="btn btn-secondary" href="/index.html?calc=cashflow">Open Cash Flow Tool</a></div>
+          <div class="card"><strong>Operations Studio</strong><p class="sub" style="margin:4px 0 0;">Reorder points, SOPs, and HR cost planning.</p><a class="btn btn-secondary" href="/index.html?calc=reorder">Open Reorder Tool</a></div>
+          <div class="card"><strong>Marketing &amp; Growth Studio</strong><p class="sub" style="margin:4px 0 0;">ROI, CAC payback, CLV, and sales forecasting.</p><a class="btn btn-secondary" href="/index.html?calc=roi">Open ROI Tool</a></div>
         </div>
       </section>
 
@@ -214,6 +214,7 @@
       <section class="panel" id="tab-purchases">
         <h2>My Purchases &amp; Membership</h2>
         <p class="sub" id="purchasesSyncNote">Your packs and your Growing Business Pro plan. A new payment can take a minute to show here.</p>
+        <p class="sub">Freight Dispatch has its own plan. <a href="/freight/dispatch.html">Open Freight Dispatch</a> to change or cancel it.</p>
         <div id="proBox" class="card hidden" style="margin-bottom:14px;">
           <strong>Growing Business Pro</strong>
           <p class="sub" id="proStatus" style="margin:4px 0 0;"></p>
@@ -225,6 +226,7 @@
           <a class="btn btn-primary" href="/pricing.html">View Plans</a>
           <a class="btn btn-secondary" href="/shop.html">Browse Toolkits</a>
         </div>
+        <div data-gbi-card="portal"></div>
       </section>
 
       <section class="panel" id="tab-saved">
@@ -280,7 +282,7 @@
   <script src="/js/gbk-auth.js"></script>
   <script>
     const esc = v => String(v ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
-    const PACK_NAMES = { "price-kit":"Baker & Caterer Price Kit", "business-in-a-box":"Business-in-a-Box", "starter-pack":"Small Business Starter Pack", "doc-bundle":"Business Document Bundle", "finance-control":"Financial Control Spreadsheet", "growth-kit":"Growth and Marketing Kit", pro_monthly:"Growing Business Pro, 1 month", pro_annual:"Growing Business Pro, 1 year" };
+    const PACK_NAMES = { "price-kit":"Baker & Caterer Price Kit", "business-in-a-box":"Business-in-a-Box", "starter-pack":"Small Business Starter Pack", "doc-bundle":"Business Document Bundle", "finance-control":"Financial Control Spreadsheet", "growth-kit":"Growth and Marketing Kit", pro_monthly:"Growing Business Pro, 1 month", pro_annual:"Growing Business Pro, 1 year", freight_monthly:"Freight Dispatch, 1 month", freight_annual:"Freight Dispatch, 1 year" };
     const PACKS = new Set(["price-kit","business-in-a-box","starter-pack","doc-bundle","finance-control","growth-kit"]);
     const VALID_TABS = new Set(["overview","learning","workspace","markets","purchases","saved","notifications","settings"]);
 
@@ -336,7 +338,7 @@
     let settingPassword = /[#&?]type=recovery/.test(window.location.href);
     // Pages that need an account send people here first, then get them back
     const next = new URLSearchParams(window.location.search).get("next");
-    const nextPage = ["/freight/dispatch.html", "/invoice-studio.html"].includes(next) ? next : "";
+    const nextPage = (["/freight/dispatch.html", "/invoice-studio.html"].includes(next) || /^\/academy\/course\.html\?c=[a-z-]+$/.test(next || "")) ? next : "";
     const portalUrl = `${window.location.origin}/portal/${nextPage ? `?next=${encodeURIComponent(nextPage)}` : ""}`;
 
     const pMsg = (t, type = "err") => { const el = document.getElementById("pAuthMsg"); el.textContent = t; el.className = `msg ${type}`; };
@@ -353,7 +355,7 @@
         ? bms.map(id => `<div class="card"><strong>Course ${esc(String(id).padStart(2,"0"))}</strong><a class="btn btn-secondary" href="/academy/masterclass.html?course=${encodeURIComponent(id)}">Resume Course</a></div>`).join("")
         : `<div class="card"><strong>No bookmarked courses yet</strong><p class="sub" style="margin:4px 0 8px;">Bookmark any masterclass in the Academy to see it here.</p><a class="btn btn-primary" href="/academy/index.html">Browse Academy</a></div>`;
       document.getElementById("recentList").innerHTML = recs.length
-        ? recs.map(id => `<div class="card"><strong>${esc(String(id).toUpperCase())}</strong><a class="btn btn-secondary" href="/index.html?calc=${encodeURIComponent(id)}#liveCalcPanel">Open Tool</a></div>`).join("")
+        ? recs.map(id => `<div class="card"><strong>${esc(String(id).toUpperCase())}</strong><a class="btn btn-secondary" href="/index.html?calc=${encodeURIComponent(id)}">Open Tool</a></div>`).join("")
         : `<div class="card"><strong>No recent tools yet</strong><p class="sub" style="margin:4px 0 0;">Tools you open from the homepage will appear here.</p></div>`;
       document.getElementById("purchasesList").innerHTML = `<div class="card"><strong>No verified purchases yet</strong><p class="sub" style="margin:4px 0 0;">Once-off packs appear here after server-side Paystack verification.</p></div>`;
     }
@@ -416,7 +418,7 @@
         document.getElementById("recentList").innerHTML = projects.map(p => `
           <div class="card">
             <div><span class="badge">${esc(p.currency || "ZAR")}</span><strong>${esc(p.title)}</strong><p class="sub" style="margin:4px 0 0;">${esc(p.result_summary || p.tool_id)}</p></div>
-            <a class="btn btn-secondary" href="/index.html?calc=${encodeURIComponent(p.tool_id)}#liveCalcPanel">Open Calculator</a>
+            <a class="btn btn-secondary" href="/index.html?calc=${encodeURIComponent(p.tool_id)}">Open Calculator</a>
           </div>
         `).join("");
       }
@@ -555,6 +557,7 @@
     const initialHash = window.location.hash.replace(/^#/, "");
     if (VALID_TABS.has(initialHash)) openTab(initialHash, false);
   </script>
+<script src="/js/gbk-site.js" defer></script>
 </body>
 </html>
 

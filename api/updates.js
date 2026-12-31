@@ -1,5 +1,5 @@
 // POST /api/updates : saves an email sign-up. Read the list in Supabase > Table Editor > subscribers.
-const TOPICS = ["news", "payments-open", "freight-waitlist"];
+const TOPICS = ["news", "payments-open", "freight-waitlist", "shop-question"];
 const text = (v, max) => String(v ?? "").trim().slice(0, max);
 
 export default async function handler(req, res) {
@@ -18,11 +18,11 @@ export default async function handler(req, res) {
   if (!url || !key) return res.status(503).json({ error: "Sign-ups are not working right now. Please use our Contact page." });
 
   const answers = {};
-  if (topic === "freight-waitlist") for (const k of ["role", "country", "trucks", "uses", "problem"]) if (body.answers?.[k]) answers[k] = text(body.answers[k], 600);
+  if (["freight-waitlist", "shop-question"].includes(topic)) for (const k of ["role", "country", "trucks", "uses", "problem"]) if (body.answers?.[k]) answers[k] = text(body.answers[k], 600);
   try {
     const r = await fetch(`${url}/rest/v1/subscribers?on_conflict=email,topic`, {
       method: "POST",
-      headers: { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json", Prefer: "resolution=ignore-duplicates,return=minimal" },
+      headers: { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json", Prefer: `resolution=${topic === "shop-question" ? "merge" : "ignore"}-duplicates,return=minimal` },
       body: JSON.stringify([{ email, topic, answers }])
     });
     if (!r.ok) throw new Error(`Database ${r.status}`);

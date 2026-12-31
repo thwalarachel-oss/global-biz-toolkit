@@ -64,7 +64,7 @@
     .billing-btn.active { background:var(--blue); color:#fff; }
     .controls-strip { display:flex; flex-wrap:wrap; justify-content:center; gap:12px; margin-bottom:28px; font-size:0.88rem; color:var(--slate); }
     .controls-strip select { padding:7px 10px; border:1px solid #cbd5e1; border-radius:8px; background:#fff; color:var(--navy); font-weight:600; }
-    .plans-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:22px; margin-bottom:44px; }
+    .plans-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr)); gap:22px; margin-bottom:44px; }
     @media (max-width:860px) { .plans-grid { grid-template-columns:1fr; } }
     .card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:26px; display:flex; flex-direction:column; justify-content:space-between; }
     .card.featured { border:2px solid var(--blue); box-shadow:0 12px 30px rgba(37,99,235,0.08); position:relative; }
@@ -192,6 +192,7 @@
           <div class="sub-note" id="proSavingsNote">Billed every month until you cancel</div>
           <p class="who-for">For active businesses sending regular invoices, tracking expenses, and managing repeat clients.</p>
           <ul class="features">
+            <li>All 6 business masterclasses in the Academy</li>
             <li>Everything in Starter, plus fair-use unlimited invoices, customers &amp; products</li>
             <li>All templates, custom brand colours, quotes-to-invoices, credit notes &amp; statements</li>
             <li>Customer CRM, SKU/cost/margin tracking &amp; low-stock indicators</li>
@@ -212,6 +213,25 @@
           </form>
         </div>
         <div id="proCheckoutMsg" class="auth-msg" role="status" aria-live="polite"></div>
+      </article>
+
+      <article class="card">
+        <div>
+          <div style="font-weight:800;color:var(--muted);font-size:0.82rem;text-transform:uppercase;">Freight Dispatch</div>
+          <h2 style="margin:4px 0;">For truck owners and dispatchers</h2>
+          <div class="price-num">R299<span style="font-size:1rem;font-weight:600;color:var(--muted);">/month</span></div>
+          <div class="sub-note">Or R2 990 a year</div>
+          <p class="who-for">A separate plan. You do not need Pro to use it.</p>
+          <ul class="features">
+            <li>Loads from booked to paid</li>
+            <li>Schedule with double-booking warnings</li>
+            <li>Drivers, trucks and papers that expire</li>
+            <li>Delivery papers and trip sheets</li>
+            <li>Late payments and WhatsApp reminders</li>
+            <li>Monthly profit for each customer and truck</li>
+          </ul>
+        </div>
+        <div style="display:grid;gap:8px;"><a class="btn btn-primary" href="/freight/dispatch.html">Get Freight Dispatch</a><a class="btn btn-secondary" href="/freight/dispatch.html?demo=1">See an example</a></div>
       </article>
     </section>
 

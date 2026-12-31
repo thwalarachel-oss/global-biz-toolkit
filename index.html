@@ -120,6 +120,10 @@
     @media (max-width:860px) { .calc-box { grid-template-columns:1fr; } }
     label { display:block; font-size:0.8rem; font-weight:700; color:var(--slate); margin-bottom:4px; }
     input, select { width:100%; padding:9px 11px; border:1px solid #cbd5e1; border-radius:9px; font-size:0.92rem; background:#fff; color:var(--navy); }
+    #calcDialog { width:min(860px,100%); max-width:100%; max-height:100dvh; margin:auto; padding:0; border:0; border-radius:18px; color:inherit; } #calcDialog::backdrop { background:rgba(15,23,42,.55); }
+    .calc-bar { position:sticky; top:0; z-index:2; display:flex; justify-content:flex-end; padding:10px 14px; background:#fff; border-bottom:1px solid var(--border); } #calcClose { min-height:44px; }
+    @media (max-width:760px) { #calcDialog { width:100%; height:100dvh; border-radius:0; } #calcDialog .calc-box { padding:18px; } }
+    .gbi-strip { background:#10264b; color:#fff; } .gbi-strip div { max-width:1240px; margin:0 auto; padding:9px 20px; display:flex; justify-content:center; align-items:center; gap:6px 14px; flex-wrap:wrap; font-size:.92rem; text-align:center; } .gbi-strip a { color:#fff; font-weight:700; padding:6px 0; }
     .field-row { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px; }
     @media (max-width:520px) { .field-row { grid-template-columns:1fr; } }
     .result-card { background:linear-gradient(180deg,#f8fafc 0%,#eff6ff 100%); border:1px solid #bfdbfe; border-radius:14px; padding:18px; display:flex; flex-direction:column; justify-content:space-between; gap:12px; }
@@ -185,6 +189,8 @@
     </div>
   </header>
 
+  <div class="gbi-strip"><div><span>Need to send invoices? Try GetBetterInvoices, free for your first 3 months.</span><a data-gbi-link="home-top" href="https://www.getbetterinvoices.com/" target="_blank" rel="noopener">Start Now</a></div></div>
+
   <main class="container">
     <section class="hero anim-hero">
       <div>
@@ -220,7 +226,7 @@
       <a class="pillar" href="/academy/index.html">
         <div class="tag">01 · Academy</div>
         <h3>Global Business Academy</h3>
-        <p>Short lessons, a masterclass and case studies.</p>
+        <p>Six masterclasses built on real business cases.</p>
       </a>
       <a class="pillar" href="/markets/">
         <div class="tag">02 · Intelligence</div>
@@ -235,7 +241,7 @@
       <a class="pillar" href="/shop.html">
         <div class="tag">04 · Shop</div>
         <h3>GlobalBizKit Shop</h3>
-        <p>Curated workbooks &amp; toolkits in ZAR with no auto-renew.</p>
+        <p>Kits that help with prices, money, late payers and finding customers.</p>
       </a>
     </nav>
 
@@ -243,7 +249,7 @@
       <div class="sec-head">
         <div>
           <h2>Business &amp; Life Calculators</h2>
-          <p>Click <strong>Open Calculator</strong> to load it in the live panel below.</p>
+          <p>Tap a calculator and it opens straight away.</p>
         </div>
         <span class="muted" id="toolCountLabel">Showing tools</span>
       </div>
@@ -260,27 +266,6 @@
 
       <div class="grid-3" id="toolsGrid"></div>
 
-      <div class="calc-box" id="liveCalcPanel">
-        <div>
-          <div class="muted" style="font-weight:700;color:var(--blue);text-transform:uppercase;">Live Calculator Panel</div>
-          <h3 id="calcTitle" style="margin:4px 0 12px;">SARS PAYE &amp; Income Tax Estimator (2026/27)</h3>
-          <div id="calcInputs"></div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
-            <button class="btn btn-primary btn-sm" type="button" id="calcRunBtn">Calculate</button>
-            <button class="btn btn-secondary btn-sm" type="button" id="calcResetBtn">Reset</button>
-            <button class="btn btn-secondary btn-sm" type="button" id="calcCopyBtn">Copy Summary</button>
-          </div>
-        </div>
-        <div class="result-card">
-          <div>
-            <div class="muted">CALCULATED RESULT (ESTIMATE)</div>
-            <div id="calcOutput" style="font-size:1.15rem;font-weight:800;margin-top:8px;color:var(--navy);">Enter values and click Calculate.</div>
-            <p class="muted" id="calcExplain" style="margin:8px 0 0;"></p>
-            <p class="muted" id="calcNote" style="margin-top:10px;">Informational estimate only — verify tax and statutory rules with a qualified advisor.</p>
-          </div>
-          <a class="btn btn-secondary btn-sm" href="/invoice-studio.html">Use Figures in Invoice Studio</a>
-        </div>
-      </div>
     </section>
 
     <section class="band reveal" id="freight">
@@ -290,7 +275,7 @@
           <h2 style="margin:4px 0 6px;">Run your loads from your phone</h2>
           <p class="muted" style="margin:0;">Keep your loads, customers, drivers and delivery papers in one place. Work out what each trip costs before you say yes.</p>
         </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;"><a class="btn btn-primary" href="/freight/dispatch.html">Open Freight Dispatch</a><a class="btn btn-secondary" href="/freight/">Work out a trip</a></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;"><a class="btn btn-primary" href="/freight/dispatch.html">Get Freight Dispatch</a><a class="btn btn-secondary" href="/freight/">Work out a trip</a></div>
       </div>
     </section>
 
@@ -423,6 +408,31 @@
       </div>
     </div>
   </div>
+
+  <dialog id="calcDialog" aria-labelledby="calcTitle">
+      <div class="calc-bar"><button type="button" class="btn btn-secondary btn-sm" id="calcClose" aria-label="Close calculator">Close</button></div>
+      <div class="calc-box" id="liveCalcPanel" style="margin:0;border:0;">
+        <div>
+          <div class="muted" style="font-weight:700;color:var(--blue);text-transform:uppercase;">Calculator</div>
+          <h3 id="calcTitle" style="margin:4px 0 12px;">SARS PAYE &amp; Income Tax Estimator (2026/27)</h3>
+          <div id="calcInputs"></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
+            <button class="btn btn-primary btn-sm" type="button" id="calcRunBtn">Calculate</button>
+            <button class="btn btn-secondary btn-sm" type="button" id="calcResetBtn">Reset</button>
+            <button class="btn btn-secondary btn-sm" type="button" id="calcCopyBtn">Copy Summary</button>
+          </div>
+        </div>
+        <div class="result-card">
+          <div>
+            <div class="muted">CALCULATED RESULT (ESTIMATE)</div>
+            <div id="calcOutput" style="font-size:1.15rem;font-weight:800;margin-top:8px;color:var(--navy);">Enter values and click Calculate.</div>
+            <p class="muted" id="calcExplain" style="margin:8px 0 0;"></p>
+            <p class="muted" id="calcNote" style="margin-top:10px;">Informational estimate only — verify tax and statutory rules with a qualified advisor.</p>
+          </div>
+          <a class="btn btn-secondary btn-sm" href="/invoice-studio.html">Use Figures in Invoice Studio</a>
+        </div>
+      </div>
+  </dialog>
 
   <footer>
     <div class="container foot-grid">
@@ -646,24 +656,9 @@
         renderTools();
         renderCalcForm();
 
-        const panel = document.getElementById("liveCalcPanel");
-        const titleEl = document.getElementById("calcTitle");
-        if (panel) {
-          panel.hidden = false;
-          panel.classList.remove("calc-flash");
-          void panel.offsetWidth;
-          panel.classList.add("calc-flash");
-
-          const rect = panel.getBoundingClientRect();
-          const offscreen = rect.bottom < 70 || rect.top > window.innerHeight - 40;
-          if (offscreen) {
-            panel.scrollIntoView({ behavior: "auto", block: "nearest" });
-          }
-        }
-        if (titleEl) {
-          titleEl.setAttribute("tabindex", "-1");
-          titleEl.focus({ preventScroll: true });
-        }
+        const box = document.getElementById("calcDialog");
+        if (!box.open) box.showModal();
+        box.scrollTop = 0;
       } catch (err) {
         console.error("Calculator open failed:", err);
       }
@@ -806,6 +801,9 @@
       }
     });
 
+    const calcDialog = document.getElementById("calcDialog");
+    document.getElementById("calcClose").addEventListener("click", () => calcDialog.close());
+    calcDialog.addEventListener("click", e => { if (e.target === calcDialog) calcDialog.close(); });
     const calcInputsEl = document.getElementById("calcInputs");
     calcInputsEl.addEventListener("input", runCalc);
     calcInputsEl.addEventListener("change", runCalc);
@@ -862,7 +860,7 @@
     // Query params (?q= and ?calc=)
     const qp = new URLSearchParams(window.location.search);
     if (qp.get("q")) document.getElementById("heroSearch").value = qp.get("q");
-    if (qp.get("calc") && CALC_FORMS[qp.get("calc")]) activeTool = qp.get("calc");
+    if (qp.get("calc") && CALC_FORMS[qp.get("calc")]) { activeTool = qp.get("calc"); setTimeout(() => openCalculatorDirect(activeTool)); }
 
     // Shared Supabase session badge (uses /js/gbk-config.js if configured)
     const cfg = window.GBK_CONFIG || {};

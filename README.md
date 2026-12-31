@@ -4,9 +4,9 @@ Website for globalbiztoolkit.com. Plain HTML pages, small server functions in `a
 
 ## Before opening payments
 
-1. **Supabase:** SQL Editor > New query > paste `supabase/upgrade.sql` > Run. Do the same with `supabase/freight.sql` for Freight Dispatch.
+1. **Supabase:** SQL Editor > New query > paste `supabase/upgrade.sql` > Run. Then do the same with `supabase/freight.sql`. The paid lessons are in a private file that is not in this repository.
 2. **Supabase:** Storage > private bucket `digital-products` > upload the pack files. The file names are in `api/paystack/initialize.js`. The shop refuses to charge for a file that is missing.
-3. **Paystack:** create two plans: R149 monthly and R1,490 annually. Copy each plan code (starts with `PLN_`).
+3. **Paystack:** create four plans: Pro R149 monthly and R1,490 annually, Freight Dispatch R299 monthly and R2,990 annually. Copy each plan code (starts with `PLN_`).
 4. **Paystack:** Settings > API Keys & Webhooks > Live Webhook URL: `https://globalbiztoolkit.com/api/paystack-webhook`
 5. **Vercel:** Settings > Environment Variables, then redeploy:
 
@@ -15,6 +15,8 @@ Website for globalbiztoolkit.com. Plain HTML pages, small server functions in `a
 | `PAYSTACK_SECRET_KEY` | live secret key (`sk_live_`) |
 | `PAYSTACK_GROWING_PRO_PLAN_CODE` | monthly plan code |
 | `PAYSTACK_GROWING_PRO_ANNUAL_PLAN_CODE` | yearly plan code (leave out to hide yearly) |
+| `PAYSTACK_FREIGHT_PLAN_CODE` | Freight Dispatch monthly plan code (R299) |
+| `PAYSTACK_FREIGHT_ANNUAL_PLAN_CODE` | Freight Dispatch yearly plan code (R2,990) |
 | `SUPABASE_URL` | Supabase project URL |
 | `SUPABASE_SERVICE_ROLE_KEY` | Supabase service role key |
 | `SITE_URL` | `https://globalbiztoolkit.com` |
